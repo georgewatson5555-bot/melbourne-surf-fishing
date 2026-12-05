@@ -1,0 +1,287 @@
+{
+ "v": 1,
+ "updatedAt": "2026-12-05T10:01:00Z",
+ "about": "Hand-written summaries of local fishing reports. live.js adds them to the conditions it builds from NOAA. updatedAt is when the reports were last read.",
+ "bite": "good",
+ "clarity": {
+  "call": "fair",
+  "why": "Surf of 2 to 3 ft and light wind over the last two days should have the open beaches clearing, but runoff was still clouding the water around Sebastian Inlet, worse on the south side"
+ },
+ "hints": {
+  "bait": "Sand fleas are the top pompano bait but are scarce. Small pieces of shrimp or clam, and Fishbites, have been catching fish.",
+  "floats": "White, pink and orange floats were the pick on pompano rigs. Some anglers did well with no floats or beads at all.",
+  "tide": null,
+  "towns": [
+   "Melbourne Beach",
+   "Sebastian Inlet"
+  ],
+  "where": "Melbourne Beach and the surf on both sides of Sebastian Inlet have given up pompano. Work the troughs and cuts left by the late-November storms."
+ },
+ "reports": [
+  {
+   "date": "2026-12-03",
+   "source": "Coastal Angler",
+   "species": [
+    "pompano",
+    "whiting",
+    "blackdrum",
+    "bluefish",
+    "mackerel"
+   ],
+   "summary": "December outlook: pompano are the main target, with whiting, black drum, bluefish, jacks and the odd Spanish mackerel. Look for clean green-to-blue water in the troughs and cuts, and fish the calm spells between fronts.",
+   "title": "Space Coast Surf Fishing Forecast – December 2026",
+   "towns": [],
+   "url": "https://coastalanglermag.com/space-coast-surf-fishing-forecast-december-2026/"
+  },
+  {
+   "date": "2026-12-01",
+   "source": "Spacefish",
+   "species": [
+    "pompano",
+    "whiting"
+   ],
+   "summary": "Pompano were hitting high-low rigs hard along the central Florida beaches, Melbourne Beach among them, with plenty of good whiting. Sand fleas have dried up across Brevard but turned up in south Melbourne Beach, away from the park accesses.",
+   "title": "Ask Me About My Thanksgiving Weekend",
+   "towns": [
+    "Melbourne Beach"
+   ],
+   "url": "https://spacefish.com/byte/ask-me-about-my-thanksgiving-weekend/"
+  },
+  {
+   "date": "2026-11-30",
+   "source": "Sebastian Inlet District",
+   "species": [
+    "pompano",
+    "blackdrum",
+    "whiting",
+    "sheepshead",
+    "bluefish",
+    "mackerel"
+   ],
+   "summary": "A slow week at the inlet itself, but the surf on both sides gave up pompano, best on sand fleas at high tide, plus black drum and whiting. Runoff has the water murky, cleaner on the north side on the incoming tide.",
+   "title": "Week of November 30: A variety of species caught, but in small numbers",
+   "towns": [
+    "Sebastian Inlet"
+   ],
+   "url": "https://www.sitd.us/week-of-november-30-a-variety-of-species-caught-but-in-small-numbers"
+  },
+  {
+   "date": "2026-11-30",
+   "source": "Spacefish",
+   "species": [
+    "whiting",
+    "blackdrum",
+    "pompano"
+   ],
+   "summary": "Whiting and black drum were thick, with a pompano now and then. Thumbnail-size pieces of frozen shrimp and clam did the work, and the writer rated the outgoing tide best.",
+   "title": "Abundance of Whiting & Drum @ Beach",
+   "towns": [],
+   "url": "https://spacefish.com/byte/abundance-of-whiting-drum-beach/"
+  }
+ ],
+ "catches": {
+  "v": 1,
+  "updatedAt": "2026-12-05T05:13:00Z",
+  "items": [
+   {
+    "id": "sf-1201",
+    "date": "2026-12-01",
+    "source": "Spacefish",
+    "by": "Capt. Crush",
+    "url": "https://spacefish.com/byte/ask-me-about-my-thanksgiving-weekend/",
+    "fish": "About a dozen pompano, several good whiting and one smooth puffer",
+    "short": "Pompano and whiting",
+    "species": [
+     "pompano",
+     "whiting"
+    ],
+    "where": "Melbourne Beach area",
+    "whereNote": "The post names Melbourne Beach for its sand fleas and a manta ray, not for the fish",
+    "town": "Melbourne Beach",
+    "spot": null,
+    "when": "Thanksgiving weekend",
+    "how": "High-low pompano rigs. The sand fleas were dug on the south end of Melbourne Beach, about a mile from the nearest park access"
+   },
+   {
+    "id": "sitd-1130-nsurf",
+    "date": "2026-11-30",
+    "source": "Sebastian Inlet District",
+    "by": "Wayne Landry",
+    "url": "https://www.sitd.us/week-of-november-30-a-variety-of-species-caught-but-in-small-numbers",
+    "fish": "Pompano, small black drum and sheepshead",
+    "short": "Pompano, black drum, sheepshead",
+    "species": [
+     "pompano",
+     "blackdrum",
+     "sheepshead"
+    ],
+    "where": "Surf on the north side of Sebastian Inlet",
+    "whereNote": null,
+    "town": "Sebastian Inlet",
+    "spot": "sebastian",
+    "when": "Week of Nov 30",
+    "how": "High tide fished best, with sand fleas the pick for pompano"
+   },
+   {
+    "id": "sitd-1130-sbeach",
+    "date": "2026-11-30",
+    "source": "Sebastian Inlet District",
+    "by": "Wayne Landry",
+    "url": "https://www.sitd.us/week-of-november-30-a-variety-of-species-caught-but-in-small-numbers",
+    "fish": "Pompano, black drum and a few whiting",
+    "short": "Pompano, black drum, whiting",
+    "species": [
+     "pompano",
+     "blackdrum",
+     "whiting"
+    ],
+    "where": "Beach south of Sebastian Inlet",
+    "whereNote": "Passed on by anglers who fished there",
+    "town": null,
+    "spot": null,
+    "when": "Week of Nov 30",
+    "how": "Shrimp or Fishbites were the suggested baits"
+   },
+   {
+    "id": "sf-1130",
+    "date": "2026-11-30",
+    "source": "Spacefish",
+    "by": "Nik Kaldor",
+    "url": "https://spacefish.com/byte/abundance-of-whiting-drum-beach/",
+    "fish": "Whiting and black drum in numbers, with the odd pompano",
+    "short": "Whiting and black drum",
+    "species": [
+     "whiting",
+     "blackdrum",
+     "pompano"
+    ],
+    "where": "Beach not named",
+    "whereNote": "The writer is with Cocoa Beach Fishing Center",
+    "town": null,
+    "spot": null,
+    "when": null,
+    "how": "Thumbnail-size pieces of frozen shrimp, and clam. The outgoing tide was rated best"
+   },
+   {
+    "id": "sitd-1130-njetty",
+    "date": "2026-11-30",
+    "source": "Sebastian Inlet District",
+    "by": "Wayne Landry",
+    "url": "https://www.sitd.us/week-of-november-30-a-variety-of-species-caught-but-in-small-numbers",
+    "fish": "Bluefish, Spanish mackerel, ladyfish and jacks, plus sheepshead and black drum",
+    "short": "Bluefish, mackerel, jacks, sheepshead",
+    "species": [
+     "bluefish",
+     "mackerel",
+     "sheepshead",
+     "blackdrum"
+    ],
+    "where": "Sebastian Inlet, north jetty",
+    "whereNote": null,
+    "town": null,
+    "spot": null,
+    "when": "Week of Nov 30",
+    "how": "Finger mullet on the morning incoming tide for the bluefish and mackerel. Shrimp for the sheepshead and drum"
+   },
+   {
+    "id": "sitd-1130-sjetty",
+    "date": "2026-11-30",
+    "source": "Sebastian Inlet District",
+    "by": "Wayne Landry",
+    "url": "https://www.sitd.us/week-of-november-30-a-variety-of-species-caught-but-in-small-numbers",
+    "fish": "Bluefish, jacks and Spanish mackerel, with a few small snook",
+    "short": "Bluefish, jacks, mackerel",
+    "species": [
+     "bluefish",
+     "mackerel",
+     "snook"
+    ],
+    "where": "Sebastian Inlet, south jetty",
+    "whereNote": null,
+    "town": null,
+    "spot": null,
+    "when": "Sunday Nov 29",
+    "how": "Small jigs. Stingrays and catfish took cut bait"
+   },
+   {
+    "id": "sitd-1130-inside",
+    "date": "2026-11-30",
+    "source": "Sebastian Inlet District",
+    "by": "Wayne Landry",
+    "url": "https://www.sitd.us/week-of-november-30-a-variety-of-species-caught-but-in-small-numbers",
+    "fish": "Sheepshead and small snapper, plus large jacks, black drum and bluefish",
+    "short": "Sheepshead, jacks, drum",
+    "species": [
+     "sheepshead",
+     "blackdrum",
+     "bluefish"
+    ],
+    "where": "Inside Sebastian Inlet: the seawall by the bait shop, and west of the tide pool",
+    "whereNote": null,
+    "town": null,
+    "spot": null,
+    "when": "Week of Nov 30",
+    "how": "Shrimp on the incoming tide at the seawall. Shrimp-style jigs and live bait near the tide pool. The T-dock is closed for deck repairs"
+   },
+   {
+    "id": "sitd-1123",
+    "date": "2026-11-23",
+    "source": "Sebastian Inlet District",
+    "by": "Wayne Landry",
+    "url": "https://www.sitd.us/week-of-november-23-poor-conditions-few-anglers-at-the-inlet",
+    "fish": "One jack and one small drum, plus a few snook and released redfish for the boats",
+    "short": "Slow: a jack and a small drum",
+    "species": [
+     "snook",
+     "redfish",
+     "blackdrum"
+    ],
+    "where": "Sebastian Inlet, north side, and a jetty tip for the boats",
+    "whereNote": null,
+    "town": null,
+    "spot": null,
+    "when": "Week of Nov 23",
+    "how": "Poor conditions kept most anglers away. The boat fish took live pigfish and pinfish"
+   },
+   {
+    "id": "sf-1117",
+    "date": "2026-11-17",
+    "source": "Spacefish",
+    "by": "Capt. Crush",
+    "url": "https://spacefish.com/byte/pompano-port/",
+    "fish": "A few pompano, bluefish, Spanish mackerel and a few big whiting",
+    "short": "Pompano, bluefish, mackerel, whiting",
+    "species": [
+     "pompano",
+     "bluefish",
+     "mackerel",
+     "whiting"
+    ],
+    "where": "Melbourne Beach",
+    "whereNote": "No access named",
+    "town": "Melbourne Beach",
+    "spot": null,
+    "when": "The week before Nov 17",
+    "how": "Pompano rigs held with 4 oz pyramid sinkers. The water was dirty and a north wind pushed the current south"
+   },
+   {
+    "id": "sf-1110",
+    "date": "2026-11-10",
+    "source": "Spacefish",
+    "by": "Capt. Crush",
+    "url": "https://spacefish.com/byte/pompano-run-2026/",
+    "fish": "23 pompano, with good ones over 15 inches",
+    "short": "23 pompano",
+    "species": [
+     "pompano"
+    ],
+    "where": "Surf at Melbourne Beach",
+    "whereNote": "No access named",
+    "town": "Melbourne Beach",
+    "spot": null,
+    "when": "Friday Nov 6 to Sunday Nov 8",
+    "how": "An early-morning bite on FishGum bait, with 4 oz pyramids holding against a south-running current"
+   }
+  ]
+ }
+}

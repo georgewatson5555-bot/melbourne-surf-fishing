@@ -1,0 +1,28 @@
+{
+ "name": "Melbourne Surf Fishing",
+ "short_name": "Surf Fishing",
+ "description": "Tides, the best two hours, where to go and what to use, for the beaches from Satellite Beach to Sebastian Inlet.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#EEF3F5",
+ "theme_color": "#0D2B3E",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
