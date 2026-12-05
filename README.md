@@ -1,6 +1,14 @@
 # Melbourne Surf Fishing
 
-A phone-first website for surf fishing between Satellite Beach and Sebastian Inlet, Florida. It rates each day, picks the best two hours and the beach to try first, and suggests fish, bait and rigs. It also shows tides, ten beaches, cameras, a catch report and a private catch log.
+A phone-first website for fishing around Melbourne, Florida. It rates each day, picks the best two hours and the spot to try first, and suggests fish, bait and rigs. It also shows tides, the spots on a map, cameras, a catch report and a private catch log.
+
+A switch at the top changes the whole site between three kinds of fishing:
+
+- **Surf**: ten beaches from Satellite Beach to Sebastian Inlet.
+- **Inshore**: the Indian River Lagoon, the Banana River and Sebastian Inlet, from shore, kayak or boat.
+- **Offshore**: by boat out of Port Canaveral and Sebastian Inlet, from the nearshore reefs to the Gulf Stream. Here the rating mostly answers whether it is a good day to run out.
+
+The choice is remembered in the browser, and a link can open a mode directly: `?mode=inshore` or `?mode=offshore`.
 
 It is a hobby site. It is not an official forecast and is not connected to NOAA, the National Weather Service or the FWC.
 
@@ -9,6 +17,7 @@ It is a hobby site. It is not an official forecast and is not connected to NOAA,
 | File | What it does |
 | --- | --- |
 | `index.html` | The whole app: markup, styles and the rating logic. |
+| `modes.js` | The inshore and offshore spots, fish, rigs and season tables. Surf's are in `index.html`. |
 | `tides.js` | Every high and low tide for Canova Beach (NOAA station 8721804) through 2031-12-31. Rebuild it before then. |
 | `live.js` | Builds the live conditions in the visitor's browser. See below. |
 | `curated.json` | Hand-written summaries of local fishing reports, plus the catch report. `updatedAt` is when the reports were last read. |
@@ -18,10 +27,10 @@ It is a hobby site. It is not an official forecast and is not connected to NOAA,
 
 Each time the site opens, and every half hour after that, `live.js` asks:
 
-- the National Weather Service API (`api.weather.gov`) for the Melbourne Beach hourly and daily forecast (grid square MLB 60,51), the latest Surf Zone Forecast and Coastal Waters Forecast from the Melbourne office, and any active alerts for the beach and for marine zone AMZ552;
+- the National Weather Service API (`api.weather.gov`) for the Melbourne Beach hourly and daily forecast (grid square MLB 60,51), the latest Surf Zone Forecast and Coastal Waters Forecast from the Melbourne office, and any active alerts for the beach and for marine zone AMZ552. From the Coastal Waters Forecast it reads, day by day, the seas, wind in knots, wave period and advisories for 0 to 20 nm (AMZ552) and 20 to 60 nm (AMZ572), how choppy the intracoastal waters are, and the Gulf Stream's distance from each inlet;
 - NOAA's tides API for the wind, pressure and air temperature at Trident Pier, Port Canaveral (station 8721604).
 
-From those it builds one document: wind for each morning and afternoon, surf height, rip current risk, thunderstorm potential, chance of rain, water temperature and warnings. The last good copy is kept in the browser, so a failed check falls back to it and the page says how old it is.
+From those it builds one document: wind for each morning and afternoon, the next 72 hours of wind and rain, surf height, rip current risk, thunderstorm potential, chance of rain, water temperature, the boating forecast and warnings. The last good copy is kept in the browser, so a failed check falls back to it and the page says how old it is.
 
 The buoy off Cape Canaveral is not used, because its data cannot be read from a web page.
 
@@ -31,6 +40,6 @@ A visitor's catches and baits are saved in their own browser (`localStorage` key
 
 ## Updating the reports
 
-Edit `curated.json` and set `updatedAt` to the time the reports were read. The site drops report summaries after three weeks and catch report entries after 30 days, and stops using the bite and bait hints when the file is more than a week or so old.
+Edit `curated.json` and set `updatedAt` to the time the reports were read. Give each report and catch a `mode` (`surf`, `inshore` or `offshore`) so it shows in the right mode. The bite word and the bait and place hints for inshore and offshore go under `modes`. The site drops report summaries after three weeks and catch report entries after 30 days, and stops using the bite and bait hints when the file is more than a week or so old.
 
 Write every summary in your own words, keep it short, and link to the source.

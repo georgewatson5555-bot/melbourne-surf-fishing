@@ -70,7 +70,7 @@ function hourRows(hourly){
   var ps=hourly&&hourly.properties&&hourly.properties.periods;if(!Array.isArray(ps))return [];
   return ps.map(function(p){
     var st=String(p&&p.startTime||""),pop=p&&p.probabilityOfPrecipitation;
-    return {key:st.slice(0,10),h:+st.slice(11,13),mph:mid(p&&p.windSpeed),dir:p&&p.windDirection,pop:pop?num(pop.value):null,temp:num(p&&p.temperature),short:String(p&&p.shortForecast||"")};
+    return {t:Date.parse(st),key:st.slice(0,10),h:+st.slice(11,13),mph:mid(p&&p.windSpeed),dir:p&&p.windDirection,pop:pop?num(pop.value):null,temp:num(p&&p.temperature),short:String(p&&p.shortForecast||"")};
   }).filter(function(r){return /^\d{4}-\d{2}-\d{2}$/.test(r.key)&&isFinite(r.h);});
 }
 function dayRows(daily){
@@ -125,6 +125,62 @@ function parseCWF(prod){
   }
   return out;
 }
+/* the boating side of the Coastal Waters Forecast: 0 to 20 nm (AMZ552) and 20 to 60 nm (AMZ572),
+   day by day, plus advisories in each zone's headline and the Gulf Stream's west wall from the synopsis */
+var CARD={NORTH:"N",NORTHEAST:"NE",EAST:"E",SOUTHEAST:"SE",SOUTH:"S",SOUTHWEST:"SW",WEST:"W",NORTHWEST:"NW"};
+var STAYIN=/SMALL CRAFT ADVISORY|GALE WARNING|STORM WARNING|HAZARDOUS SEAS|HURRICANE|TROPICAL STORM/;
+var DAYWORD=/(SUNDAY|MONDAY|TUESDAY|WEDNESDAY|THURSDAY|FRIDAY|SATURDAY|TODAY|TONIGHT|THIS AFTERNOON|THIS EVENING|THIS MORNING|OVERNIGHT)/;
+function hourOf(s){var m=/(\d{1,2})(?::\d\d)?\s*(AM|PM)/.exec(s);if(!m)return null;var h=+m[1]%12;return m[2]==="PM"?h+12:h;}
+function hazardDays(head,base){
+  var hz=/\.\.\.([A-Z][^]*?)\.\.\./g,h,txt=null,o={};
+  while((h=hz.exec(head))){var x=h[1].replace(/\s+/g," ");if(STAYIN.test(x)){txt=x;break;}}
+  if(!txt)return o;
+  var parts=/^(.*?)(?:\b(?:THROUGH|UNTIL|TO)\b(.*))?$/.exec(txt),from=parts[1].split(/\bFROM\b/)[1]||"",to=parts[2]||"";
+  var a=DAYWORD.exec(from),b=DAYWORD.exec(to),start=a?periodDate(a[1],base):null,end=b?periodDate(b[1],base):null;
+  var k0=start?start.key:base,k1=end?end.key:base,hs=hourOf(from),he=hourOf(to);
+  if(hs!=null&&hs>=15&&start)k0=addDays(k0,1);
+  if(he!=null&&he<=9&&end)k1=addDays(k1,-1);
+  for(var k=k0,n=0;k<=k1&&n<8;k=addDays(k,1),n++)o[k]=1;
+  return o;
+}
+function zoneDays(t,zone,base){
+  var i=t.indexOf(zone+"-");if(i<0)return null;
+  var j=t.indexOf("$$",i),blk=t.slice(i,j<0?t.length:j),f=blk.search(/\n\.[A-Z]/),head=f<0?blk:blk.slice(0,f);
+  var stay=hazardDays(head,base),caution=/EXERCISE CAUTION/i.test(head),out={},n=0,m;
+  var re=/\n\.([A-Z][A-Z ]*?)\.\.\.([\s\S]*?)(?=\n\.[A-Z]|\n\s*\n|$)/g;
+  while((m=re.exec(blk))){
+    var pd=periodDate(m[1],base);if(!pd||pd.night||out[pd.key])continue;
+    var x=m[2].replace(/\s+/g," ").trim(),d={seas:null,occ:null,kt:null,gust:null,dir:null,dir2:null,period:"",sec:null,icw:"",ts:/thunderstorm/i.test(x),fog:/dense fog/i.test(x),sca:!!stay[pd.key],scec:caution&&n===0};
+    var s=/Seas (around |near |up to |less than )?(\d+)(?: to (\d+))? (?:foot|feet|ft)(?:,? occasionally (?:to |up to )?(\d+) (?:foot|feet|ft))?/i.exec(x);
+    if(s){var lo=+s[2],hi=s[3]?+s[3]:lo;if(/less than|up to/i.test(s[1]||"")||/^Seas \d+ (?:foot|feet|ft) or less/i.test(s[0]+x.slice(s.index+s[0].length,s.index+s[0].length+8)))lo=0;d.seas=[lo,hi];if(s[4]&&+s[4]>hi)d.occ=+s[4];}
+    var g=/gusts (?:up )?to (\d+) knots/i.exec(x);if(g)d.gust=+g[1];
+    var y=x.replace(/gusts (?:up )?to \d+ knots/ig,""),kn=[],km,kr=/(\d+)(?: to (\d+))? knots( or less)?/ig;
+    while((km=kr.exec(y))){kn.push([km[3]?0:+km[1],km[2]?+km[2]:+km[1]]);}
+    if(/less than (\d+) knots/i.test(y))kn.push([0,+/less than (\d+) knots/i.exec(y)[1]]);
+    if(kn.length)d.kt=[Math.min.apply(null,kn.map(function(q){return q[0];})),Math.max.apply(null,kn.map(function(q){return q[1];}))];
+    var dm=/\b(north|northeast|east|southeast|south|southwest|west|northwest)\b(?= winds| \d+ (?:to \d+ )?knots)/i.exec(y);if(dm)d.dir=CARD[dm[1].toUpperCase()];
+    var bm=/becoming (north|northeast|east|southeast|south|southwest|west|northwest)\b/i.exec(y);if(bm&&CARD[bm[1].toUpperCase()]!==d.dir)d.dir2=CARD[bm[1].toUpperCase()];
+    var wv=/Wave Detail: ([^.]*?)\./i.exec(x);
+    if(wv){var w0=wv[1].split(/ and /i)[0].replace(/\bfeet\b/ig,"ft").replace(/\bfoot\b/ig,"ft").trim();d.period=w0.charAt(0).toUpperCase()+w0.slice(1);var sm=/at (\d+) seconds/i.exec(w0);d.sec=sm?+sm[1]:null;}
+    var ic=/(smooth|mostly smooth|a light chop|a moderate chop|choppy|rough|very rough) on the intracoastal waters/i.exec(x)||/intracoastal waters (?:will be |are )?(smooth|mostly smooth|a light chop|a moderate chop|choppy|rough|very rough)/i.exec(x);
+    if(ic)d.icw=ic[1].toLowerCase();
+    out[pd.key]=d;n++;
+  }
+  return n?out:null;
+}
+function gulfStream(t){
+  var i=t.indexOf("AMZ500-");if(i<0)return null;
+  var j=t.indexOf("$$",i),blk=t.slice(i,j<0?t.length:j),list=[],m,re=/(\d+) nautical miles east of ([A-Z][A-Za-z .]*?)\./g;
+  while((m=re.exec(blk)))list.push({from:m[2].trim(),nm:+m[1]});
+  var hz=/\.GULF STREAM HAZARDS\.\.\.([\s\S]*?)(?=\n\s*\n|\n\.[A-Z]|$)/.exec(blk),hzt=hz?hz[1].replace(/\s+/g," ").replace(/\.$/,"").trim():"";
+  return list.length?{list:list,hazards:/^none$/i.test(hzt)?"":hzt}:null;
+}
+function parseMarine(prod){
+  var t=prod&&prod.productText;if(typeof t!=="string")return null;
+  var issued=Date.parse(prod.issuanceTime),base=etKey(isFinite(issued)?issued:Date.now());
+  var near=zoneDays(t,"AMZ552",base),off=zoneDays(t,"AMZ572",base),gs=gulfStream(t);
+  return near||off||gs?{near:near||{},off:off||{},gulf:gs}:null;
+}
 function alertList(a,seen){
   var fs=a&&Array.isArray(a.features)?a.features:[],out=[];
   fs.forEach(function(f){
@@ -137,7 +193,7 @@ function alertList(a,seen){
 /* ---------- building the conditions document the page reads ---------- */
 function build(p){
   var now=Date.now(),today=etKey(now),problems=[];
-  var rows=hourRows(p.hourly),drow=dayRows(p.daily),srf=parseSRF(p.srf),cwf=parseCWF(p.cwf);
+  var rows=hourRows(p.hourly),drow=dayRows(p.daily),srf=parseSRF(p.srf),cwf=parseCWF(p.cwf),mar=parseMarine(p.cwf);
   if(!rows.length)problems.push("The Weather Service's hourly forecast did not load");
   if(!srf)problems.push("The surf zone forecast did not load, so surf height and rip current risk are missing");
   if(!cwf)problems.push("The marine forecast did not load");
@@ -177,6 +233,9 @@ function build(p){
       var off=am&&OFFSHORE[am.dir]&&pm&&OFFSHORE[pm.dir];
       e.surfFt=Math.round(cwf.days[k]*.85*(off?.8:1)*2)/2;e.surfFrom="estimated from offshore seas";
     }
+    var mn=mar&&mar.near[k]||null,mf=mar&&mar.off[k]||null;
+    if(mn||mf)e.marine={near:mn,off:mf};
+    if(mn&&mn.icw)e.icw=mn.icw;
     days.push(e);
   }
 
@@ -194,6 +253,17 @@ function build(p){
   if(cur2&&age<=240&&cur2.bite)feed.bite=cur2.bite;
   if(cur2&&age<=168&&cur2.hints&&typeof cur2.hints==="object")feed.hints=cur2.hints;
   if(cur2&&age<=72&&cur2.clarity&&typeof cur2.clarity==="object")feed.clarity=cur2.clarity;
+  /* the same hand-written word on the bite, for the lagoon and for offshore */
+  var modes={};
+  if(cur2&&cur2.modes&&typeof cur2.modes==="object")["inshore","offshore"].forEach(function(m){
+    var x=cur2.modes[m],o={};if(!x||typeof x!=="object")return;
+    if(age<=240&&x.bite)o.bite=String(x.bite);
+    if(age<=168&&x.hints&&typeof x.hints==="object")o.hints=x.hints;
+    if(Object.keys(o).length)modes[m]=o;
+  });
+  if(Object.keys(modes).length)feed.modes=modes;
+  if(mar&&mar.gulf)feed.gulfStream=mar.gulf;
+  feed.hours=rows.filter(function(r){return isFinite(r.t)&&r.t>=now-HOUR&&r.t<=now+72*HOUR;}).map(function(r){return {t:r.t,mph:r.mph==null?null:Math.round(r.mph),dir:r.dir||null,pop:r.pop,temp:r.temp};});
   return {feed:feed,catches:cur2&&cur2.catches&&Array.isArray(cur2.catches.items)?cur2.catches:null};
 }
 function load(){
@@ -253,7 +323,7 @@ function ref(path){
 }
 var db={doc:ref,collection:function(p){return {doc:function(id){return ref(p+"/"+id);}};}};
 window.claude={site:true,storage:!!LS,use:function(name){return Promise.resolve(name==="db"?db:name==="user"?{id:function(){return Promise.resolve(ID);}}:null);}};
-window.MSF_LIVE={load:load,build:build,refresh:refresh,parseSRF:parseSRF,parseCWF:parseCWF,periodDate:periodDate};
+window.MSF_LIVE={load:load,build:build,refresh:refresh,parseSRF:parseSRF,parseCWF:parseCWF,parseMarine:parseMarine,periodDate:periodDate};
 setInterval(function(){refresh(false);},EVERY);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh(false);});
 })();
