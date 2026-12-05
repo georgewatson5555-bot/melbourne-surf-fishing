@@ -840,6 +840,7 @@ button,input,select{font:inherit;color:inherit}
       <p><b>Tides.</b> Checked against NOAA's own tables on four weeks between 2026 and 2031. Every high and low landed within 3 minutes and under an inch. The table in this app ends on Dec 31, 2031.</p>
       <p><b>Live conditions.</b> Each time you open this site it asks the National Weather Service for the Melbourne Beach hourly forecast, the surf zone forecast, the marine forecast and any active warnings, and asks NOAA's Port Canaveral gauge for the wind and pressure right now. It asks again every half hour while the site is open. The time of the last check is at the top of every screen.</p>
       <p><b>Catch report and local reports.</b> These are read from the local fishing reports by hand and written up in short, with a link to each one. Every entry carries its date, and old ones drop off. A place is only as exact as the report makes it.</p>
+      <p><b>Visit counts.</b> The site counts how many times it is opened, and in which mode, with GoatCounter. It uses no cookies and does not record who you are.</p>
       <p><b>Your log.</b> Your catches are saved in this browser, on this device, and are sent nowhere. The ratings you see lean on them. Clearing this site's data in the browser erases them, so use the copy tool on the Catches tab to keep a backup or to move them to another device.</p>
       <p><b>Not official.</b> This is a hobby site, not a forecast service, and it is not connected to NOAA, the National Weather Service or the FWC. Forecasts miss. Check the beach flags and the sky yourself, and read the current rules at MyFWC.com before you keep a fish.</p>
       <p><b>Radar.</b> The page cannot show the radar picture. It carries the forecast's storm risk and a link to the live loop.</p>
@@ -1129,6 +1130,8 @@ html[data-mode="surf"] [data-mode-only]:not([data-mode-only~="surf"]),html[data-
 
 <script type="application/json" id="baked">null</script>
 <script src="tides.js"></script>
+<script>window.goatcounter={path:function(){return "/"+(document.documentElement.getAttribute("data-mode")||"surf");}};</script>
+<script data-goatcounter="https://spacecoastbite.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="live.js"></script>
 <script src="modes.js"></script>
 <script>
