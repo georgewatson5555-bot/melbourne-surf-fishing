@@ -1451,9 +1451,10 @@ function planOffshore(k,now){
   CACHE.set(ck,plan);return plan;
 }
 
+function fishLc(n){return String(n).toLowerCase().replace(/\bspanish\b/g,"Spanish");}
 function midOf(plan){var w=plan.best.windows[0],s=plan.sun;return w?Math.round((w.a+w.b)/2/(10*MIN))*10*MIN:s.rise+HOUR;}
 function commonFactors(plan,out){
-  var inSeason=plan.species.filter(function(x){return x.p>=.45;}).slice(0,3).map(function(x){return x.sp.name.toLowerCase();});
+  var inSeason=plan.species.filter(function(x){return x.p>=.45;}).slice(0,3).map(function(x){return fishLc(x.sp.name);});
   out.push({k:"Season",v:inSeason.length>=2?1:inSeason.length?0:-1,t:inSeason.length?"Most likely now: "+inSeason.join(", "):"Few fish in peak season"});
   if(plan.bite)out.push({k:"Reports",v:sgn(plan.pts.rep,3,-3),t:{hot:"Local reports say the bite is on",good:"Local reports are good this week",fair:"Local reports are mixed",slow:"Local reports are slow"}[plan.bite]||"No clear word from local reports"});
   if(plan.pres!=null)out.push({k:"Pressure",v:sgn(plan.pts.pres,3,-3),t:plan.pres<=-1.5?"Falling, often a feeding cue":plan.pres>=2?"Rising fast behind a front":"Steady"});
@@ -1565,7 +1566,7 @@ function renderSpotsMode(plan){
   if(MODE==="offshore")drawMapOff($("#s-map"),plan);else drawMapIn($("#s-map"),plan);
   $("#s-list").innerHTML=plan.spots.map(function(o,i){
     var sp=o.spot,w=o.windows[0],ca=caughtAt(sp),aff=(BOTTOM[sp.bottom]||{aff:{}}).aff;
-    var fish=plan.species.filter(function(x){return x.p>=.3;}).map(function(x){return {x:x,v:x.p*(aff[x.sp.id]||.5)};}).filter(function(q){return q.v>=.2;}).sort(function(a,b){return b.v-a.v;}).slice(0,4).map(function(q){return q.x.sp.name.toLowerCase();});
+    var fish=plan.species.filter(function(x){return x.p>=.3;}).map(function(x){return {x:x,v:x.p*(aff[x.sp.id]||.5)};}).filter(function(q){return q.v>=.2;}).sort(function(a,b){return b.v-a.v;}).slice(0,4).map(function(q){return fishLc(q.x.sp.name);});
     var meta=MODE==="offshore"?sp.town+", "+sp.depth:sp.town+", "+(BOTTOM[sp.bottom]?BOTTOM[sp.bottom].label:"");
     var nm=sp.streamFrom?streamNm(sp.streamFrom):null,far=MODE==="offshore"?(nm!=null?"About "+nm+" nm east of "+sp.streamFrom+" in today's forecast, "+sp.depth:cap1(sp.miles)+", "+sp.depth):"";
     return '<article class="card spot" id="spot-'+sp.id+'"><header><span class="n '+tone(o.score)+'">'+sp.n+"</span><div><h3>"+esc(sp.name)+'</h3><p class="meta">'+esc(meta)+'</p></div><p class="rate">'+pips(o.score,plan.conf==="tide")+"<br>"+label(o.score)+(i===0?", best pick":"")+"</p></header>"
