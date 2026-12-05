@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Melbourne Surf Fishing</title>
-<meta name="description" content="Surf fishing conditions for the beaches from Satellite Beach to Sebastian Inlet, Florida: tides, the best two hours, where to go, and what bait and rigs to use.">
+<title>Brevard Surf Fishing</title>
+<meta name="description" content="Fishing conditions for Brevard County, Florida: surf, inshore and offshore. Tides, day ratings, spots, bait and rigs, Florida rules and a private catch log.">
 <meta name="theme-color" content="#0D2B3E">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Melbourne Surf Fishing">
-<meta property="og:title" content="Melbourne Surf Fishing">
-<meta property="og:description" content="Tides, the best two hours, where to go and what to throw, from Satellite Beach to Sebastian Inlet, Florida.">
+<meta property="og:site_name" content="Brevard Surf Fishing">
+<meta property="og:title" content="Brevard Surf Fishing">
+<meta property="og:description" content="Surf, inshore and offshore fishing on the Space Coast: tides, the best time and spot for each day, bait, rigs and a catch log.">
 <meta name="twitter:card" content="summary">
-<link rel="canonical" href="https://georgewatson5555-bot.github.io/melbourne-surf-fishing/">
-<meta property="og:url" content="https://georgewatson5555-bot.github.io/melbourne-surf-fishing/">
-<meta property="og:image" content="https://georgewatson5555-bot.github.io/melbourne-surf-fishing/icon-512.png">
+<link rel="canonical" href="https://spacecoastbite.com/">
+<meta property="og:url" content="https://spacecoastbite.com/">
+<meta property="og:image" content="https://spacecoastbite.com/icon-512.png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="Surf Fishing">
+<meta name="apple-mobile-web-app-title" content="Brevard Fishing">
 <script>try{var q=new URLSearchParams(location.search).get("mode"),m=q||localStorage.getItem("msf-mode");document.documentElement.setAttribute("data-mode",/^(inshore|offshore)$/.test(m||"")?m:"surf");}catch(e){document.documentElement.setAttribute("data-mode","surf");}</script>
 <!-- Maintenance: live.js builds the conditions in the visitor's browser from the National Weather Service API and NOAA's tides API. The report summaries and the catch report are in curated.json. The tide table is tides.js, built for Canova Beach through 2031. -->
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&display=swap" rel="stylesheet">
@@ -60,7 +60,7 @@ button,input,select{font:inherit;color:inherit}
 <header class="top">
   <div class="brand">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0l8 8-8 8-8-8z" fill="var(--accent)"/></svg>
-    <h1 id="brand-h1">Melbourne Surf Fishing</h1>
+    <h1 id="brand-h1">Brevard Surf Fishing</h1>
   </div>
   <p class="sub" id="brand-sub">Satellite Beach to Sebastian Inlet</p>
   <div class="modes" role="group" aria-label="Kind of fishing"><button type="button" data-mode="surf" aria-pressed="true">Surf</button><button type="button" data-mode="inshore" aria-pressed="false">Inshore</button><button type="button" data-mode="offshore" aria-pressed="false">Offshore</button></div>
@@ -1320,7 +1320,7 @@ function anyFish(id){var o=null;setsOf().some(function(s){o=s.species.filter(fun
 function spotMode(id){var r="";Object.keys(MODE_SETS).some(function(m){if(MODE_SETS[m].spots.some(function(x){return x.id===id;})){r=m;return true;}return false;});return r;}
 function entryMode(c){return c&&c.mode&&MODE_SETS[c.mode]?c.mode:(c&&spotMode(c.spot))||"surf";}
 function modeFeed(key){if(!FEED)return null;if(MODE==="surf")return FEED[key]==null?null:FEED[key];var m=FEED.modes&&FEED.modes[MODE];return m&&m[key]!=null?m[key]:null;}
-function modeInfo(m){return m==="surf"?{title:"Melbourne Surf Fishing",sub:"Satellite Beach to Sebastian Inlet",where:"In the surf",mapTitle:"The coast",mapSub:"north at the top, not to scale"}:MD[m];}
+function modeInfo(m){return m==="surf"?{title:"Brevard Surf Fishing",sub:"Satellite Beach to Sebastian Inlet",where:"In the surf",mapTitle:"The coast",mapSub:"north at the top, not to scale"}:MD[m];}
 function fillLogSelects(){
   var f=$("#lg-fish"),p=$("#lg-spot");if(!f||!p)return;
   var fv=f.value,pv=p.value;

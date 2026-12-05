@@ -1,4 +1,4 @@
-/* Melbourne Surf Fishing: the website's own data loader.
+/* Brevard Fishing (spacecoastbite.com): the website's own data loader.
    Inside Claude the page is handed its data, and this file does nothing.
    On the open web it builds the same conditions document in the visitor's browser, from the
    National Weather Service API and NOAA's tides API, keeps the catch log in this browser's

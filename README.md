@@ -1,6 +1,6 @@
-# Melbourne Surf Fishing
+# Brevard Fishing (spacecoastbite.com)
 
-A phone-first website for fishing around Melbourne, Florida. It rates each day, picks the best two hours and the spot to try first, and suggests fish, bait and rigs. It also shows tides, the spots on a map, cameras, a catch report and a private catch log.
+A phone-first website for fishing in Brevard County, Florida, at https://spacecoastbite.com/. It rates each day, picks the best two hours and the spot to try first, and suggests fish, bait and rigs. It also shows tides, the spots on a map, cameras, a catch report and a private catch log.
 
 A switch at the top changes the whole site between three kinds of fishing:
 

@@ -1,7 +1,7 @@
 {
- "name": "Melbourne Surf Fishing",
- "short_name": "Surf Fishing",
- "description": "Tides, the best two hours, where to go and what to use, for the beaches from Satellite Beach to Sebastian Inlet.",
+ "name": "Brevard Fishing",
+ "short_name": "Brevard Fishing",
+ "description": "Surf, inshore and offshore fishing in Brevard County, Florida: tides, the best time and spot, bait, rigs and a catch log.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

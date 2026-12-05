@@ -1,8 +1,8 @@
-/* Inshore and offshore content for Melbourne Surf Fishing. The page reads window.MSF_MODES; surf mode keeps its own data in index.html.
+/* Inshore and offshore content for Brevard Surf Fishing. The page reads window.MSF_MODES; surf mode keeps its own data in index.html.
    Rules were checked against FWC and NOAA Fisheries on 2026-12-05. Update them, and the "checked" dates in index.html, when they change. */
 window.MSF_MODES = {
   inshore: {
-    title: "Melbourne Inshore Fishing",
+    title: "Brevard Inshore Fishing",
     sub: "Indian River Lagoon, Banana River and Sebastian Inlet",
     where: "In the lagoon",
     mapTitle: "The lagoon",
@@ -104,7 +104,7 @@ window.MSF_MODES = {
   },
 
   offshore: {
-    title: "Melbourne Offshore Fishing",
+    title: "Brevard Offshore Fishing",
     sub: "Out of Port Canaveral and Sebastian Inlet",
     where: "Offshore",
     mapTitle: "How far out",
