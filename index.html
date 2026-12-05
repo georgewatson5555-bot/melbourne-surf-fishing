@@ -942,6 +942,8 @@ button,input,select{font:inherit;color:inherit}
 .lay [data-slot="cams"] .cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:28px}
 .lay #v-spots [data-slot="cams"] .cams li:last-child,.lay #v-today [data-slot="cams"] .cams li:last-child{border-bottom:1px solid var(--rule)}
 .lay [data-slot="gear"] .plain,.lay [data-slot="bring"] .plain{max-width:none}
+.lay #cr-today{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));column-gap:28px}
+.lay #cr-today .cr,.lay #cr-today .cr:first-child,.lay #cr-today .cr:last-child{padding:10px 0;border-bottom:1px solid var(--rule)}
 }
 @media (min-width:900px) and (max-width:1279.98px){
 .lay #v-today>[data-slot="call"]{order:0;grid-column:span 12}
@@ -1030,6 +1032,27 @@ html[data-mode="surf"].lay #v-tides>[data-slot="look"]{grid-column:span 12}
 .lay #v-reports>[data-slot="rules"]{grid-row:span 2}
 .lay [data-slot="about"] .prose{columns:2;column-gap:44px}
 .lay [data-slot="about"] .prose p{break-inside:avoid;max-width:none}
+}
+@media (min-width:2200px){
+.lay #v-today>[data-slot="now"]{order:2;grid-column:span 3}
+.lay #v-today>[data-slot="why"]{order:3;grid-column:span 3}
+.lay #v-today>[data-slot="keep"]{order:4;grid-column:span 3}
+.lay #v-today>[data-slot="cams"]{order:5;grid-column:span 3}
+.lay #v-today>[data-slot="h48"]{order:6;grid-column:span 6}
+.lay #v-today>[data-slot="week"]{order:7;grid-column:span 6}
+.lay #v-today>[data-slot="crtoday"]{order:8;grid-column:span 12}
+.lay #v-spots>[data-slot="map"]{order:1;grid-column:span 4}
+.lay #v-spots>[data-slot="list"]{order:2;grid-column:span 8}
+.lay #v-tackle>[data-slot="read"]{order:5;grid-column:span 3}
+.lay #v-tackle>[data-slot="care"]{order:6;grid-column:span 3}
+.lay #v-tackle>[data-slot="bring"]{order:7;grid-column:span 3}
+.lay #v-tackle>[data-slot="gear"]{order:8;grid-column:span 3}
+.lay #v-log>[data-slot="logform"]{order:1;grid-column:span 4}
+.lay #v-log>[data-slot="mine"]{order:2;grid-column:span 8}
+.lay #v-log>[data-slot="worked"]{order:3;grid-column:span 4}
+.lay #v-log>[data-slot="cr"]{order:4;grid-column:span 8}
+.lay #v-log>[data-slot="mv"]{order:5;grid-column:span 4}
+.lay #v-today:has(>#cr-today-card[hidden])>[data-slot="cams"]{grid-column:span 3}
 }
 /* the new panels, at every size */
 .keeps li{display:grid;grid-template-columns:76px 1fr;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--rule)}
