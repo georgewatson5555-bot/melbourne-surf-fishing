@@ -158,18 +158,24 @@ button,input,select{font:inherit;color:inherit}
 </style>
 <section class="view on" id="v-today" aria-label="Today">
   <div class="call">
+    <div class="call-head">
     <p class="eyebrow" id="c-date">&nbsp;</p>
     <div class="verdict"><h2 class="verdict-word" id="c-word">&nbsp;</h2><span id="c-pips"></span></div>
     <p class="call-line" id="c-line"></p>
     <ul class="warn" id="c-warn"></ul>
+    </div>
+    <div class="call-chart">
     <figure class="tidefig" id="c-chart" tabindex="0"></figure>
     <p class="key"><span><i class="k-best"></i>Best windows</span><span><i class="k-night"></i>Dark</span><span><i class="k-now"></i>Now</span></p>
+    </div>
+    <div class="call-plan">
     <dl class="triad">
       <dt>When</dt><dd id="c-when"></dd>
       <dt>Where</dt><dd id="c-where"></dd>
       <dt>What</dt><dd id="c-what"></dd>
     </dl>
     <p class="acts" id="c-acts"></p>
+    </div>
   </div>
   <section class="card intro" id="intro" hidden>
     <h2>New here?</h2>
@@ -667,6 +673,40 @@ button,input,select{font:inherit;color:inherit}
     <li><a href="#reports" data-view="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/></svg>More</a></li>
   </ul>
 </nav>
+<style>
+/* Wide screens: the sections move to a rail on the left, the title and the day strip share one row, the day panel runs
+   across the top in columns, and the open section's cards are tiled in as many columns as fit. layoutView() in the script
+   sets the number of columns and how many 8px rows each card spans (it adds the class "lay" to <html>). Below 900px
+   nothing here applies, so phones keep the single column. */
+@media (min-width:900px){
+  .app{max-width:none;margin:0;padding:6px 32px 40px 120px;display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,760px);grid-template-areas:"top strip" "main main";column-gap:32px;align-items:end}
+  .top{grid-area:top;padding:18px 0 16px}
+  .brand h1{font-size:30px}
+  .strip{grid-area:strip;padding:0 0 16px}
+  #main{grid-area:main;min-width:0}
+  .call{border:1px solid var(--rule);border-radius:3px;padding:22px 26px 24px;display:grid;grid-template-columns:minmax(340px,1fr) minmax(0,1.5fr);column-gap:40px;align-items:center}
+  .call-head{grid-column:1;grid-row:1}
+  .call-plan{grid-column:1;grid-row:2}
+  .call-chart{grid-column:2;grid-row:1/3;min-width:0}
+  .call-chart .tidefig{margin-top:0}
+  .tiles{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+  .lay .view.on{display:grid;grid-auto-rows:8px;column-gap:16px;align-items:start}
+  .lay .view>.card,.lay #s-list>.card{margin:0;min-width:0}
+  .lay #s-list{display:contents}
+  .lay .view>.call{grid-column:1/-1;min-width:0}
+  .tabs{top:0;right:auto;width:88px;border-top:0;border-right:1px solid var(--rule)}
+  .tabs ul{display:flex;flex-direction:column;gap:2px;max-width:none;margin:0;padding-top:14px}
+  .tabs a{padding:12px 0 11px;border-top:0;margin-top:0;border-left:3px solid transparent;font-size:11.5px}
+  .tabs a[aria-current="page"]{border-left-color:var(--accent)}
+}
+@media (min-width:1500px){
+  .call{grid-template-columns:minmax(300px,1fr) minmax(0,2fr) minmax(320px,1.1fr)}
+  .call-chart{grid-column:2;grid-row:1}
+  .call-plan{grid-column:3;grid-row:1;border-left:1px solid var(--rule);padding-left:28px}
+  .call-plan .triad{margin-top:0;padding-top:0;border-top:0}
+  .verdict-word{font-size:84px}
+}
+</style>
 
 <script type="application/json" id="baked">null</script>
 <script src="tides.js"></script>
@@ -1034,6 +1074,27 @@ function keepText(sp,k){
 var VIEWS=["today","tides","spots","tackle","log","reports"];
 var state={sel:null,view:"today",now:Date.now(),look:null};
 function mainW(){return $("#main").clientWidth||Math.min(560,document.documentElement.clientWidth);}
+/* Wide screens: charts take the width of the box they sit in, and the open section's cards are tiled in columns.
+   Each card spans as many 8px grid rows as its height needs, so short cards pack under each other with no gaps. */
+function hostW(host,fb){var w=host?host.clientWidth:0;return w>0?w:fb;}
+function chartH(w,base,max){return w>600?Math.round(Math.min(max,Math.max(base,w*.28))):base;}
+var WIDE=window.matchMedia?window.matchMedia("(min-width: 900px)"):null,LAY_RO=null,LAY_Q=0,LAY_SEEN=[];
+function layoutView(){
+  var wide=!!(WIDE&&WIDE.matches),v=document.querySelector(".view.on");
+  document.documentElement.classList.toggle("lay",wide);
+  if(!v)return;
+  var items=[].slice.call(v.querySelectorAll(":scope>.call,:scope>.card,:scope>#s-list>.card")).filter(function(el){return !el.hidden;});
+  if(!wide){v.removeAttribute("data-cols");v.style.gridTemplateColumns="";items.forEach(function(el){el.style.gridRowEnd="";});return;}
+  var n=items.filter(function(el){return !el.classList.contains("call");}).length;
+  var cols=Math.max(1,Math.min(n||1,Math.floor((v.clientWidth+16)/496)));
+  if(v.getAttribute("data-cols")!==String(cols)){v.setAttribute("data-cols",String(cols));v.style.gridTemplateColumns="repeat("+cols+",minmax(0,1fr))";}
+  items.forEach(function(el){el.style.gridRowEnd="span "+Math.max(1,Math.ceil((el.getBoundingClientRect().height+16)/8));});
+  if(window.ResizeObserver){
+    if(!LAY_RO)LAY_RO=new ResizeObserver(function(){if(!LAY_Q)LAY_Q=requestAnimationFrame(function(){LAY_Q=0;layoutView();});});
+    LAY_SEEN=LAY_SEEN.filter(function(el){if(el.isConnected)return true;LAY_RO.unobserve(el);return false;});
+    items.forEach(function(el){if(LAY_SEEN.indexOf(el)<0){LAY_SEEN.push(el);LAY_RO.observe(el);}});
+  }
+}
 var f1=function(n){return n.toFixed(1);};
 function drawTide(host,k,plan,o){
   var W=Math.max(260,o.w),H=o.h,L=26,R=8,TP=22,BT=22,pw=W-L-R,ph=H-TP-BT,a3=ymd(k);
@@ -1107,7 +1168,7 @@ function renderToday(plan){
   if(plan.surf!=null)bits.push("surf about "+plan.surf+" ft");
   $("#c-line").textContent=plan.past?"Today's fishing light is gone. This is how the day rated.":plan.conf==="tide"?bits[0]+". No wind or surf forecast for this day yet, so the rating uses tide, light and season only.":bits.join(", ")+".";
   $("#c-warn").innerHTML=plan.warn.map(function(x){return "<li>"+WARN_SVG+"<span>"+esc(x)+"</span></li>";}).join("");
-  drawTide($("#c-chart"),k,plan,{w:mainW()-32,h:176});
+  var chw=hostW($("#c-chart"),mainW()-32);drawTide($("#c-chart"),k,plan,{w:chw,h:chartH(chw,176,300)});
   $("#c-when").innerHTML=w[0]?"<b>"+esc(fmtRange(Math.round(w[0].a/(5*MIN))*5*MIN,Math.round(w[0].b/(5*MIN))*5*MIN))+"</b><span>"+(w[1]?"Second window: "+esc(fmtRange(w[1].a,w[1].b))+", "+label(Math.round(w[1].peak)).toLowerCase():"One window worth the drive")+"</span>":"<b>No window left today</b><span>Pick another day above</span>";
   $("#c-where").innerHTML="<b>"+esc(b.spot.name)+"</b><span>"+esc(b.spot.town)+(plan.spots[1]?". Next best: "+esc(plan.spots[1].spot.short):"")+"</span>";
   $("#c-what").innerHTML=rods.length?"<b>"+esc(rods.map(function(r){return r.sp.name;}).join(", "))+"</b><span>"+esc(RIGS[rods[0].sp.rig].short+" with "+(logBaits(rods[0].sp.id).length?logBaits(rods[0].sp.id)[0].bait+", as in your log":ownBaits(rods[0].sp.id).length?ownBaits(rods[0].sp.id)[0]+", which you say works":rods[0].sp.baitShort))+"</span>":"<b>Whatever swims by</b><span>Nothing is in peak season</span>";
@@ -1135,7 +1196,7 @@ function renderNow(){
 function renderTides(plan){
   var k=plan.k,s=plan.sun;
   $("#t-day").textContent=wdLong(k)+", "+md(k);
-  drawTide($("#t-chart"),k,plan,{w:mainW()-62,h:216});
+  var thw=hostW($("#t-chart"),mainW()-62);drawTide($("#t-chart"),k,plan,{w:thw,h:chartH(thw,216,340)});
   $("#t-sun").innerHTML=[["First light",s.dawn],["Sunrise",s.rise],["Sunset",s.set],["Last light",s.dusk]].map(function(x){return "<div><dt>"+x[0]+"</dt><dd>"+esc(fmtTime(x[1]))+"</dd></div>";}).join("");
   var m=moon(s.set);$("#t-moon").innerHTML=moonSvg(m)+"<span>"+esc(m.name)+", "+Math.round(m.lit*100)+"% lit"+(m.lit>.93||m.lit<.07?". Bigger tides than usual this week.":"")+"</span>";
   var today=keyOf(state.now),first=stripStart(),h="<thead><tr><th>Day</th><th>High tides</th><th>Low tides</th></tr></thead><tbody>";
@@ -1147,11 +1208,11 @@ function renderTides(plan){
 function renderLookup(){
   var el=$("#t-look"),k=state.look;if(!k){el.innerHTML='<p class="fine">Pick any date through December 2031.</p>';return;}
   el.innerHTML='<figure class="tidefig" id="t-chart2" tabindex="0"></figure><p class="fine" id="t-look-note"></p>';
-  drawTide($("#t-chart2"),k,null,{w:mainW()-62,h:200});
+  var tlw=hostW($("#t-chart2"),mainW()-62);drawTide($("#t-chart2"),k,null,{w:tlw,h:chartH(tlw,200,320)});
   var s=sun(k);$("#t-look-note").textContent=wdLong(k)+", "+md(k)+", "+ymd(k)[0]+". Sunrise "+fmtTime(s.rise)+", sunset "+fmtTime(s.set)+". "+moon(s.set).name+".";
 }
 function drawMap(host,plan){
-  var n=SPOTS.length,W=Math.max(280,mainW()-62),gap=46,top=36,H=top+gap*(n-1)+46,cx=Math.round(W*.37),by={},g="";
+  var n=SPOTS.length,W=Math.max(280,hostW(host,mainW()-62)),gap=46,top=36,H=top+gap*(n-1)+46,cx=Math.round(W*.37),by={},g="";
   plan.spots.forEach(function(x,i){by[x.spot.id]={x:x,rank:i};});
   var yOf=function(i){return top+gap*i;},inletY=yOf(n-1)+27;
   g+='<rect width="'+cx+'" height="'+H+'" fill="var(--land)"/><rect x="'+cx+'" width="'+(W-cx)+'" height="'+H+'" fill="var(--water)"/>';
@@ -1277,7 +1338,7 @@ function renderLog(){
   list.innerHTML=LOG.length?LOG.map(function(c){
     var t=noonUTC(c.date),st=c.time?tideAt(catchMs(c)):null;
     return "<li><div><b>"+c.n+" "+esc(fishLabel(c))+"</b><span>"+esc(F_WD.format(t)+", "+F_MD.format(t)+(c.time?" at "+fmtTime(catchMs(c)):"")+" · "+spotLabel(c)+(c.bait?" · "+c.bait:""))+"</span>"+(st?"<span>"+esc(tideText(st))+"</span>":"")+(c.note?"<span>"+esc(c.note)+"</span>":"")+'</div><div class="row-acts"><button type="button" data-edit="'+esc(c.id)+'">Edit</button><button type="button" data-del="'+esc(c.id)+'">'+(armed.id===c.id&&Date.now()<armed.until?"Really delete?":"Delete")+"</button></div></li>";
-  }).join(""):"<li><span>Nothing logged yet. Save your first catch above.</span></li>";
+  }).join(""):"<li><span>Nothing logged yet. Save your first catch with Log a catch.</span></li>";
   var by={},sum=function(cs){return cs.reduce(function(a,c){return a+c.n;},0);};
   LOG.forEach(function(c){var k=fishLabel(c);(by[k]=by[k]||[]).push(c);});
   var kb={};BAITS.forEach(function(b){var k=fishLabel(b);(kb[k]=kb[k]||[]).push(b.bait);by[k]=by[k]||[];});
@@ -1424,7 +1485,7 @@ function renderBaits(){
   BAIT_LIST.concat(LOG.map(function(c){return c.bait;}),BAITS.map(function(b){return b.bait;})).forEach(function(b){var k=String(b||"").trim().toLowerCase();if(k&&!seen[k]&&all.length<40){seen[k]=1;all.push(String(b).trim());}});
   if(all.join("|")!==baitSig){baitSig=all.join("|");$("#lg-baits").innerHTML=all.map(function(b){return '<option value="'+esc(b)+'">';}).join("");}
   $("#bt-add").disabled=!ready;
-  $("#bt-list").innerHTML=BAITS.length?BAITS.map(function(b){return "<li><span>"+esc(fishLabel(b)+": "+b.bait)+'</span><button type="button" data-bdel="'+esc(b.id)+'">'+(armed.id==="b:"+b.id&&Date.now()<armed.until?"Really remove?":"Remove")+"</button></li>";}).join(""):'<li class="none">'+(BAIT_STATE==="loading"?"Loading.":ready?"None yet. Add one here, or say it in the box at the top.":"These need storage switched on in this browser.")+"</li>";
+  $("#bt-list").innerHTML=BAITS.length?BAITS.map(function(b){return "<li><span>"+esc(fishLabel(b)+": "+b.bait)+'</span><button type="button" data-bdel="'+esc(b.id)+'">'+(armed.id==="b:"+b.id&&Date.now()<armed.until?"Really remove?":"Remove")+"</button></li>";}).join(""):'<li class="none">'+(BAIT_STATE==="loading"?"Loading.":ready?"None yet. Add one here.":"These need storage switched on in this browser.")+"</li>";
 }
 function initBaitForm(){
   $("#bt-fish").innerHTML=SPECIES.map(function(f){return '<option value="'+f.id+'">'+esc(f.name)+"</option>";}).join("");
@@ -1567,6 +1628,7 @@ function initExtras(){
   $("#cr-list").addEventListener("click",function(e){if(e.target.closest("#cr-more")){state.crAll=true;renderCatchReport();}});
 }
 function render(){
+  layoutView();
   state.now=Date.now();
   var today=keyOf(state.now);
   var first=stripStart();if(!state.sel||state.sel<first)state.sel=first;
@@ -1574,13 +1636,14 @@ function render(){
   window.__fish.plan=plan;
   var mo=String(ymd(state.sel)[1]);document.querySelectorAll("#r-year li").forEach(function(li){li.classList.toggle("cur",li.getAttribute("data-m").split(",").indexOf(mo)>=0);});
   renderFresh();renderStrip();renderToday(plan);renderNow();renderTides(plan);renderSpots(plan);renderTackle(plan);renderReports();renderLog();renderBaits();renderCatchReport();
+  layoutView();
 }
 function route(){
   var v=(location.hash||"").replace("#","");if(VIEWS.indexOf(v)<0)v="today";
   var changed=v!==state.view;state.view=v;
   VIEWS.forEach(function(n){$("#v-"+n).classList.toggle("on",n===v);});
   document.querySelectorAll(".tabs a").forEach(function(a){if(a.getAttribute("data-view")===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
-  if(changed)window.scrollTo(0,0);
+  if(changed){window.scrollTo(0,0);if(WIDE&&WIDE.matches)render();}
 }
 
 /* ---------- events ---------- */
