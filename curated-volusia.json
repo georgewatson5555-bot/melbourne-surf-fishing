@@ -1,11 +1,57 @@
 {
  "v": 1,
- "updatedAt": "2026-12-06T14:30:00Z",
- "about": "Hand-written summaries of local fishing reports for Volusia County. None written yet.",
- "reports": [],
+ "updatedAt": "2026-12-06T15:20:00Z",
+ "about": "Hand-written summaries of local fishing reports for Volusia County. updatedAt is when the reports were last read.",
+ "reports": [
+  {
+   "date": "2026-12-02",
+   "source": "Coastal Angler",
+   "species": [
+    "pompano"
+   ],
+   "summary": "Surf guide Marco Pompano lost most of a month at Wilbur-by-the-Sea to king tides, nor'easter wind and heavy weed, then landed one of the first pompano of the run once it cleared. Sunrise was the best bite. Sand fleas are scarce, so he fishes crab knuckles and scented bait strips. He expects the run to be a little late and to hold while the water stays between 65 and 75 degrees.",
+   "title": "Freak on the Beach by Marco: December 2026",
+   "towns": [],
+   "url": "https://coastalanglermag.com/freak-on-the-beach-by-marco-december-2026/",
+   "mode": "surf"
+  },
+  {
+   "date": "2026-12-02",
+   "source": "Coastal Angler",
+   "species": [
+    "black drum",
+    "snook"
+   ],
+   "summary": "Capt. Jamie Thrappas says December and January bring the biggest black drum around Ponce Inlet, feeding on the bottom near the rocks. Blue crab is his first choice, then shrimp, fiddler crabs, sand fleas or cut bait, and he likes the top of the tide as it turns to go out. Snook are worth a try on outgoing water after dark until the season closes mid-month.",
+   "title": "Ponce Inlet & Backwaters Forecast: December 2026",
+   "towns": [],
+   "url": "https://coastalanglermag.com/ponce-inlet-backwaters-forecast-december-2026/",
+   "mode": "surf"
+  }
+ ],
  "catches": {
   "v": 1,
-  "updatedAt": "2026-12-06T14:30:00Z",
-  "items": []
+  "updatedAt": "2026-12-06T15:20:00Z",
+  "items": [
+   {
+    "id": "ca-vo-1202",
+    "date": "2026-12-02",
+    "source": "Coastal Angler",
+    "by": "Marco Pompano",
+    "url": "https://coastalanglermag.com/freak-on-the-beach-by-marco-december-2026/",
+    "fish": "An early pompano, one of the first of the run",
+    "short": "Pompano",
+    "species": [
+     "pompano"
+    ],
+    "where": "Wilbur-by-the-Sea beach",
+    "whereNote": "Between Daytona Beach Shores and Ponce Inlet",
+    "town": "Wilbur-by-the-Sea",
+    "spot": null,
+    "when": "Sunrise, after the weather cleared; the day is not given",
+    "how": "Crab knuckles and scented bait strips, because sand fleas are hard to find",
+    "mode": "surf"
+   }
+  ]
  }
 }

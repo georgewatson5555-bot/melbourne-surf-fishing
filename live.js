@@ -250,7 +250,7 @@ function build(p){
   var radar=(rain.length?"Chance of rain "+rain.join(", ")+".":"")+(days[0]&&days[0].date===today&&days[0].storms?" Thunderstorm potential today: "+days[0].storms.toLowerCase()+".":"");
 
   var cur2=p.curated&&typeof p.curated==="object"?p.curated:null,age=cur2&&cur2.updatedAt?(now-Date.parse(cur2.updatedAt))/HOUR:Infinity;
-  var reps=cur2&&Array.isArray(cur2.reports)?cur2.reports.filter(function(r){var t=Date.parse(String(r&&r.date||"")+"T12:00:00Z");return isFinite(t)&&(now-t)/HOUR<=21*24;}):[];
+  var reps=cur2&&Array.isArray(cur2.reports)?cur2.reports.filter(function(r){var t=Date.parse(String(r&&r.date||"")+"T12:00:00Z");return isFinite(t)&&(now-t)/HOUR<=35*24;}):[];
   var feed={v:1,site:true,updatedAt:new Date(now).toISOString(),obs:obs,waterTempText:srf?srf.waterText:null,days:days,
     marine:{issued:cwf&&isFinite(cwf.issued)?etISO(cwf.issued):null,summary:cwf?clip(cwf.synopsis,330):"",advisories:alerts},
     radar:{summary:radar.trim()},alerts:alerts,reports:reps,problems:problems,

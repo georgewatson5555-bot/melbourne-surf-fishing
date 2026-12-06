@@ -1,11 +1,121 @@
 {
  "v": 1,
- "updatedAt": "2026-12-06T13:45:00Z",
- "about": "Hand-written summaries of local fishing reports for Indian River County. None written yet.",
- "reports": [],
+ "updatedAt": "2026-12-06T15:20:00Z",
+ "about": "Hand-written summaries of local fishing reports for Indian River County. updatedAt is when the reports were last read.",
+ "reports": [
+  {
+   "date": "2026-12-03",
+   "source": "Coastal Angler",
+   "species": [
+    "pompano",
+    "bluefish",
+    "mackerel",
+    "flounder"
+   ],
+   "summary": "December outlook for the Sebastian Inlet area: as the stronger cold fronts come through, pompano, bluefish, Spanish mackerel and flounder take over around the inlet. In warm, calm spells bait pushes back along the beaches and sharks, bluefish, jacks and pompano follow it.",
+   "title": "Sebastian Inlet to Eau Gallie Cswy. – December 2026",
+   "towns": [],
+   "url": "https://coastalanglermag.com/sebastian-inlet-to-eau-gallie-cswy-december-2026/",
+   "mode": "surf"
+  },
+  {
+   "date": "2026-12-02",
+   "source": "Coastal Angler",
+   "species": [
+    "kingfish",
+    "mackerel"
+   ],
+   "summary": "Capt. Terry Wildey's December outlook for the Sebastian area: as the ocean cools into the 70s, big kingfish come in close along the beach on colour changes and moving tide, and Spanish mackerel school from the beach out to 50 or 60 feet. Watch for birds. Fronts bring dirty water and big swells, so pick the calm days.",
+   "title": "Sebastian Inshore – December 2026",
+   "towns": [],
+   "url": "https://coastalanglermag.com/sebastian-area-december-2026/",
+   "mode": "surf"
+  },
+  {
+   "date": "2026-11-30",
+   "source": "Sebastian Inlet District",
+   "species": [
+    "pompano",
+    "blackdrum",
+    "whiting",
+    "sheepshead",
+    "bluefish",
+    "mackerel"
+   ],
+   "summary": "A slow week at the inlet itself, but the surf on both sides gave up pompano, best on sand fleas at high tide, plus black drum and whiting. Runoff has the water murky, cleaner on the north side on the incoming tide.",
+   "title": "Week of November 30: A variety of species caught, but in small numbers",
+   "towns": [],
+   "url": "https://www.sitd.us/week-of-november-30-a-variety-of-species-caught-but-in-small-numbers",
+   "mode": "surf"
+  }
+ ],
  "catches": {
   "v": 1,
-  "updatedAt": "2026-12-06T13:45:00Z",
-  "items": []
+  "updatedAt": "2026-12-06T15:20:00Z",
+  "items": [
+   {
+    "id": "sitd-1130-nsurf",
+    "date": "2026-11-30",
+    "source": "Sebastian Inlet District",
+    "by": "Wayne Landry",
+    "url": "https://www.sitd.us/week-of-november-30-a-variety-of-species-caught-but-in-small-numbers",
+    "fish": "Pompano, small black drum and sheepshead",
+    "short": "Pompano, black drum, sheepshead",
+    "species": [
+     "pompano",
+     "blackdrum",
+     "sheepshead"
+    ],
+    "where": "Surf on the north side of Sebastian Inlet",
+    "whereNote": null,
+    "town": "Sebastian Inlet",
+    "spot": "sebastian",
+    "when": "Week of Nov 30",
+    "how": "High tide fished best, with sand fleas the pick for pompano",
+    "mode": "surf"
+   },
+   {
+    "id": "sitd-1130-sbeach",
+    "date": "2026-11-30",
+    "source": "Sebastian Inlet District",
+    "by": "Wayne Landry",
+    "url": "https://www.sitd.us/week-of-november-30-a-variety-of-species-caught-but-in-small-numbers",
+    "fish": "Pompano, black drum and a few whiting",
+    "short": "Pompano, black drum, whiting",
+    "species": [
+     "pompano",
+     "blackdrum",
+     "whiting"
+    ],
+    "where": "Beach south of Sebastian Inlet",
+    "whereNote": "Passed on by anglers who fished there",
+    "town": null,
+    "spot": null,
+    "when": "Week of Nov 30",
+    "how": "Shrimp or Fishbites were the suggested baits",
+    "mode": "surf"
+   },
+   {
+    "id": "sitd-1130-sjetty",
+    "date": "2026-11-30",
+    "source": "Sebastian Inlet District",
+    "by": "Wayne Landry",
+    "url": "https://www.sitd.us/week-of-november-30-a-variety-of-species-caught-but-in-small-numbers",
+    "fish": "Bluefish, jacks and Spanish mackerel, with a few small snook",
+    "short": "Bluefish, jacks, mackerel",
+    "species": [
+     "bluefish",
+     "mackerel",
+     "snook"
+    ],
+    "where": "Sebastian Inlet, south jetty",
+    "whereNote": null,
+    "town": null,
+    "spot": null,
+    "when": "Sunday Nov 29",
+    "how": "Small jigs. Stingrays and catfish took cut bait",
+    "mode": "surf"
+   }
+  ]
  }
 }

@@ -2335,10 +2335,17 @@ function renderCams(){
 function renderRigs(){
   $("#k-rigs").innerHTML=Object.keys(RIGS).filter(rigOn).map(function(id){var r=RIGS[id];return '<div class="rig" id="rig-'+id+'"><h3>'+esc(r.name)+"</h3><p>"+esc(r.use)+"</p>"+rigSvg(r)+"</div>";}).join("");
 }
+/* Never leave the reports empty: with no fresh local report, say what the season normally brings, and say that is what it is. */
+var MONTH_NAMES=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function seasonHtml(){
+  var mo=ymd(keyOf(state.now))[1]-1,l=SPECIES.filter(function(x){return x.months&&x.months[mo]>=.7;}).sort(function(a,b){return b.months[mo]-a.months[mo];}).slice(0,6);
+  if(!l.length)l=SPECIES.slice().sort(function(a,b){return (b.months?b.months[mo]:0)-(a.months?a.months[mo]:0);}).slice(0,3);
+  return '<div class="rep"><p class="when">Season guide, not a report</p><h3>Usually biting in '+MONTH_NAMES[mo]+"</h3><p>"+esc(l.map(function(x){return x.name+(x.baitShort?" ("+x.baitShort+")":"");}).join(", "))+'.</p><p class="fine">No local report from the last five weeks is saved for this area, so this is what the season normally brings here. Reports are added as they are read.</p></div>';
+}
 function renderReports(){
   var now=state.now,ok=FEED&&feedAgeH(now)<=240,reps=ok&&Array.isArray(FEED.reports)?FEED.reports.filter(function(r){return (r&&r.mode||"surf")===MODE;}).sort(function(a,b){return String(b.date).localeCompare(String(a.date));}):[];
   $("#r-list").innerHTML=reps.length?reps.map(function(r){var u=https(r.url),t=Date.parse(String(r.date)+"T12:00:00Z");
-    return '<div class="rep"><p class="when">'+esc((isFinite(t)?F_MD.format(t):"")+(r.source?" · "+r.source:""))+"</p><h3>"+(u?'<a href="'+esc(u)+'">'+esc(r.title||"Report")+" &#8599;</a>":esc(r.title||"Report"))+"</h3><p>"+esc(r.summary||"")+"</p></div>";}).join(""):'<p class="empty">No recent local reports are saved.</p>';
+    return '<div class="rep"><p class="when">'+esc((isFinite(t)?F_MD.format(t):"")+(r.source?" · "+r.source:""))+"</p><h3>"+(u?'<a href="'+esc(u)+'">'+esc(r.title||"Report")+" &#8599;</a>":esc(r.title||"Report"))+"</h3><p>"+esc(r.summary||"")+"</p></div>";}).join(""):seasonHtml();
   var days=ok&&feedAgeH(now)<=96?FEED.days.filter(function(d){return d&&d.date>=keyOf(now);}).slice(0,7):[];
   $("#r-issued").textContent=days.length?"checked "+whenText(Date.parse(FEED.updatedAt),now):"";
   var DASH='<span aria-label="not forecast yet">&ndash;</span>';
@@ -2492,7 +2499,7 @@ function crRep(c,compact){
 function renderCatchReport(){
   var own=ownGroups(),reps=repCatches();
   var all=state.crAll||reps.length<=5,shown=all?reps:reps.slice(0,4);
-  $("#cr-list").innerHTML=(own.map(function(o){return crOwn(o,false);}).join("")+shown.map(function(c){return crRep(c,false);}).join("")+(all?"":'<button type="button" class="more" id="cr-more">Show '+(reps.length-4)+" more reports</button>"))||'<p class="empty">Nothing to show yet. Your own catches appear here as you log them, and local reports are added when they are next read.</p>';
+  $("#cr-list").innerHTML=(own.map(function(o){return crOwn(o,false);}).join("")+shown.map(function(c){return crRep(c,false);}).join("")+(all?"":'<button type="button" class="more" id="cr-more">Show '+(reps.length-4)+" more reports</button>"))||(seasonHtml()+'<p class="empty">Your own catches appear here as you log them.</p>');
   var src=catchSrc(),t=src&&src.updatedAt?Date.parse(src.updatedAt):NaN;
   $("#cr-asof").textContent=reps.length&&isFinite(t)?"reports read "+whenText(t,state.now):"";
   $("#cr-note").textContent=reps.length?"Each place is given the way the report gives it. Beach writers often keep the exact access to themselves, and the entry says so when a place is not pinned down. Reports drop off after 30 days. Your own catches stay on this device.":"";

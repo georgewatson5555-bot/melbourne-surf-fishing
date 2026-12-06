@@ -1,11 +1,38 @@
 {
  "v": 1,
- "updatedAt": "2026-12-06T14:30:00Z",
- "about": "Hand-written summaries of local fishing reports for St. Lucie County. None written yet.",
- "reports": [],
+ "updatedAt": "2026-12-06T15:20:00Z",
+ "about": "Hand-written summaries of local fishing reports for St. Lucie County. updatedAt is when the reports were last read.",
+ "reports": [
+  {
+   "date": "2026-11-23",
+   "source": "Coastal Angler",
+   "species": [
+    "pompano",
+    "snook"
+   ],
+   "summary": "Capt. Adam White reports pompano showing early in their season around Fort Pierce, on sandy flats and channel edges with good current near the inlet, best when the tide is moving. Small jigs tipped with shrimp or a scented strip, hopped along the bottom, catch them. Snook sit on deeper edges, docks, bridges and current points and take live mullet or pinfish. This is an inshore report; it does not cover the beaches.",
+   "title": "St. Lucie County Inshore – November 2026",
+   "towns": [],
+   "url": "https://coastalanglermag.com/st-lucie-county-inshore-october-2026-duplicated/",
+   "mode": "surf"
+  },
+  {
+   "date": "2026-11-15",
+   "source": "Coastal Angler",
+   "species": [
+    "pompano",
+    "mackerel"
+   ],
+   "summary": "Capt. Jonathan Earhart says the mullet run is winding down and the winter fish are setting in. From the beach he points surf anglers at pompano with sand fleas on a pompano rig; ladyfish, jacks and the odd bonefish turn up alongside them. Spanish mackerel school along the beaches and nearshore reefs and take small shiny spoons worked fast on a light wire leader.",
+   "title": "Martin County Inshore/Nearshore – November 2026",
+   "towns": [],
+   "url": "https://coastalanglermag.com/martin-county-inshore-nearshore-october-2026-duplicated-2/",
+   "mode": "surf"
+  }
+ ],
  "catches": {
   "v": 1,
-  "updatedAt": "2026-12-06T14:30:00Z",
+  "updatedAt": "2026-12-06T15:20:00Z",
   "items": []
  }
 }

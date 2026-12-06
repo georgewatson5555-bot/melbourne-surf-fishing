@@ -57,3 +57,7 @@ Each surf spot (in `index.html`) and inshore spot (in `modes.js`) has a `fac` en
 Brevard is built into `index.html`, `tides.js`, `modes.js` and `curated.json`. Any other county is a pack, `county-<id>.js`, loaded when the address has `?county=<id>`. A pack sets `window.TIDE_TABLE` (that county's tide table) and `window.MSF_COUNTY`: `live` (forecast grid square, surf forecast section, marine zones, alert point, weather station, report file), `surf` (title, spots with `fac`, bottoms, cameras, map labels), `modes` (inshore and offshore, when written) and `dom` (text to swap in). Catch logs are kept per county. Kinds of fishing a pack doesn't have are hidden. After adding a pack, list the county under `LIVE` in `florida.html`.
 
 `county-indian-river.js` (surf only so far) is the first. Its reports file is `curated-indian-river.json`.
+
+## Reports are never empty
+
+Each county has a `curated-<id>.json` with hand-written summaries of local reports and catches, each linked to its source. Reports are shown for five weeks. When a county has no report that recent, the Local reports and Catch report cards show a season guide for the month, labelled as a guide and not a report.
