@@ -21,7 +21,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Brevard Fishing">
-<script>try{var cq=new URLSearchParams(location.search).get("county")||"";if(/^[a-z][a-z-]{2,30}$/.test(cq)&&cq!=="brevard")window.MSF_CID=cq;}catch(e){}</script>
+<script>try{var cq=new URLSearchParams(location.search).get("county")||"";/* the site opens on the Florida map: with no county in the address, go there first */if(!cq&&!window.claude&&/^https?:$/.test(location.protocol)&&!/[?&]stay=1/.test(location.search)){window.MSF_GO=1;document.documentElement.style.visibility="hidden";location.replace("florida.html");}if(/^[a-z][a-z-]{2,30}$/.test(cq)&&cq!=="brevard")window.MSF_CID=cq;}catch(e){}</script>
 <script>try{var q=new URLSearchParams(location.search).get("mode"),m=q||localStorage.getItem("msf-mode");document.documentElement.setAttribute("data-mode",/^(inshore|offshore|fresh)$/.test(m||"")?m:"surf");}catch(e){document.documentElement.setAttribute("data-mode","surf");}</script>
 <!-- Maintenance: live.js builds the conditions in the visitor's browser from the National Weather Service API and NOAA's tides API. The report summaries and the catch report are in curated.json. The tide table is tides.js, built for Canova Beach through 2031. -->
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&display=swap" rel="stylesheet">
@@ -759,7 +759,7 @@ button,input,select{font:inherit;color:inherit}
     <p class="links" id="r-links"><a href="https://spacefish.com/surf/">Spacefish surf reports &#8599;</a><a href="https://www.sitd.us/our-world-famous-fishing-report">Sebastian Inlet fishing report &#8599;</a></p>
   </section>
   <section class="card" id="pro-card" data-slot="pro">
-    <h2>Pro <small>$5 a month</small></h2>
+    <h2>Pro <small id="pro-price">$20 for a year</small></h2>
     <div id="pro-body"></div>
   </section>
   <section class="card" data-slot="fc">
@@ -959,7 +959,7 @@ button,input,select{font:inherit;color:inherit}
       <p id="about-live"><b>Live conditions.</b> Each time you open this site it asks the National Weather Service for the Melbourne Beach hourly forecast, the surf zone forecast, the marine forecast and any active warnings, and asks NOAA's Port Canaveral gauge for the wind and pressure right now. It asks again every half hour while the site is open. The time of the last check is at the top of every screen.</p>
       <p><b>Facilities.</b> The restrooms, showers and water fountains on the spot cards come from the park owners' own pages (counties, cities, Florida State Parks, the National Park Service and FWC) and, where those say nothing, from tourism listings. They were checked on Dec 6, 2026. "Not confirmed" means those pages don't say either way. Restrooms can close at night or for repairs.</p>
       <p><b>Catch report and local reports.</b> These are read from the local fishing reports by hand and written up in short, with a link to each one. Every entry carries its date, and old ones drop off. A place is only as exact as the report makes it.</p>
-      <p><b>Pro.</b> Pro is unlocked with a code that is checked on your own device. Your saved spots and your log stay in this browser and are never sent anywhere. Payments are handled by Stripe; this site never sees your card.</p>
+      <p><b>Pro.</b> Pro is a year pass: one payment, then a year on each device where you enter the unlock code. The code is checked on your own device. Your saved spots and your log stay in this browser and are never sent anywhere. Payments are handled by Stripe; this site never sees your card.</p>
       <p><b>Visit counts.</b> The site counts how many times it is opened, and in which mode, with GoatCounter. It uses no cookies and does not record who you are.</p>
       <p><b>Your log.</b> Your catches are saved in this browser, on this device, and are sent nowhere. The ratings you see lean on them. Clearing this site's data in the browser erases them, so use the copy tool on the Catches tab to keep a backup or to move them to another device.</p>
       <p><b>Not official.</b> This is a hobby site, not a forecast service, and it is not connected to NOAA, the National Weather Service or the FWC. Forecasts miss. Check the beach flags and the sky yourself, and read the current rules at MyFWC.com before you keep a fish.</p>
@@ -1314,10 +1314,11 @@ html[data-mode="surf"] [data-mode-only]:not([data-mode-only~="surf"]),html[data-
 <script type="application/json" id="baked">null</script>
 <script src="tides.js"></script>
 <script>if(window.MSF_CID)document.write('<script src="county-'+window.MSF_CID+'.js"><\/script>');</script>
-<script>window.goatcounter={path:function(){return (window.MSF_COUNTY?"/"+window.MSF_COUNTY.id:"")+"/"+(document.documentElement.getAttribute("data-mode")||"surf");}};</script>
+<script>window.goatcounter={no_onload:!!window.MSF_GO,path:function(){return (window.MSF_COUNTY?"/"+window.MSF_COUNTY.id:"")+"/"+(document.documentElement.getAttribute("data-mode")||"surf");}};</script>
 <script data-goatcounter="https://spacecoastbite.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="live.js"></script>
 <script src="modes.js"></script>
+<script src="pro.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1949,8 +1950,8 @@ function renderKnots(){
 }
 
 
-/* ---------- Pro: unlocked on this device with a code; the page keeps only the code's fingerprint ---------- */
-var PRO={hash:"4a39bc19c16d7051524fc03f2d05b5a7d729e0c5a9e3ce90bd6200634480b5e6",pay:""},PRO_ON=false,PINS=[],PINS_KEY="",MONTH_KEY="",MONTH_SEL="";
+/* ---------- Pro: a year pass, unlocked on this device with a code. The settings and checks are in pro.js, shared with the Florida map. ---------- */
+var PRO=window.MSF_PRO||{price:"",pay:"",on:function(){return false;},until:function(){return 0;},ended:function(){return 0;},lock:function(){},fmt:function(){return "";},unlock:function(){return Promise.reject(new Error("no pro"));}},PRO_ON=false,PINS=[],PINS_KEY="",MONTH_KEY="",MONTH_SEL="";
 function sha256hex(t){
   if(!(window.crypto&&window.crypto.subtle&&window.TextEncoder))return Promise.reject(new Error("no crypto"));
   return window.crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2);}).join("");});
@@ -1958,24 +1959,26 @@ function sha256hex(t){
 function lockMsg(what){return '<p class="lockmsg">'+esc(what)+' <a href="#reports" data-go="reports:pro-card">Unlock Pro</a></p>';}
 function renderProCard(msg){
   var h="";
-  if(PRO_ON)h='<p class="lockmsg"><b>Pro is unlocked on this device.</b> The month ahead is on the Tides tab, your log\'s patterns are on Catches, and your own spots are on Spots.</p><div class="pro-row"><button type="button" class="btn ghost" id="pro-lock">Lock Pro on this device</button></div>';
-  else h='<ul class="pro-list"><li><b>The month ahead.</b> The best days and times for the next 30 days, in every mode.</li><li><b>What your log says.</b> Your best bait, spot, moon and tide for each fish.</li><li><b>Your own spots.</b> Save private spots with GPS and notes. They stay on your device.</li></ul>'
-    +(PRO.pay?'<div class="pro-row"><a class="btn" href="'+esc(PRO.pay)+'">Get Pro, $5 a month &#8599;</a></div><p class="fine">Payment is handled by Stripe. You get an unlock code as soon as you pay.</p>':'<p class="lockmsg"><b>Pro opens soon.</b> Sign-ups are not open yet.</p>')
+  if(PRO_ON)h='<p class="lockmsg"><b>Pro is unlocked on this device until '+esc(PRO.fmt(PRO.until()))+'.</b> The month ahead is on the Tides tab, your log\'s patterns are on Catches, your own spots are on Spots, and live radar is on the <a href="florida.html">Florida map</a>.</p><div class="pro-row"><button type="button" class="btn ghost" id="pro-lock">Lock Pro on this device</button></div>';
+  else h=(PRO.ended()?'<p class="lockmsg"><b>Your Pro year on this device ended on '+esc(PRO.fmt(PRO.ended()))+'.</b> A new year pass comes with a new code.</p>':"")
+    +'<ul class="pro-list"><li><b>Live radar.</b> The last hour of Weather Service radar, looping over the Florida county map, so you can see where storms are and which way they are heading.</li><li><b>The month ahead.</b> The best days and times for the next 30 days, in every mode.</li><li><b>What your log says.</b> Your best bait, spot, moon and tide for each fish.</li><li><b>Your own spots.</b> Save private spots with GPS and notes. They stay on your device.</li></ul>'
+    +(PRO.pay?'<div class="pro-row"><a class="btn" href="'+esc(PRO.pay)+'">Get a Pro year pass, '+esc(PRO.price)+' &#8599;</a></div><p class="fine">One payment through Stripe, not a subscription. You get the unlock code as soon as you pay, and Pro runs for a year on each device where you enter it.</p>':'<p class="lockmsg"><b>Pro opens soon.</b> Sign-ups are not open yet.</p>')
     +'<form class="pro-row" id="pro-form"><label for="pro-code" class="sr">Unlock code</label><input id="pro-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="Unlock code"><button type="submit" class="btn">Unlock</button></form>';
   $("#pro-body").innerHTML=h+'<p class="pro-msg" id="pro-msg" role="status">'+esc(msg||"")+"</p>";
 }
 function setPro(on,msg){
-  PRO_ON=on;try{if(on)window.localStorage.setItem("msf-pro",PRO.hash);else window.localStorage.removeItem("msf-pro");}catch(e){}
+  PRO_ON=on;if(!on)PRO.lock();
   MONTH_KEY="";PINS_KEY="";renderProCard(msg);renderProParts();layoutView();
 }
 function initPro(){
-  try{PRO_ON=window.localStorage.getItem("msf-pro")===PRO.hash;PINS=JSON.parse(window.localStorage.getItem((CO?"msf-"+CO.id+"-pins":"msf-pins"))||"[]");if(!Array.isArray(PINS))PINS=[];}catch(e){PINS=[];}
+  try{PRO_ON=PRO.on();PINS=JSON.parse(window.localStorage.getItem((CO?"msf-"+CO.id+"-pins":"msf-pins"))||"[]");if(!Array.isArray(PINS))PINS=[];}catch(e){PINS=[];}
+  if(PRO.price&&$("#pro-price"))$("#pro-price").textContent=PRO.price;
   renderProCard("");
   $("#pro-body").addEventListener("submit",function(e){
     e.preventDefault();var code=String($("#pro-code").value||"").toUpperCase().replace(/[^A-Z0-9-]/g,"");if(!code)return;
-    sha256hex("scb1:"+code).then(function(h){if(h===PRO.hash)setPro(true,"Unlocked. Thank you.");else $("#pro-msg").textContent="That code did not match. Check it and try again.";},function(){$("#pro-msg").textContent="This browser cannot check the code. Try a current version of Chrome, Safari or Firefox.";});
+    PRO.unlock(code).then(function(u){if(u)setPro(true,"Unlocked until "+PRO.fmt(u)+". Thank you.");else $("#pro-msg").textContent="That code did not match. Check it and try again.";},function(){$("#pro-msg").textContent="This browser cannot check the code. Try a current version of Chrome, Safari or Firefox.";});
   });
-  $("#pro-body").addEventListener("click",function(e){if(e.target.id==="pro-lock")setPro(false,"Pro is locked on this device. Your code still works.");});
+  $("#pro-body").addEventListener("click",function(e){if(e.target.id==="pro-lock")setPro(false,"Pro is locked on this device.");});
   $("#month-body").addEventListener("click",function(e){var b=e.target.closest("button[data-k]");if(!b)return;MONTH_SEL=b.getAttribute("data-k");MONTH_KEY="";renderMonth();});
   $("#pins-body").addEventListener("submit",function(e){
     e.preventDefault();var n=$("#pin-name").value.trim(),la=parseFloat($("#pin-lat").value),lo=parseFloat($("#pin-lon").value),msg=$("#pin-msg");

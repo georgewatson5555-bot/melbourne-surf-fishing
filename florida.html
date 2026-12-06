@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Florida Angler Guide: fishing by county</title>
-<meta name="description" content="Pick a Florida county to see its fishing spots, tides, bait and rigs. Brevard is live; more counties are being added region by region.">
+<meta name="description" content="Pick a Florida county to see its fishing spots, tides, bait and rigs. Five counties are live; more are being added region by region. Pro adds live weather radar to the map.">
 <meta name="theme-color" content="#0D2B3E">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -42,18 +42,43 @@ select{width:100%;padding:9px 10px;font:inherit;color:var(--ink);background:var(
 .tag.live{color:var(--good)}.tag.soon{color:var(--soon)}.tag.plan,.tag.none{color:var(--ink2)}
 .btn{display:inline-block;margin-top:6px;padding:9px 14px;border:1px solid var(--ink);border-radius:3px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}
 .fine{font-size:12px;color:var(--ink2)}
+.radarbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 10px}
+.tog{padding:8px 12px;font:600 13px/1 inherit;font-family:inherit;color:var(--ink);background:transparent;border:1px solid var(--ink);border-radius:3px;cursor:pointer}
+.tog[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+#radar-when{font-size:12.5px;color:var(--ink2)}
+#radar-img{pointer-events:none;opacity:.8}
+.protag{font-style:normal;font-weight:700;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--accent);color:var(--accent);border-radius:3px;padding:1px 6px;margin-left:6px}
+.tog[aria-pressed="true"] .protag{border-color:currentColor;color:inherit}
+.lockbox{border:1px solid var(--rule);border-radius:4px;padding:10px 12px;margin:0 0 10px;background:var(--bg)}
+.lockmsg{font-size:13.5px;color:var(--ink2);margin:0 0 6px;max-width:60ch}
+.lockmsg a{font-weight:600}
+.pro-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.pro-row input{flex:1 1 170px;min-width:0;padding:9px 10px;border:1px solid var(--rule);border-radius:3px;background:var(--surface);color:var(--ink);font:inherit;text-transform:uppercase}
+.pro-row .btn{margin-top:0;cursor:pointer;font:600 14px/1.2 inherit;font-family:inherit}
+.pro-msg{font-size:13px;margin:6px 0 0;min-height:1.2em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.rkey{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink2);margin:8px 0 0}
+.rkey span{display:inline-block;height:8px;flex:1;max-width:200px;border-radius:2px;background:linear-gradient(90deg,#04e9e7,#019ff4,#02fd02,#01c501,#fdf802,#fd9500,#fd0000,#bc0000,#f800fd)}
 </style>
 </head>
 <body>
 <main>
   <h1>Florida Angler Guide</h1>
-  <p class="sub">Fishing by county. Pick a county on the map or from the list. <a href="./">Back to Brevard</a></p>
+  <p class="sub">Fishing by county. Pick a county on the map or from the list. </p>
   <div class="wrap">
     <section class="card" aria-label="Map of Florida counties">
+      <div class="radarbar"><button type="button" class="tog" id="radar-btn">Live radar <small class="protag">Pro</small></button><span id="radar-when" aria-live="polite"></span></div>
+      <div class="lockbox" id="radar-lock" hidden>
+        <p class="lockmsg"><b>Live radar is part of Pro.</b> It loops the last hour of Weather Service radar over this map, so you can see where storms are and which way they are heading.</p>
+        <div id="radar-buy"></div>
+        <form class="pro-row" id="pro-form"><label for="pro-code" class="sr">Unlock code</label><input id="pro-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="Unlock code"><button type="submit" class="btn">Unlock</button></form>
+        <p class="pro-msg" id="pro-msg" role="status"></p>
+      </div>
       <svg id="map" role="group" aria-label="Florida counties. Each county is a button.">
         <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--none)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--ink2)" stroke-width="1.6"/></pattern></defs>
       </svg>
       <ul class="key" id="key"></ul>
+      <div id="radar-note" hidden><p class="rkey">Light rain <span></span> Severe</p><p class="fine">National Weather Service radar, the last hour or so on a loop, so you can see which way storms are moving. It reloads every few minutes. <a href="https://radar.weather.gov/">Open the full radar &#8599;</a></p></div>
     </section>
     <section class="card">
       <h2>County</h2>
@@ -65,10 +90,11 @@ select{width:100%;padding:9px 10px;font:inherit;color:var(--ink);background:var(
   </div>
 </main>
 <script src="florida.js"></script>
+<script src="pro.js"></script>
 <script>
 (function(){
   /* status of each county: live (has its own pages), soon (next round), none (no spot worth noting: grey, hatched). Every other county is "plan". */
-  var LIVE={brevard:"./","indian-river":"./?county=indian-river",volusia:"./?county=volusia","st-lucie":"./?county=st-lucie",martin:"./?county=martin"};
+  var LIVE={brevard:"./?county=brevard","indian-river":"./?county=indian-river",volusia:"./?county=volusia","st-lucie":"./?county=st-lucie",martin:"./?county=martin"};
   var SOON=["flagler","palm-beach","seminole","orange","osceola","okeechobee"];
   var NONE=[];
   var PART=[];   /* live, but not every kind of fishing yet */
@@ -99,6 +125,66 @@ select{width:100%;padding:9px 10px;font:inherit;color:var(--ink);background:var(
     var tx=PART.indexOf(id)>=0?TEXT.part:TEXT[o.s];info.innerHTML="<h3>"+o.c.name+' County</h3><p><span class="tag '+o.s+'">'+tx[0]+"</span></p><p>"+tx[1]+"</p>"+(LIVE[id]?'<a class="btn" href="'+LIVE[id]+'">Open '+o.c.name+" County</a>":"");
   }
   pick.addEventListener("change",function(){show(pick.value);});
+
+  /* Live radar: the Weather Service's national radar mosaic, drawn over the map. The map is a plain longitude and latitude grid, so the picture lines up. */
+  (function(){
+    var X0=6827.231885,KX=77.859674,Y0=2732.611302,KY=88.017231;
+    var bbox=[(0-X0)/KX,(Y0-FL.h)/KY,(FL.w-X0)/KX,Y0/KY].map(function(v){return v.toFixed(4);}).join(",");
+    var WMS="https://opengeo.ncep.noaa.gov/geoserver/conus/conus_bref_qcd/ows",URL0=WMS+"?service=WMS&version=1.1.1&request=GetMap&layers=conus_bref_qcd&styles=&srs=EPSG:4326&bbox="+bbox+"&width="+FL.w*2+"&height="+FL.h*2+"&format=image/png&transparent=true";
+    var btn=document.getElementById("radar-btn"),when=document.getElementById("radar-when"),note=document.getElementById("radar-note"),img=null,frames=[],i=0,timer=null,reload=null,on=false;
+    var TF=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit"});
+    function ensure(){if(img)return;img=document.createElementNS(NS,"image");img.setAttribute("id","radar-img");img.setAttribute("x","0");img.setAttribute("y","0");img.setAttribute("width",FL.w);img.setAttribute("height",FL.h);img.setAttribute("preserveAspectRatio","none");svg.appendChild(img);}
+    function showFrame(){if(!on||!frames.length)return;var f=frames[i%frames.length];img.setAttribute("href",f.url);img.setAttributeNS("http://www.w3.org/1999/xlink","xlink:href",f.url);when.textContent="Radar at "+TF.format(f.t)+(frames.length>1?" ("+(i%frames.length+1)+" of "+frames.length+")":"");var last=i%frames.length===frames.length-1;i++;timer=setTimeout(showFrame,last?1800:550);}
+    function pre(list){return Promise.all(list.map(function(f){return new Promise(function(res){var im=new Image();im.onload=function(){res(f);};im.onerror=function(){res(null);};im.src=f.url;});})).then(function(a){return a.filter(Boolean);});}
+    function load(){
+      when.textContent="Loading radar\u2026";
+      fetch(WMS+"?service=WMS&version=1.1.1&request=GetCapabilities").then(function(r){return r.text();}).then(function(t){
+        var m=/<Extent[^>]*name="time"[^>]*>([^<]+)</.exec(t)||/<Dimension[^>]*name="time"[^>]*>([^<]*\d[^<]*)</.exec(t),ts=m?m[1].split(",").map(function(x){return x.trim();}).filter(function(x){return isFinite(Date.parse(x));}):[];
+        if(!ts.length)throw new Error("no times");
+        /* about one frame every ten minutes, eight frames, ending with the newest */
+        var pickd=[],lastT=Infinity;for(var k=ts.length-1;k>=0&&pickd.length<8;k--){var tt=Date.parse(ts[k]);if(lastT-tt>=9*60000){pickd.unshift({t:tt,url:URL0+"&time="+encodeURIComponent(ts[k])});lastT=tt;}}
+        return pre(pickd);
+      }).catch(function(){return pre([{t:Date.now(),url:URL0+"&_="+Math.floor(Date.now()/120000)}]);}).then(function(list){
+        if(!on)return;
+        if(!list.length){when.textContent="The radar did not load. Try again in a minute.";return;}
+        frames=list;i=0;clearTimeout(timer);showFrame();
+      });
+    }
+    function set(v){
+      if(v&&!(window.MSF_PRO&&window.MSF_PRO.on()))v=false;
+      on=v;note.hidden=!v;
+      try{localStorage.setItem("msf-radar",v?"1":"0");}catch(e){}
+      clearTimeout(timer);clearInterval(reload);
+      if(v){ensure();img.style.display="";load();reload=setInterval(load,4*60000);}
+      else{if(img)img.style.display="none";when.textContent="";}
+    }
+    /* Pro: the radar is part of the year pass. pro.js holds the price, the payment link and the code check. */
+    var PRO=window.MSF_PRO||null,lock=document.getElementById("radar-lock"),buy=document.getElementById("radar-buy"),pmsg=document.getElementById("pro-msg");
+    function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+    function proOn(){return !!(PRO&&PRO.on());}
+    function mark(){if(proOn()){btn.removeAttribute("aria-expanded");btn.setAttribute("aria-pressed",String(on));}else{btn.removeAttribute("aria-pressed");btn.setAttribute("aria-expanded",String(!lock.hidden));}}
+    function buyHtml(){
+      if(!PRO)return '<p class="lockmsg">Pro is not available right now.</p>';
+      var ended=PRO.ended();
+      return (ended?'<p class="lockmsg"><b>Your Pro year on this device ended on '+esc(PRO.fmt(ended))+'.</b> A new year pass comes with a new code.</p>':"")
+        +(PRO.pay?'<div class="pro-row"><a class="btn" href="'+esc(PRO.pay)+'">Get a Pro year pass, '+esc(PRO.price)+' &#8599;</a></div><p class="fine">One payment through Stripe, not a subscription. Pro also adds the month ahead, your log\'s patterns and your own spots on the county pages.</p>'
+          :'<p class="lockmsg"><b>Pro opens soon.</b> Sign-ups are not open yet. If you have an unlock code, enter it here.</p>');
+    }
+    btn.addEventListener("click",function(){
+      if(proOn()){lock.hidden=true;set(!on);mark();return;}
+      lock.hidden=!lock.hidden;if(!lock.hidden){buy.innerHTML=buyHtml();pmsg.textContent="";document.getElementById("pro-code").focus();}
+      mark();
+    });
+    document.getElementById("pro-form").addEventListener("submit",function(e){
+      e.preventDefault();if(!PRO)return;var code=document.getElementById("pro-code").value;
+      PRO.unlock(code).then(function(u){
+        if(!u){pmsg.textContent="That code did not match. Check it and try again.";return;}
+        pmsg.textContent="";lock.hidden=true;set(true);mark();when.textContent="Pro unlocked until "+PRO.fmt(u)+". Loading radar\u2026";
+      },function(){pmsg.textContent="This browser cannot check the code. Try a current version of Chrome, Safari or Firefox.";});
+    });
+    try{if(proOn()&&localStorage.getItem("msf-radar")==="1")set(true);}catch(e){}
+    mark();
+  })();
   show("brevard");
 })();
 </script>

@@ -65,3 +65,11 @@ Each county has a `curated-<id>.json` with hand-written summaries of local repor
 ## Kinds of fishing
 
 Every live county has four modes: Surf, Inshore, Offshore and Fresh. Species, rigs, scoring and the page text for inshore, offshore and freshwater live in `modes.js` and are shared. Each county pack (`county-<id>.js`) supplies only its own spots, titles, offshore inlets (`lanes`, matched by name to the Weather Service's Gulf Stream list) and a few text overrides (`dom`) for tide notes, inlet safety and regional rules. Freshwater has no tide in its rating and uses the coast's wind and rain forecast.
+
+## Start page and radar
+
+The site opens on `florida.html`: `index.html` sends any visit with no `?county=` in the address to the map (add `?stay=1` to stop that when testing). Brevard is `./?county=brevard`. The map has a Live radar button, part of Pro, that loops the last hour of the Weather Service's national radar mosaic (a WMS picture from opengeo.ncep.noaa.gov) over the counties. The map is a plain longitude and latitude grid (`x = 77.859674·lon + 6827.231885`, `y = 2732.611302 − 88.017231·lat`), which is why the picture lines up.
+
+## Pro
+
+Pro is a year pass: $20, paid once, then 365 days on each device where the unlock code is entered. It covers the live radar on the map, the month ahead, log insights and saved spots. `pro.js` holds the price, the Stripe payment link (`pay`, empty until there is one; the "Get Pro" buttons appear when it is set), the fingerprint of the code on sale (`code`, SHA-256 of `scb1:` plus the code) and older fingerprints (`old`) whose passes keep running. The device stores the fingerprint in `msf-pro` and the pass's end in `msf-pro-until`. To stop sharing of a code, put its fingerprint in `old`, set a new `code`, and change the code shown after payment.

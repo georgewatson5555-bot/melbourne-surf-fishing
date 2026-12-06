@@ -2,7 +2,7 @@
  "name": "Brevard Fishing",
  "short_name": "Brevard Fishing",
  "description": "Surf, inshore and offshore fishing in Brevard County, Florida: tides, the best time and spot, bait, rigs and a catch log.",
- "start_url": "./",
+ "start_url": "./florida.html",
  "scope": "./",
  "display": "standalone",
  "background_color": "#EEF3F5",
