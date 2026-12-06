@@ -1378,7 +1378,7 @@ var isNum=function(x){return typeof x==="number"&&isFinite(x);};
 var https=function(u){return typeof u==="string"&&/^https:\/\//.test(u)?u:null;};
 
 /* ---------- time, always on the beach's clock ---------- */
-var TZ="America/New_York";
+var TZ=(window.MSF_COUNTY&&window.MSF_COUNTY.tz)||"America/New_York"; /* Central time for the western Panhandle counties */
 var DTF=new Intl.DateTimeFormat("en-US",{timeZone:TZ,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
 function parts(ms){var o={};DTF.formatToParts(ms).forEach(function(p){o[p.type]=p.value;});return {y:+o.year,m:+o.month,d:+o.day,h:(+o.hour)%24,min:+o.minute};}
 function zoneOffset(ms){var p=parts(ms);return Date.UTC(p.y,p.m-1,p.d,p.h,p.min)-Math.floor(ms/MIN)*MIN;}
@@ -1566,6 +1566,9 @@ var RIGS={
 /* ---------- fishing modes: surf, inshore and offshore (data in modes.js) ---------- */
 var MD=window.MSF_MODES||{};
 if(CO){(function(){var base=window.MSF_MODES||{},o={rigs:base.rigs,rigModes:base.rigModes},cm=CO.modes||{};Object.keys(cm).forEach(function(m){if(!base[m])return;var d={},k;for(k in base[m])d[k]=base[m][k];for(k in cm[m])d[k]=cm[m][k];if(Array.isArray(d.drop)&&Array.isArray(d.species))d.species=d.species.filter(function(x){return d.drop.indexOf(x.id)<0;});o[m]=d;});MD=o;})();}
+/* a county's own rules for each fish (keep, by mode), surf fish it doesn't have (surf.drop), and its own surf weights and water temperatures */
+if(CO&&CO.months){(function(){var mo=CO.months;Object.keys(mo).forEach(function(m){var list=m==="surf"?SPECIES:MD[m]&&MD[m].species;if(!Array.isArray(list))return;list.forEach(function(x){var v=mo[m][x.id];if(Array.isArray(v)&&v.length===12)x.months=v;});});})();}
+if(CO){(function(){var su=CO.surf||{};if(Array.isArray(su.drop))SPECIES=SPECIES.filter(function(x){return su.drop.indexOf(x.id)<0;});if(su.base)Object.keys(su.base).forEach(function(k){BASE[k]=su.base[k];});if(Array.isArray(su.climo)&&su.climo.length===12)CLIMO=su.climo;var kp=CO.keep||{};Object.keys(kp).forEach(function(m){var list=m==="surf"?SPECIES:MD[m]&&MD[m].species;if(!Array.isArray(list))return;list.forEach(function(x){if(kp[m][x.id]!=null)x.keep=kp[m][x.id];});});})();}
 var MODE="surf",MPH_KT=1/1.15078,MODE_SETS={};
 /* runs once at start-up, after every table above and below has been built */
 function modeSetup(){
@@ -1584,7 +1587,7 @@ function anyFish(id){var o=null;setsOf().some(function(s){o=s.species.filter(fun
 function spotMode(id){var r="";Object.keys(MODE_SETS).some(function(m){if(MODE_SETS[m].spots.some(function(x){return x.id===id;})){r=m;return true;}return false;});return r;}
 function entryMode(c){return c&&c.mode&&MODE_SETS[c.mode]?c.mode:(c&&spotMode(c.spot))||"surf";}
 function modeFeed(key){if(!FEED)return null;if(MODE==="surf")return FEED[key]==null?null:FEED[key];var m=FEED.modes&&FEED.modes[MODE];return m&&m[key]!=null?m[key]:null;}
-function modeInfo(m){return m==="surf"?{title:CO&&CO.surf?CO.surf.title:"Brevard Surf Fishing",sub:CO&&CO.surf?CO.surf.sub:"Satellite Beach to Sebastian Inlet",where:"In the surf",mapTitle:"The coast",mapSub:"north at the top, not to scale"}:MD[m];}
+function modeInfo(m){return m==="surf"?{title:CO&&CO.surf?CO.surf.title:"Brevard Surf Fishing",sub:CO&&CO.surf?CO.surf.sub:"Satellite Beach to Sebastian Inlet",where:"In the surf",mapTitle:"The coast",mapSub:CO&&CO.surf&&CO.surf.mapSub||"north at the top, not to scale"}:MD[m];}
 function fillLogSelects(){
   var f=$("#lg-fish"),p=$("#lg-spot");if(!f||!p)return;
   var fv=f.value,pv=p.value;
@@ -1630,7 +1633,8 @@ function windPtsIn(mph,exp){if(mph<=5)return 8;if(mph<=10)return 6;if(mph<=15)re
 function tidePtsIn(st,kind){if(kind==="none"||!st)return 12;var m=Math.min(st.toNext,st.fromPrev),p=m<.4?3:m<1?11:17;if(st.rising)p+=3;return kind==="some"?Math.round(12+(p-12)/2):p;}
 function seasPts(b){return b==null?0:b<=2?18:b<=3?10:b<=4?-2:b<=5?-16:b<=6?-28:-40;}
 function windPtsOff(kt){return kt==null?0:kt<=10?6:kt<=15?1:kt<=20?-10:kt<=25?-22:-32;}
-function eastWind(dir){var g=dirDeg(dir);return g!=null&&g>=30&&g<=150;}
+/* wind blowing in from the sea, which stands the waves up in an inlet or pass on the outgoing tide */
+function eastWind(dir){var g=dirDeg(dir);if(g==null)return false;if(CO&&typeof CO.shore==="number")return Math.abs(((g-CO.shore+540)%360)-180)<=60;return g>=30&&g<=150;}
 function hourWind(t){if(!FEED||!Array.isArray(FEED.hours))return null;var best=null,bd=Infinity;(MODE==="fresh"&&FEED.inland&&Array.isArray(FEED.inland.hours)?FEED.inland.hours:FEED.hours).forEach(function(h){var d=Math.abs(h.t-t);if(d<bd){bd=d;best=h;}});return best&&bd<=90*MIN?best:null;}
 function offLanes(){return (MD.offshore&&MD.offshore.lanes)||[["canaveral","Port Canaveral",32,"off the Cape"],["sebastian","Sebastian Inlet",26,"off Sebastian"]];}
 function streamBits(){return offLanes().map(function(L){var n=streamNm(L[1]);return n==null?"":n+" nm "+(L[3]||"off "+L[1]);}).filter(Boolean);}
@@ -1704,7 +1708,7 @@ function planOffshore(k,now){
   var tt0=spanTimes(k,now,idx,s),times=tt0.times.filter(function(t){return t<=s.set;});
   var spots=SPOTS.map(function(sp){
     /* the Gulf Stream spots mean crossing the inside zone too, so they get the worse of the two */
-    var zs=(sp.bottom==="stream"?[near,off]:[near]).filter(Boolean),z=zs.length?zs[zs.length-1]:null;
+    var zs=(sp.bottom==="stream"||sp.far?[near,off]:[near]).filter(Boolean),z=zs.length?zs[zs.length-1]:null;
     var tops=zs.map(seasTop).filter(function(v){return v!=null;}),zb=tops.length?Math.max.apply(null,tops):null,sP=zs.length?seasPts(zb):0;
     var kts=zs.map(function(q){return q.kt?q.kt[1]:null;}).filter(function(v){return v!=null;}),ktDay=kts.length?Math.max.apply(null,kts):null;
     var zc=zs.some(function(q){return q.sca;})||(zb!=null&&zb>=6)?20:null;
@@ -1723,7 +1727,7 @@ function planOffshore(k,now){
   if(near&&near.kt)bits.push("Wind "+zoneWind(near));
   var sb=streamBits();if(sb.length)bits.push("Gulf Stream "+sb.join(", "));
   plan.line=mar?bits.join(". ")+".":"No marine forecast for this day yet, so the rating uses light and the season only.";
-  plan.confText="Scored for "+spots[0].spot.short+" at the middle of the best window, from the marine forecast for "+(spots[0].spot.bottom==="stream"?"both zones, since the run out crosses the inside one":"0 to 20 nautical miles")+". Seas and wind change fast, so read the latest forecast before you leave the dock.";
+  plan.confText="Scored for "+spots[0].spot.short+" at the middle of the best window, from the marine forecast for "+(spots[0].spot.bottom==="stream"||spots[0].spot.far?"both zones, since the run out crosses the inside one":"0 to 20 nautical miles")+". Seas and wind change fast, so read the latest forecast before you leave the dock.";
   CACHE.set(ck,plan);return plan;
 }
 
@@ -1755,7 +1759,7 @@ function outgoingText(k){
   return outs.length?"outgoing "+outs.join(" and ")+". Cross on the incoming":"check the tide before you cross";
 }
 function factorsOff(plan){
-  var out=[],b=plan.best,s=plan.sun,mid=midOf(plan),mar=plan.fc&&plan.fc.marine,near=mar&&mar.near,off=mar&&mar.off,st=b.spot.bottom==="stream";
+  var out=[],b=plan.best,s=plan.sun,mid=midOf(plan),mar=plan.fc&&plan.fc.marine,near=mar&&mar.near,off=mar&&mar.off,st=b.spot.bottom==="stream"||!!b.spot.far;
   if(near&&near.seas){
     var worst=Math.max(seasTop(near),st&&off&&off.seas?seasTop(off):0);
     out.push({k:"Seas",v:sgn(seasPts(worst),10,-2),t:zoneSeas(near)+" inside 20 nm"+(st&&off&&off.seas?", "+zoneSeas(off)+" from 20 to 60 nm":"")+(near.period?", waves "+near.period.toLowerCase():"")});
@@ -1811,17 +1815,18 @@ function drawMapIn(host,plan){
   var n=SPOTS.length,W=Math.max(280,hostW(host,mainW()-62)),gap=46,top=28,H=top+gap*(n-1)+34,by={},g="";
   plan.spots.forEach(function(x){by[x.spot.id]=x;});
   var xm=Math.round(W*.30),xl=xm+30,xb=xl+16,yOf=function(i){return top+gap*i;},iOf=function(id){for(var i=0;i<n;i++)if(SPOTS[i].id===id)return i;return -1;};
-  g+='<rect width="'+xm+'" height="'+H+'" fill="var(--land)"/><rect x="'+xm+'" width="'+(xl-xm)+'" height="'+H+'" fill="var(--water)"/><rect x="'+xl+'" width="'+(xb-xl)+'" height="'+H+'" fill="var(--land)"/><rect x="'+xb+'" width="'+(W-xb)+'" height="'+H+'" fill="var(--water)" opacity=".5"/>';
+  var IM=MD.inshore,F=!!IM.mapFlip,X=function(x){return F?W-x:x;},RX=function(x,w){return F?W-x-w:x;},TA=function(a){return F?(a==="end"?"start":a==="start"?"end":a):a;};
+  g+='<rect x="'+RX(0,xm)+'" width="'+xm+'" height="'+H+'" fill="var(--land)"/><rect x="'+RX(xm,xl-xm)+'" width="'+(xl-xm)+'" height="'+H+'" fill="var(--water)"/><rect x="'+RX(xl,xb-xl)+'" width="'+(xb-xl)+'" height="'+H+'" fill="var(--land)"/><rect x="'+RX(xb,W-xb)+'" width="'+(W-xb)+'" height="'+H+'" fill="var(--water)" opacity=".5"/>';
   /* an inlet cut sits just south of its spot, or just north when the id starts with ^ */
-  var cuts=[];(MD.inshore.mapCuts||["jettypark","sebinside"]).forEach(function(id){var up=id.charAt(0)==="^",i=iOf(up?id.slice(1):id);if(i<0)return;var y=up?yOf(i)-24:yOf(i)+12;cuts.push(y);g+='<rect x="'+(xl-1)+'" y="'+y+'" width="'+(xb-xl+2)+'" height="12" fill="var(--water)"/>';});
+  var cuts=[];(MD.inshore.mapCuts||["jettypark","sebinside"]).forEach(function(id){var up=id.charAt(0)==="^",i=iOf(up?id.slice(1):id);if(i<0)return;var y=up?yOf(i)-24:yOf(i)+12;cuts.push(y);g+='<rect x="'+RX(xl-1,xb-xl+2)+'" y="'+y+'" width="'+(xb-xl+2)+'" height="12" fill="var(--water)"/>';});
   cuts.sort(function(a,b){return a-b;});
-  SPOTS.forEach(function(sp,i){if(sp.bottom==="bridge"){var y=yOf(i)+16;g+='<line x1="'+(xm-8)+'" x2="'+(xb+3)+'" y1="'+y+'" y2="'+y+'" class="road"/>';}});
-  g+='<line x1="'+xm+'" x2="'+xm+'" y1="0" y2="'+H+'" class="shore"/>';
-  var y0=0;cuts.concat([H+10]).forEach(function(c){var y1=Math.min(c,H);if(y1>y0)g+='<line x1="'+xl+'" x2="'+xl+'" y1="'+y0+'" y2="'+y1+'" class="shore"/><line x1="'+xb+'" x2="'+xb+'" y1="'+y0+'" y2="'+y1+'" class="shore"/>';y0=c+12;});
-  (MD.inshore.mapTowns||[["mosquito","OAK HILL"],["banana","COCOA"],["eaugallie","EAU GALLIE"],["melbcswy","MELBOURNE"],["longpoint","GRANT"],["sebinside","SEBASTIAN"],["wabasso","WABASSO"]]).forEach(function(l){var i=iOf(l[0]);if(i>=0)g+='<text x="'+(xm-8)+'" y="'+(yOf(i)+4)+'" class="town" text-anchor="end">'+l[1]+"</text>";});
-  g+='<text x="'+(W-8)+'" y="'+(H-8)+'" class="sea" text-anchor="end">ATLANTIC OCEAN</text><path d="M12 34v-20m-4 6l4-6 4 6" fill="none" stroke="var(--ink2)" stroke-width="1.2"/><text x="12" y="10" class="way" text-anchor="middle">N</text>';
-  SPOTS.forEach(function(sp,i){var y=yOf(i);g+=mapLink(sp,by[sp.id],plan,xm+15,y,xb+10,y-2);});
-  g+=pinMarksV(yOf,H,xm-10,xm-21,(MD.inshore.mapTowns||[["mosquito"],["banana"],["eaugallie"],["melbcswy"],["longpoint"],["sebinside"],["wabasso"]]).map(function(l){var i=iOf(l[0]);return i<0?-99:yOf(i)+4;}));
+  SPOTS.forEach(function(sp,i){if(sp.bottom==="bridge"){var y=yOf(i)+16;g+='<line x1="'+X(xm-8)+'" x2="'+X(xb+3)+'" y1="'+y+'" y2="'+y+'" class="road"/>';}});
+  g+='<line x1="'+X(xm)+'" x2="'+X(xm)+'" y1="0" y2="'+H+'" class="shore"/>';
+  var y0=0;cuts.concat([H+10]).forEach(function(c){var y1=Math.min(c,H);if(y1>y0)g+='<line x1="'+X(xl)+'" x2="'+X(xl)+'" y1="'+y0+'" y2="'+y1+'" class="shore"/><line x1="'+X(xb)+'" x2="'+X(xb)+'" y1="'+y0+'" y2="'+y1+'" class="shore"/>';y0=c+12;});
+  (MD.inshore.mapTowns||[["mosquito","OAK HILL"],["banana","COCOA"],["eaugallie","EAU GALLIE"],["melbcswy","MELBOURNE"],["longpoint","GRANT"],["sebinside","SEBASTIAN"],["wabasso","WABASSO"]]).forEach(function(l){var i=iOf(l[0]);if(i>=0)g+='<text x="'+X(xm-8)+'" y="'+(yOf(i)+4)+'" class="town" text-anchor="'+TA("end")+'">'+l[1]+"</text>";});
+  g+='<text x="'+X(W-8)+'" y="'+(H-8)+'" class="sea" text-anchor="'+TA("end")+'">'+esc(IM.mapSea||"ATLANTIC OCEAN")+'</text><path d="M'+X(12)+' 34v-20m-4 6l4-6 4 6" fill="none" stroke="var(--ink2)" stroke-width="1.2"/><text x="'+X(12)+'" y="10" class="way" text-anchor="middle">'+esc(IM.mapUp||"N")+'</text>';
+  SPOTS.forEach(function(sp,i){var y=yOf(i);g+=mapLink(sp,by[sp.id],plan,X(xm+15),y,X(xb+10),y-2,F?"end":"");});
+  g+=pinMarksV(yOf,H,X(xm-10),X(xm-21),(MD.inshore.mapTowns||[["mosquito"],["banana"],["eaugallie"],["melbcswy"],["longpoint"],["sebinside"],["wabasso"]]).map(function(l){var i=iOf(l[0]);return i<0?-99:yOf(i)+4;}),TA("end"));
   host.innerHTML='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc(MD.inshore.mapAria||"Strip map of the inshore spots from Mosquito Lagoon in the north to Wabasso in the south, each marked with its rating")+'">'+g+"</svg>";
 }
 function drawMapOff(host,plan){
@@ -1829,13 +1834,13 @@ function drawMapOff(host,plan){
   plan.spots.forEach(function(x){by[x.spot.id]=x;});
   var x0=40,x1=W-10,maxNm=42,xOf=function(nm){return x0+(x1-x0)*Math.min(nm,maxNm)/maxNm;},roomy=(x1-x0)/42*11>=150;
   lanes.forEach(function(L,li){
-    maxNm=L[4]||MD.offshore.maxNm||42;var y0=4+li*LH,hh=LH-30,ym=y0+50,live=streamNm(L[1]),nm=live!=null?live:L[2],gx=xOf(nm);
+    maxNm=L[4]||MD.offshore.maxNm||42;var y0=4+li*LH,hh=LH-30,ym=y0+50,live=streamNm(L[1]),nm=live!=null?live:L[2],gx=nm!=null?xOf(nm):null;
     g+='<rect x="0" y="'+y0+'" width="'+x0+'" height="'+hh+'" fill="var(--land)"/><rect x="'+x0+'" y="'+y0+'" width="'+(x1-x0)+'" height="'+hh+'" fill="var(--water)"/>';
-    g+='<rect x="'+gx+'" y="'+y0+'" width="'+(x1-gx)+'" height="'+hh+'" fill="var(--tide)" opacity=".22"/><line x1="'+gx+'" x2="'+gx+'" y1="'+y0+'" y2="'+(y0+hh)+'" class="trough"/>';
-    g+='<text x="'+(x0+6)+'" y="'+(y0+14)+'" class="town">'+esc(L[1].toUpperCase())+'</text><text x="'+(x1-4)+'" y="'+(y0+14)+'" class="way" text-anchor="end">Gulf Stream, '+nm+" nm"+(live!=null?"":", typical")+"</text>";
+    if(gx!=null)g+='<rect x="'+gx+'" y="'+y0+'" width="'+(x1-gx)+'" height="'+hh+'" fill="var(--tide)" opacity=".22"/><line x1="'+gx+'" x2="'+gx+'" y1="'+y0+'" y2="'+(y0+hh)+'" class="trough"/>';
+    g+='<text x="'+(x0+6)+'" y="'+(y0+14)+'" class="town">'+esc(L[1].toUpperCase())+'</text>'+(nm!=null?'<text x="'+(x1-4)+'" y="'+(y0+14)+'" class="way" text-anchor="end">Gulf Stream, '+nm+" nm"+(live!=null?"":", typical")+"</text>":L[5]?'<text x="'+(x1-4)+'" y="'+(y0+14)+'" class="way" text-anchor="end">'+esc(L[5])+"</text>":"");
     (maxNm<=30?[0,5,10,15,20,25,30]:[0,10,20,30,40,50]).filter(function(d){return d<=maxNm;}).forEach(function(d){var x=xOf(d);g+='<line x1="'+x+'" x2="'+x+'" y1="'+(y0+hh)+'" y2="'+(y0+hh+4)+'" class="road"/><text x="'+x+'" y="'+(y0+hh+15)+'" class="way" text-anchor="middle">'+d+(d+(maxNm<=30?5:10)>maxNm?" nm":"")+"</text>";});
     SPOTS.filter(function(sp){return sp.inlet===L[0];}).forEach(function(sp){
-      var x=xOf(sp.bottom==="stream"?Math.min(nm+4,maxNm-3):sp.nm),o=by[sp.id],w=o.windows[0],tx=clamp(x,x0+34,x1-34);
+      var x=xOf(sp.bottom==="stream"&&nm!=null?Math.min(nm+4,maxNm-3):sp.nm),o=by[sp.id],w=o.windows[0],tx=clamp(x,x0+34,x1-34);
       var name=cap1(sp.short.replace(new RegExp("^("+(MD.offshore.strip||"Canaveral|Sebastian")+")\\s+","i"),"")),sub=label(o.score)+(roomy&&w&&!plan.past?", "+fmtRange(w.a,w.b):"");
       g+='<a href="#spot-'+sp.id+'" data-spot="'+sp.id+'"><circle cx="'+f1(x)+'" cy="'+ym+'" r="10" class="'+tone(o.score)+' ring"/><text x="'+f1(x)+'" y="'+(ym+4)+'" class="num">'+sp.n+'</text>'
         +'<text x="'+f1(tx)+'" y="'+(ym+27)+'" class="nm" text-anchor="middle"'+(W<480?' style="font-size:11px"':"")+'>'+esc(name)+'</text><text x="'+f1(tx)+'" y="'+(ym+40)+'" class="rt" text-anchor="middle">'+esc(sub)+"</text></a>";
@@ -2346,7 +2351,7 @@ function waterTemp(k,now){
   return {f:CLIMO[ymd(k)[1]-1],src:"typical"};
 }
 var DIRS={N:0,NNE:22.5,NE:45,ENE:67.5,E:90,ESE:112.5,SE:135,SSE:157.5,S:180,SSW:202.5,SW:225,WSW:247.5,W:270,WNW:292.5,NW:315,NNW:337.5};
-var SHORE=70; /* the beach faces east-northeast */
+var SHORE=CO&&typeof CO.shore==="number"?CO.shore:70; /* the way the beach faces: east-northeast in Brevard; a county pack gives its own (Gulf beaches face west or south) */
 function dirDeg(d){if(isNum(d))return d;var v=DIRS[String(d||"").toUpperCase()];return v==null?null:v;}
 function windKind(d){var g=dirDeg(d);if(g==null)return "side";var a=Math.abs(((g-SHORE+540)%360)-180);return a<60?"onshore":a>120?"offshore":"side";}
 function clarity(k,now,idx){
@@ -2700,26 +2705,28 @@ function drawMap(host,plan){
   var n=SPOTS.length,W=Math.max(280,hostW(host,mainW()-62)),gap=46,cx=Math.round(W*.37),by={},g="";
   plan.spots.forEach(function(x,i){by[x.spot.id]={x:x,rank:i};});
   var ML=CO&&CO.surf?CO.surf.map:{inlet:"Sebastian Inlet",labels:[[0,23,"SATELLITE BEACH","town"],[2,-15,"Eau Gallie Cswy","way"],[2,23,"INDIALANTIC","town"],[3,23,"US 192 Cswy","way"],[5,4,"MELBOURNE BEACH","town"],[8,4,"SOUTH BEACHES","town"]],aria:"Strip map of the ten beaches from Hightower in the north to Sebastian Inlet in the south, each marked with its rating"};
+  /* a county map can be mirrored (water on the left, for the Gulf coast) and turned (another compass point at the top) */
+  var F=!!ML.flip,X=function(x){return F?W-x:x;},RX=function(x,w){return F?W-x-w:x;},TA=function(a){return F?(a==="end"?"start":a==="start"?"end":a):a;};
   /* every inlet is a band of water cut through the land: [the spot it lies after, or -1 for north of the first; its name] */
   var INL=(ML.inlets||(ML.inlet?[[n-1,ML.inlet]]:[])).slice().sort(function(a,b){return a[0]-b[0];});
   var top=36+(INL.some(function(q){return q[0]<0;})?34:0),H=top+gap*(n-1)+46+(INL.some(function(q){return q[0]>=n-1;})?10:0);
   var yOf=function(i){return top+gap*i;},iy=INL.map(function(q){return q[0]<0?top-23:q[0]>=n-1?yOf(n-1)+27:yOf(q[0])+23;});
-  g+='<rect width="'+cx+'" height="'+H+'" fill="var(--land)"/><rect x="'+cx+'" width="'+(W-cx)+'" height="'+H+'" fill="var(--water)"/>';
-  INL.forEach(function(q,k){var y=iy[k];g+='<rect x="0" y="'+(y-5)+'" width="'+cx+'" height="10" fill="var(--water)"/><text x="'+(cx-22)+'" y="'+(q[0]<0?y-9:y+19)+'" class="way" text-anchor="end">'+esc(q[1]||"")+"</text>";});
+  g+='<rect x="'+RX(0,cx)+'" width="'+cx+'" height="'+H+'" fill="var(--land)"/><rect x="'+RX(cx,W-cx)+'" width="'+(W-cx)+'" height="'+H+'" fill="var(--water)"/>';
+  INL.forEach(function(q,k){var y=iy[k];g+='<rect x="'+RX(0,cx)+'" y="'+(y-5)+'" width="'+cx+'" height="10" fill="var(--water)"/><text x="'+X(cx-22)+'" y="'+(q[0]<0?y-9:y+19)+'" class="way" text-anchor="'+TA("end")+'">'+esc(q[1]||"")+"</text>";});
   /* the road and the shoreline stop at each inlet */
   var segs=[],y0=0;iy.forEach(function(y){segs.push([y0,y-5]);y0=y+5;});segs.push([y0,H]);
-  segs.forEach(function(sg){if(sg[1]>sg[0])g+='<line x1="'+(cx-13)+'" x2="'+(cx-13)+'" y1="'+sg[0]+'" y2="'+sg[1]+'" class="road"/><line x1="'+cx+'" x2="'+cx+'" y1="'+sg[0]+'" y2="'+sg[1]+'" class="shore"/>';});
-  g+='<text x="'+(cx-17)+'" y="12" class="way" text-anchor="end">A1A</text>';
-  ML.labels.forEach(function(l){g+='<text x="'+(cx-22)+'" y="'+(yOf(l[0])+l[1])+'" class="'+l[3]+'" text-anchor="end">'+esc(l[2])+"</text>";});
-  g+='<text x="'+(W-8)+'" y="14" class="sea" text-anchor="end">ATLANTIC OCEAN</text><path d="M12 34v-20m-4 6l4-6 4 6" fill="none" stroke="var(--ink2)" stroke-width="1.2"/><text x="12" y="10" class="way" text-anchor="middle">N</text>';
+  segs.forEach(function(sg){if(sg[1]>sg[0])g+='<line x1="'+X(cx-13)+'" x2="'+X(cx-13)+'" y1="'+sg[0]+'" y2="'+sg[1]+'" class="road"/><line x1="'+X(cx)+'" x2="'+X(cx)+'" y1="'+sg[0]+'" y2="'+sg[1]+'" class="shore"/>';});
+  g+='<text x="'+X(cx-17)+'" y="12" class="way" text-anchor="'+TA("end")+'">'+esc(ML.road||"A1A")+'</text>';
+  ML.labels.forEach(function(l){g+='<text x="'+X(cx-22)+'" y="'+(yOf(l[0])+l[1])+'" class="'+l[3]+'" text-anchor="'+TA("end")+'">'+esc(l[2])+"</text>";});
+  g+='<text x="'+X(W-8)+'" y="14" class="sea" text-anchor="'+TA("end")+'">'+esc(ML.sea||"ATLANTIC OCEAN")+'</text><path d="M'+X(12)+' 34v-20m-4 6l4-6 4 6" fill="none" stroke="var(--ink2)" stroke-width="1.2"/><text x="'+X(12)+'" y="10" class="way" text-anchor="middle">'+esc(ML.up||"N")+'</text>';
   SPOTS.forEach(function(sp,i){
     var y=yOf(i),o=by[sp.id],sc=o.x.score,w=o.x.windows[0],x0=cx+15;
-    if(sp.bottom==="rock"||sp.bottom==="mixed"){var m=sp.bottom==="rock"?[[0,-9],[7,3],[1,12]]:[[2,-8],[6,9]];m.forEach(function(p){var px=x0+p[0],py=y+p[1];g+='<path d="M'+(px-3)+" "+py+"h6M"+px+" "+(py-3)+'v6" class="rock"/>';});}
-    else g+='<path d="M'+(x0-1)+" "+(y-17)+"v34M"+(x0+5)+" "+(y-17)+'v34" class="trough"/>';
-    g+='<a href="#spots" data-spot="'+sp.id+'" aria-label="'+esc(sp.name+", "+label(sc))+'"><circle cx="'+cx+'" cy="'+y+'" r="11.5" class="ring '+tone(sc)+'"/><text x="'+cx+'" y="'+(y+4)+'" class="num">'+sp.n+"</text>";
-    g+=(o.rank===0?'<path d="M'+(cx+31)+" "+(y-9)+'l4.5 4.5-4.5 4.5-4.5-4.5z" fill="var(--accent)"/>':"")+'<text x="'+(cx+(o.rank===0?40:28))+'" y="'+(y-1)+'" class="nm">'+esc(sp.short)+'</text><text x="'+(cx+28)+'" y="'+(y+12)+'" class="rt">'+esc(label(sc)+(w&&!plan.past?", "+fmtRange(w.a,w.b):""))+"</text></a>";
+    if(sp.bottom==="rock"||sp.bottom==="mixed"){var m=sp.bottom==="rock"?[[0,-9],[7,3],[1,12]]:[[2,-8],[6,9]];m.forEach(function(p){var px=X(x0+p[0]),py=y+p[1];g+='<path d="M'+(px-3)+" "+py+"h6M"+px+" "+(py-3)+'v6" class="rock"/>';});}
+    else g+='<path d="M'+X(x0-1)+" "+(y-17)+"v34M"+X(x0+5)+" "+(y-17)+'v34" class="trough"/>';
+    g+='<a href="#spots" data-spot="'+sp.id+'" aria-label="'+esc(sp.name+", "+label(sc))+'"><circle cx="'+X(cx)+'" cy="'+y+'" r="11.5" class="ring '+tone(sc)+'"/><text x="'+X(cx)+'" y="'+(y+4)+'" class="num">'+sp.n+"</text>";
+    g+=(o.rank===0?'<path d="M'+X(cx+31)+" "+(y-9)+'l4.5 4.5-4.5 4.5-4.5-4.5z" fill="var(--accent)"/>':"")+'<text x="'+X(cx+(o.rank===0?40:28))+'" y="'+(y-1)+'" class="nm" text-anchor="'+TA("start")+'">'+esc(sp.short)+'</text><text x="'+X(cx+28)+'" y="'+(y+12)+'" class="rt" text-anchor="'+TA("start")+'">'+esc(label(sc)+(w&&!plan.past?", "+fmtRange(w.a,w.b):""))+"</text></a>";
   });
-  g+=pinMarksV(yOf,H,cx-19,cx-30,ML.labels.map(function(l){return yOf(l[0])+l[1];}).concat(INL.map(function(q,k){return q[0]<0?iy[k]-9:iy[k]+19;})));
+  g+=pinMarksV(yOf,H,X(cx-19),X(cx-30),ML.labels.map(function(l){return yOf(l[0])+l[1];}).concat(INL.map(function(q,k){return q[0]<0?iy[k]-9:iy[k]+19;})),TA("end"));
   host.innerHTML='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc(ML.aria)+'">'+g+"</svg>";
 }
 /* ---------- the angler's own spots (Pro): a card like the other spots, and a pin on the spot map ----------
@@ -2806,9 +2813,11 @@ function pinCards(plan){
 }
 /* a pin's height on the north-to-south strip maps, between the regular spots by latitude */
 function pinY(p,yOf,H){
-  var run=[];SPOTS.forEach(function(sp,i){var ll=llOf(sp.id);if(ll&&(!run.length||ll[0]<run[run.length-1][1]))run.push([i,ll[0]]);});
+  /* the map's top is north unless the county turned it (the Panhandle runs west to east) */
+  var up=(MODE==="surf"?CO&&CO.surf&&CO.surf.map&&CO.surf.map.up:MODE==="inshore"?MD.inshore.mapUp:"")||"N",KEY=function(ll){return up==="W"?-ll[1]:up==="E"?+ll[1]:up==="S"?-ll[0]:+ll[0];};
+  var run=[];SPOTS.forEach(function(sp,i){var ll=llOf(sp.id),k=ll&&KEY(ll);if(ll&&(!run.length||k<run[run.length-1][1]))run.push([i,k]);});
   if(run.length<2)return null;
-  var L=+p.lat,y=null,j,gp=yOf(1)-yOf(0);
+  var L=KEY([+p.lat,+p.lon]),y=null,j,gp=yOf(1)-yOf(0);
   for(j=0;j<run.length-1;j++){var a=run[j],b=run[j+1];if(L<=a[1]&&L>=b[1]){y=yOf(a[0])+(a[1]-L)/(a[1]-b[1])*(yOf(b[0])-yOf(a[0]));break;}}
   if(y==null){var north=L>run[0][1],a2=north?run[0]:run[run.length-2],b2=north?run[1]:run[run.length-1],per=(yOf(b2[0])-yOf(a2[0]))/(a2[1]-b2[1]);
     y=north?yOf(a2[0])-Math.min(gp*.6,(L-a2[1])*per):yOf(b2[0])+Math.min(gp*.6,(b2[1]-L)*per);}
@@ -2821,12 +2830,12 @@ function pinMark(x,y,lx,ly,lbl,id,anchor){
     +'<text x="'+f1(lx)+'" y="'+f1(ly)+'" class="nm pinnm"'+(anchor?' text-anchor="'+anchor+'"':"")+">"+esc(lbl.length>18?lbl.slice(0,17)+"…":lbl)+"</text></a>";
 }
 /* avoid: the heights of the map's own labels on that side, which a pin's name must not sit on */
-function pinMarksV(yOf,H,x,lx,avoid){
+function pinMarksV(yOf,H,x,lx,avoid,anchor){
   var used=(avoid||[]).concat([12,28]);
   return myPins().map(function(p){var y=pinY(p,yOf,H);if(y==null)return "";
     var c=[y+1,y+14,y-12,y+27,y-25],ly=y+1;
     for(var i=0;i<c.length;i++){if(c[i]<10||c[i]>H-4)continue;if(used.every(function(u){return Math.abs(u-c[i])>=12;})){ly=c[i];break;}}
-    used.push(ly);return pinMark(x,y,lx,ly,p.name,p.id,"end");}).join("");
+    used.push(ly);return pinMark(x,y,lx,ly,p.name,p.id,anchor||"end");}).join("");
 }
 function pinMarksOff(L,y0,xOf,x0,x1){
   return myPins().map(function(p){var ln=pinLane(p);if(!ln||ln.L[0]!==L[0])return "";var x=clamp(xOf(ln.nm),x0+8,x1-8),right=x<(x0+x1)/2;

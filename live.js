@@ -17,7 +17,8 @@ var COOPS="https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station="+C
 var HOUR=36e5,K_FEED=CFG.pre+"feed-v1",FRESH=15*60*1000,EVERY=30*60*1000,ID="local";
 var DIRS=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
 var WD=["SUNDAY","MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY"];
-var OFFSHORE={SSW:1,SW:1,WSW:1,W:1,WNW:1};
+/* winds that blow off the land, for the beach's facing (CO.shore; Brevard faces east-northeast) */
+var OFFSHORE=(function(){var sh=CO&&typeof CO.shore==="number"?CO.shore:null;if(sh==null)return {SSW:1,SW:1,WSW:1,W:1,WNW:1};var o={};DIRS.forEach(function(d,i){if(Math.abs(((i*22.5-(sh+180)+540)%360)-180)<=50)o[d]=1;});return o;})();
 
 /* ---------- storage ---------- */
 var LS=(function(){try{var s=window.localStorage,k="msf-probe";s.setItem(k,"1");s.removeItem(k);return s;}catch(e){return null;}})();
@@ -42,9 +43,10 @@ function meanWind(list){
   return {dir:(Math.abs(x)>1e-9||Math.abs(y)>1e-9)?dirName(Math.atan2(x,y)*180/Math.PI):null,mph:Math.round(s/n)};
 }
 
-/* ---------- Eastern time ---------- */
-var FMT=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
-var F_UNTIL=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",hour:"numeric"});
+/* ---------- the county's local time (Eastern, or Central in the western Panhandle) ---------- */
+var LTZ=(window.MSF_COUNTY&&window.MSF_COUNTY.tz)||"America/New_York";
+var FMT=new Intl.DateTimeFormat("en-CA",{timeZone:LTZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+var F_UNTIL=new Intl.DateTimeFormat("en-US",{timeZone:LTZ,weekday:"short",hour:"numeric"});
 function etParts(ms){var o={};FMT.formatToParts(new Date(ms)).forEach(function(p){o[p.type]=p.value;});return o;}
 function etKey(ms){var p=etParts(ms);return p.year+"-"+p.month+"-"+p.day;}
 function etOffset(ms){ms=Math.floor(ms/60000)*60000;var p=etParts(ms);return Math.round((Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute)-ms)/60000);}
