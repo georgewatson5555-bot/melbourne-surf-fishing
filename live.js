@@ -9,7 +9,7 @@ if(window.claude&&typeof window.claude.use==="function")return;
 
 /* The county. Brevard is built in; another county arrives as window.MSF_COUNTY from its county-<id>.js file. */
 var CO=window.MSF_COUNTY||null,CL=CO&&CO.live||{};
-var CFG={grid:CL.grid||"MLB/60,51",office:CL.office||"MLB",srf:CL.srf||"Melbourne Beach",near:CL.near||"AMZ552",off:CL.off||"AMZ572",
+var CFG={grid:CL.grid||"MLB/60,51",office:CL.office||"MLB",srf:CL.srf!=null?CL.srf:"Melbourne Beach",srfOffice:CL.srfOffice||CL.office||"MLB",cwfOffice:CL.cwfOffice||CL.office||"MLB",near:CL.near||"AMZ552",off:CL.off||"AMZ572",
   point:CL.point||"28.068,-80.56",coops:CL.coops||"8721604",obs:CL.obs||"",windFrom:CL.windFrom||"Trident Pier",gauge:CL.gauge||"The Port Canaveral wind gauge",
   inland:CL.inland||"MLB/52,54",inlandName:CL.inlandName||"west Melbourne",curated:CL.curated||"curated.json",pre:CO?"msf-"+CO.id+"-":"msf-"};
 var NWS="https://api.weather.gov",GRID=NWS+"/gridpoints/"+CFG.grid;   /* the forecast grid square over the county's beaches */
@@ -63,8 +63,8 @@ function getJSON(url,ms){
     .then(function(j){clearTimeout(timer);return j;},function(e){clearTimeout(timer);throw e;});
 }
 function soft(p){return p.then(function(v){return v;},function(){return null;});}
-function latestProduct(type){
-  return getJSON(NWS+"/products/types/"+type+"/locations/"+CFG.office).then(function(l){
+function latestProduct(type,office){
+  return getJSON(NWS+"/products/types/"+type+"/locations/"+(office||CFG.office)).then(function(l){
     var g=l&&l["@graph"];if(!Array.isArray(g)||!g.length||!g[0].id)throw new Error("no product");
     return getJSON(NWS+"/products/"+encodeURIComponent(g[0].id));
   });
@@ -89,9 +89,9 @@ function dayRows(daily){
 }
 /* a forecast period's name, such as REST OF TODAY or SUNDAY NIGHT, as a date */
 function periodDate(name,base){
-  var n=String(name||"").toUpperCase().replace(/\s+/g," ").trim(),night=/NIGHT|OVERNIGHT|EVENING/.test(n);
+  var n=String(name||"").toUpperCase().replace(/\s+/g," ").trim(),night=/NIGHT|OVERNIGHT|EVENING/.test(n)&&!/ AND /.test(n);
   if(/TODAY|THIS AFTERNOON|THIS MORNING|TONIGHT|OVERNIGHT|THIS EVENING/.test(n))return {key:base,night:night};
-  for(var i=0;i<7;i++)if(n.indexOf(WD[i])===0){var d=1;while(d<8&&dow(addDays(base,d))!==i)d++;return {key:addDays(base,d),night:night};}
+  for(var i=0;i<7;i++)if(n.indexOf(WD[i])===0||n.indexOf(WD[i].slice(0,3)+" ")===0||n===WD[i].slice(0,3)){var d=1;while(d<8&&dow(addDays(base,d))!==i)d++;return {key:addDays(base,d),night:night};}
   return null;
 }
 function surfFeet(s){
@@ -101,11 +101,13 @@ function surfFeet(s){
 }
 function field(body,label){var m=new RegExp("^"+label+"\\**\\.+[ \\t]*(.*)$","im").exec(body);return m?m[1].replace(/[.\s]+$/,"").trim():"";}
 function level(s,allow){s=cap(String(s||"").split(/[\s.,]/)[0]);return allow.indexOf(s)>=0?s:null;}
-/* the Surf Zone Forecast: the section whose beaches include Melbourne Beach */
+/* the Surf Zone Forecast: the section whose zone names or beaches include CFG.srf (Melbourne Beach for Brevard) */
 function parseSRF(prod){
   if(!prod||typeof prod.productText!=="string")return null;
   var issued=Date.parse(prod.issuanceTime),base=etKey(isFinite(issued)?issued:Date.now());
-  var sec=prod.productText.split("$$").filter(function(s){return s.split(/\n\./)[0].toLowerCase().indexOf(CFG.srf.toLowerCase())>=0;})[0];
+  /* each segment from its zone line on, so an office's general outlook (Tallahassee) is not mistaken for a beach */
+  var sec=prod.productText.split("$$").map(function(s){var u=/^[A-Z]{2}[ZC]\d{3}[0-9A-Z>\-\n]*?\d{6}-[ \t]*$/m.exec(s);return u?s.slice(u.index):"";})
+    .filter(function(s){return s&&s.split(/\n\./)[0].toLowerCase().indexOf(CFG.srf.toLowerCase())>=0;})[0];
   if(!sec)return null;
   var out={issued:issued,waterText:null,periods:{}},re=/\n\.([A-Z][A-Z ]*?)\.\.\.[ \t]*\n([\s\S]*?)(?=\n\.[A-Z]|\n&&|$)/g,m,n=0;
   while((m=re.exec(sec))){
@@ -116,17 +118,50 @@ function parseSRF(prod){
   }
   return n?out:null;
 }
-/* the Coastal Waters Forecast: the synopsis, and seas for the zone off Brevard (AMZ552) */
+/* Zone codes in a product's UGC line. Offices group zones: "AMZ450-452-454-070745-" (Jacksonville),
+   "AMZ650-670-062000-" (Miami), "GMZ042>044-" (Key West, a range). The six digits are the expiry time. */
+function ugcZones(line){
+  var out=[],pre="";
+  String(line||"").replace(/\s+/g,"").replace(/-$/,"").split("-").forEach(function(p){
+    if(/^\d{6}$/.test(p))return;
+    var m=/^([A-Z]{2}[ZC])?(\d{3})(?:>(\d{3}))?$/.exec(p);if(!m)return;
+    if(m[1])pre=m[1];if(!pre)return;
+    for(var z=+m[2],b=m[3]?+m[3]:+m[2];z<=b;z++)out.push(pre+("00"+z).slice(-3));
+  });
+  return out;
+}
+/* the part of a product for one zone: from its UGC line to the end of that segment */
+function zoneBlock(t,zone){
+  var segs=String(t||"").split("$$");
+  for(var i=0;i<segs.length;i++){
+    var re=/^([A-Z]{2}[ZC]\d{3}[0-9A-Z>\-\n]*?\d{6}-)[ \t]*$/mg,m;
+    while((m=re.exec(segs[i])))if(ugcZones(m[1]).indexOf(zone)>=0)return segs[i].slice(m.index);
+  }
+  return null;
+}
+/* the synopsis paragraph: ".SYNOPSIS..." (Melbourne, Jacksonville, Tampa Bay) or ".Synopsis for ...\n\n" (Miami) */
+function synopsisText(t){
+  var m=/\.SYNOPSIS\b[^.]*?\.\.\.[ \t]*([\s\S]*?)(?=\$\$|\n\.[A-Z]|$)/i.exec(String(t||""));if(!m)return "";
+  /* the first paragraph that is not a headline such as ...SMALL CRAFT SHOULD EXERCISE CAUTION... (Mobile) */
+  var ps=m[1].split(/\n[ \t]*\n/).map(function(p){return p.replace(/^\s*\.\.\.[^\n]*?\.\.\.\s*/,"").replace(/\s+/g," ").trim();}).filter(Boolean);
+  return ps[0]||"";
+}
+/* "Seas 2 to 3 feet", "Seas around 2 ft", "Seas less than 2 ft", "Seas 1 foot or less" as one number in feet */
+function seasFeet(x){
+  var s=/Seas (around |near |up to |less than )?(\d+)(?: to (\d+))? (?:foot|feet|ft)( or less)?/i.exec(String(x||"").replace(/\s+/g," "));
+  if(!s)return null;var v=s[3]?(+s[2]+ +s[3])/2:+s[2];
+  return /less than/i.test(s[1]||"")||s[4]?Math.round(v*6)/10:v;
+}
+/* the Coastal Waters Forecast: the synopsis, and seas for the zone off the county's beaches */
 function parseCWF(prod){
   var t=prod&&prod.productText;if(typeof t!=="string")return null;
-  var issued=Date.parse(prod.issuanceTime),base=etKey(isFinite(issued)?issued:Date.now()),out={issued:issued,synopsis:"",days:{},n:0};
-  var sy=/\.SYNOPSIS\.\.\.([\s\S]*?)(?=\n\s*\n|\n\.[A-Z]|\$\$)/.exec(t);if(sy)out.synopsis=sy[1].replace(/\s+/g," ").trim();
-  var i=t.indexOf(CFG.near);if(i<0)return out.synopsis?out:null;
-  var j=t.indexOf("$$",i),blk=t.slice(i,j<0?t.length:j),re=/\n\.([A-Z][A-Z ]*?)\.\.\.([\s\S]*?)(?=\n\.[A-Z]|$)/g,m;
+  var issued=Date.parse(prod.issuanceTime),base=etKey(isFinite(issued)?issued:Date.now()),out={issued:issued,synopsis:synopsisText(t),days:{},n:0};
+  var blk=zoneBlock(t,CFG.near);if(!blk)return out.synopsis?out:null;
+  var re=/\n\.([A-Z][A-Z ]*?)\.\.\.([\s\S]*?)(?=\n\.[A-Z]|$)/g,m;
   while((m=re.exec(blk))){
     var pd=periodDate(m[1],base);if(!pd||pd.night)continue;
-    var s=/Seas (?:around |near |up to )?(\d+)(?: to (\d+))? (?:foot|feet|ft)/i.exec(m[2].replace(/\s+/g," "));
-    if(s&&out.days[pd.key]==null){out.days[pd.key]=s[2]?(+s[1]+ +s[2])/2:+s[1];out.n++;}
+    var v=seasFeet(m[2]);
+    if(v!=null&&out.days[pd.key]==null){out.days[pd.key]=v;out.n++;}
   }
   return out;
 }
@@ -148,9 +183,11 @@ function hazardDays(head,base){
   for(var k=k0,n=0;k<=k1&&n<8;k=addDays(k,1),n++)o[k]=1;
   return o;
 }
+var SHORTDIR=/\b(NNE|ENE|ESE|SSE|SSW|WSW|WNW|NNW|NE|SE|SW|NW|N|E|S|W)\b(?= winds| (?:around )?\d+ (?:to \d+ )?(?:knots|kt))/;
+var CHOP=/(?:intracoastal|inland|bay|lake|sound|river) waters (?:will be |are |becoming )?(smooth|mostly smooth|a light chop|light chop|a moderate chop|moderate chop|choppy|rough|very rough)/i;
 function zoneDays(t,zone,base){
-  var i=t.indexOf(zone+"-");if(i<0)return null;
-  var j=t.indexOf("$$",i),blk=t.slice(i,j<0?t.length:j),f=blk.search(/\n\.[A-Z]/),head=f<0?blk:blk.slice(0,f);
+  var blk=zoneBlock(t,zone);if(!blk)return null;
+  var f=blk.search(/\n\.[A-Z]/),head=f<0?blk:blk.slice(0,f);
   var stay=hazardDays(head,base),caution=/EXERCISE CAUTION/i.test(head),out={},n=0,m;
   var re=/\n\.([A-Z][A-Z ]*?)\.\.\.([\s\S]*?)(?=\n\.[A-Z]|\n\s*\n|$)/g;
   while((m=re.exec(blk))){
@@ -158,26 +195,30 @@ function zoneDays(t,zone,base){
     var x=m[2].replace(/\s+/g," ").trim(),d={seas:null,occ:null,kt:null,gust:null,dir:null,dir2:null,period:"",sec:null,icw:"",ts:/thunderstorm/i.test(x),fog:/dense fog/i.test(x),sca:!!stay[pd.key],scec:caution&&n===0};
     var s=/Seas (around |near |up to |less than )?(\d+)(?: to (\d+))? (?:foot|feet|ft)(?:,? occasionally (?:to |up to )?(\d+) (?:foot|feet|ft))?/i.exec(x);
     if(s){var lo=+s[2],hi=s[3]?+s[3]:lo;if(/less than|up to/i.test(s[1]||"")||/^Seas \d+ (?:foot|feet|ft) or less/i.test(s[0]+x.slice(s.index+s[0].length,s.index+s[0].length+8)))lo=0;d.seas=[lo,hi];if(s[4]&&+s[4]>hi)d.occ=+s[4];}
-    var g=/gusts (?:up )?to (\d+) knots/i.exec(x);if(g)d.gust=+g[1];
-    var y=x.replace(/gusts (?:up )?to \d+ knots/ig,""),kn=[],km,kr=/(\d+)(?: to (\d+))? knots( or less)?/ig;
+    var g=/gusts (?:up )?to (\d+) (?:knots|kt)\b/i.exec(x);if(g)d.gust=+g[1];
+    var y=x.replace(/gusts (?:up )?to \d+ (?:knots|kt)\b/ig,""),kn=[],km,kr=/(\d+)(?: to (\d+))? (?:knots|kt)\b( or less)?/ig;
     while((km=kr.exec(y))){kn.push([km[3]?0:+km[1],km[2]?+km[2]:+km[1]]);}
-    if(/less than (\d+) knots/i.test(y))kn.push([0,+/less than (\d+) knots/i.exec(y)[1]]);
+    if(/less than (\d+) (?:knots|kt)\b/i.test(y))kn.push([0,+/less than (\d+) (?:knots|kt)\b/i.exec(y)[1]]);
     if(kn.length)d.kt=[Math.min.apply(null,kn.map(function(q){return q[0];})),Math.max.apply(null,kn.map(function(q){return q[1];}))];
-    var dm=/\b(north|northeast|east|southeast|south|southwest|west|northwest)\b(?= winds| \d+ (?:to \d+ )?knots)/i.exec(y);if(dm)d.dir=CARD[dm[1].toUpperCase()];
-    var bm=/becoming (north|northeast|east|southeast|south|southwest|west|northwest)\b/i.exec(y);if(bm&&CARD[bm[1].toUpperCase()]!==d.dir)d.dir2=CARD[bm[1].toUpperCase()];
+    var dm=/\b(north|northeast|east|southeast|south|southwest|west|northwest)\b(?= winds| (?:around )?\d+ (?:to \d+ )?(?:knots|kt))/i.exec(y),ds=SHORTDIR.exec(y);
+    if(dm&&(!ds||dm.index<=ds.index))d.dir=CARD[dm[1].toUpperCase()];else if(ds)d.dir=ds[1];
+    var bm=/becoming (north|northeast|east|southeast|south|southwest|west|northwest)\b/i.exec(y),bs=/becoming (NNE|ENE|ESE|SSE|SSW|WSW|WNW|NNW|NE|SE|SW|NW|N|E|S|W)\b/.exec(y);
+    var b2=bm?CARD[bm[1].toUpperCase()]:bs?bs[1]:null;if(b2&&b2!==d.dir)d.dir2=b2;
     var wv=/Wave Detail: ([^.]*?)\./i.exec(x);
     if(wv){var w0=wv[1].split(/ and /i)[0].replace(/\bfeet\b/ig,"ft").replace(/\bfoot\b/ig,"ft").trim();d.period=w0.charAt(0).toUpperCase()+w0.slice(1);var sm=/at (\d+) seconds/i.exec(w0);d.sec=sm?+sm[1]:null;}
-    var ic=/(smooth|mostly smooth|a light chop|a moderate chop|choppy|rough|very rough) on the intracoastal waters/i.exec(x)||/intracoastal waters (?:will be |are )?(smooth|mostly smooth|a light chop|a moderate chop|choppy|rough|very rough)/i.exec(x);
-    if(ic)d.icw=ic[1].toLowerCase();
+    var ic=/(smooth|mostly smooth|a light chop|a moderate chop|choppy|rough|very rough) on the intracoastal waters/i.exec(x)||CHOP.exec(x);
+    if(ic)d.icw=ic[1].toLowerCase().replace(/^(light|moderate) chop$/,"a $1 chop");
     out[pd.key]=d;n++;
   }
   return n?out:null;
 }
 function gulfStream(t){
-  var i=t.indexOf("AMZ500-");if(i<0)return null;
-  var j=t.indexOf("$$",i),blk=t.slice(i,j<0?t.length:j),list=[],m,re=/(\d+) nautical miles east of ([A-Z][A-Za-z .]*?)\./g;
-  while((m=re.exec(blk)))list.push({from:m[2].trim(),nm:+m[1]});
-  var hz=/\.GULF STREAM HAZARDS\.\.\.([\s\S]*?)(?=\n\s*\n|\n\.[A-Z]|$)/.exec(blk),hzt=hz?hz[1].replace(/\s+/g," ").replace(/\.$/,"").trim():"";
+  var i=t.search(/(?:west wall|shoreward edge) of the Gulf Stream/i);if(i<0)return null;
+  var j=t.indexOf("$$",i),blk=t.slice(i,j<0?t.length:j),list=[],m,seen={};
+  var re=/(\d+) (?:nautical miles|NM) (?:(?:north|south|east|west|northeast|northwest|southeast|southwest)(?: (?:north|south|east|west|northeast|northwest|southeast|southwest))? )?of ([A-Z][A-Za-z .']*?)\.(?=\s|$)/g;
+  while((m=re.exec(blk))){var k=m[2].trim();if(!seen[k]){seen[k]=1;list.push({from:k,nm:+m[1]});}}
+  var hz=/\.GULF STREAM HAZARDS\.\.\.([\s\S]*?)(?=\n\s*\n|\n\.[A-Z]|$)/.exec(t)||/Gulf Stream Hazards:[ \t]*([^\n]*(?:\n(?![ \t]*\n)[^\n]*)*)/i.exec(t);
+  var hzt=hz?hz[1].replace(/\s+/g," ").replace(/\.$/,"").trim():"";
   return list.length?{list:list,hazards:/^none$/i.test(hzt)?"":hzt}:null;
 }
 function parseMarine(prod){
@@ -200,7 +241,7 @@ function build(p){
   var now=Date.now(),today=etKey(now),problems=[];
   var rows=hourRows(p.hourly),drow=dayRows(p.daily),srf=parseSRF(p.srf),cwf=parseCWF(p.cwf),mar=parseMarine(p.cwf);
   if(!rows.length)problems.push("The Weather Service's hourly forecast did not load");
-  if(!srf)problems.push("The surf zone forecast did not load, so surf height and rip current risk are missing");
+  if(!srf&&CFG.srf)problems.push("The surf zone forecast did not load, so surf height and rip current risk are missing");
   if(!cwf)problems.push("The marine forecast did not load");
 
   var obs={windFrom:CFG.windFrom,at:null,windDir:null,windMph:null,gustMph:null,pressureMb:null,pressureChange6h:null,airF:null,sky:null};
@@ -302,7 +343,7 @@ function obsRows(j){
 function load(){
   var want={
     hourly:getJSON(GRID+"/forecast/hourly"),daily:getJSON(GRID+"/forecast"),inHourly:getJSON(NWS+"/gridpoints/"+CFG.inland+"/forecast/hourly"),
-    srf:latestProduct("SRF"),cwf:latestProduct("CWF"),
+    srf:CFG.srf?latestProduct("SRF",CFG.srfOffice):Promise.resolve(null),cwf:latestProduct("CWF",CFG.cwfOffice),
     alertsA:getJSON(NWS+"/alerts/active?point="+CFG.point),alertsB:getJSON(NWS+"/alerts/active?zone="+CFG.near),
     curated:getJSON(CFG.curated+"?h="+Math.floor(Date.now()/HOUR))
   },names;

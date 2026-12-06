@@ -55,6 +55,10 @@ select{width:100%;padding:9px 10px;font:inherit;color:var(--ink);background:var(
 .pro-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .pro-row input{flex:1 1 170px;min-width:0;padding:9px 10px;border:1px solid var(--rule);border-radius:3px;background:var(--surface);color:var(--ink);font:inherit;text-transform:uppercase}
 .pro-row .btn{margin-top:0;cursor:pointer;font:600 14px/1.2 inherit;font-family:inherit}
+.btn.ghost{background:transparent;color:var(--ink)}
+.acct-form{display:grid;gap:8px;margin-top:8px;max-width:520px}
+.acct-form input{padding:9px 10px;border:1px solid var(--rule);border-radius:3px;background:var(--surface);color:var(--ink);font:inherit;min-width:0}
+.linkbtn{background:none;border:0;padding:6px 2px;color:var(--ink);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px}
 .pro-msg{font-size:13px;margin:6px 0 0;min-height:1.2em}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .rkey{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink2);margin:8px 0 0}
@@ -67,12 +71,12 @@ select{width:100%;padding:9px 10px;font:inherit;color:var(--ink);background:var(
   <p class="sub">Fishing by county. Pick a county on the map or from the list. </p>
   <div class="wrap">
     <section class="card" aria-label="Map of Florida counties">
-      <div class="radarbar"><button type="button" class="tog" id="radar-btn">Live radar <small class="protag">Pro</small></button><span id="radar-when" aria-live="polite"></span></div>
+      <div class="radarbar"><button type="button" class="tog" id="radar-btn">Live radar <small class="protag">Pro</small></button><button type="button" class="tog" id="acct-btn" hidden>Log in</button><span id="radar-when" aria-live="polite"></span></div>
       <div class="lockbox" id="radar-lock" hidden>
-        <p class="lockmsg"><b>Live radar is part of Pro.</b> It loops the last hour of Weather Service radar over this map, so you can see where storms are and which way they are heading.</p>
+        <p class="lockmsg" id="radar-why"><b>Live radar is part of Pro.</b> It loops the last hour of Weather Service radar over this map, so you can see where storms are and which way they are heading.</p>
         <div id="radar-buy"></div>
-        <form class="pro-row" id="pro-form"><label for="pro-code" class="sr">Unlock code</label><input id="pro-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="Unlock code"><button type="submit" class="btn">Unlock</button></form>
         <p class="pro-msg" id="pro-msg" role="status"></p>
+        <div id="acct-box"></div>
       </div>
       <svg id="map" role="group" aria-label="Florida counties. Each county is a button.">
         <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--none)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--ink2)" stroke-width="1.6"/></pattern></defs>
@@ -91,6 +95,7 @@ select{width:100%;padding:9px 10px;font:inherit;color:var(--ink);background:var(
 </main>
 <script src="florida.js"></script>
 <script src="pro.js"></script>
+<script src="account.js"></script>
 <script>
 (function(){
   /* status of each county: live (has its own pages), soon (next round), none (no spot worth noting: grey, hatched). Every other county is "plan". */
@@ -158,7 +163,7 @@ select{width:100%;padding:9px 10px;font:inherit;color:var(--ink);background:var(
       if(v){ensure();img.style.display="";load();reload=setInterval(load,4*60000);}
       else{if(img)img.style.display="none";when.textContent="";}
     }
-    /* Pro: the radar is part of the year pass. pro.js holds the price, the payment link and the code check. */
+    /* Pro: the radar is part of the year pass, which lives on the person's account (account.js). pro.js holds the price and the payment link. */
     var PRO=window.MSF_PRO||null,lock=document.getElementById("radar-lock"),buy=document.getElementById("radar-buy"),pmsg=document.getElementById("pro-msg");
     function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
     function proOn(){return !!(PRO&&PRO.on());}
@@ -166,22 +171,29 @@ select{width:100%;padding:9px 10px;font:inherit;color:var(--ink);background:var(
     function buyHtml(){
       if(!PRO)return '<p class="lockmsg">Pro is not available right now.</p>';
       var ended=PRO.ended();
-      return (ended?'<p class="lockmsg"><b>Your Pro year on this device ended on '+esc(PRO.fmt(ended))+'.</b> A new year pass comes with a new code.</p>':"")
+      return (ended?'<p class="lockmsg"><b>Your account\'s Pro year ended on '+esc(PRO.fmt(ended))+'.</b> A new year pass comes with a new code.</p>':"")
         +(PRO.pay?'<div class="pro-row"><a class="btn" href="'+esc(PRO.pay)+'">Get a Pro year pass, '+esc(PRO.price)+' &#8599;</a></div><p class="fine">One payment through Stripe, not a subscription. Pro also adds the month ahead, your log\'s patterns and your own spots on the county pages.</p>'
           :'<p class="lockmsg"><b>Pro opens soon.</b> Sign-ups are not open yet. If you have an unlock code, enter it here.</p>');
     }
     btn.addEventListener("click",function(){
       if(proOn()){lock.hidden=true;set(!on);mark();return;}
-      lock.hidden=!lock.hidden;if(!lock.hidden){buy.innerHTML=buyHtml();pmsg.textContent="";document.getElementById("pro-code").focus();}
+      lock.hidden=!lock.hidden;if(!lock.hidden){buy.innerHTML=buyHtml();pmsg.textContent="";}
       mark();
     });
-    document.getElementById("pro-form").addEventListener("submit",function(e){
-      e.preventDefault();if(!PRO)return;var code=document.getElementById("pro-code").value;
-      PRO.unlock(code).then(function(u){
-        if(!u){pmsg.textContent="That code did not match. Check it and try again.";return;}
-        pmsg.textContent="";lock.hidden=true;set(true);mark();when.textContent="Pro unlocked until "+PRO.fmt(u)+". Loading radar\u2026";
-      },function(){pmsg.textContent="This browser cannot check the code. Try a current version of Chrome, Safari or Firefox.";});
-    });
+    /* With logins on, codes go to the account: the device code form gives way to the account box, and an Account button opens it any time. */
+    var A=PRO&&PRO.account,abtn=document.getElementById("acct-btn");
+    if(A&&A.ready){
+      pmsg.hidden=true;abtn.hidden=false;
+      var label=function(){abtn.textContent=A.user()?"Account":"Log in";};
+      var openBox=function(why){document.getElementById("radar-why").hidden=!why;buy.innerHTML=proOn()?"":buyHtml().replace("If you have an unlock code, enter it here.","If you have an unlock code, log in and enter it.");lock.hidden=false;
+        A.box(document.getElementById("acct-box"),function(){label();if(proOn()&&why){lock.hidden=true;set(true);}mark();});};
+      /* the radar button, when Pro is off: open the box with the radar note and the account, or close it */
+      btn.addEventListener("click",function(e){if(proOn())return;e.stopImmediatePropagation();if(lock.hidden||document.getElementById("radar-why").hidden)openBox(true);else lock.hidden=true;mark();},true);
+      abtn.addEventListener("click",function(){if(!lock.hidden&&document.getElementById("radar-why").hidden){lock.hidden=true;mark();return;}openBox(false);mark();});
+      label();
+      if(A.recovery)openBox(false);
+      if(A.user())A.refresh().then(function(){label();if(proOn()&&localStorage.getItem("msf-radar")==="1")set(true);mark();});
+    }
     try{if(proOn()&&localStorage.getItem("msf-radar")==="1")set(true);}catch(e){}
     mark();
   })();
