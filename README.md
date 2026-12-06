@@ -31,7 +31,7 @@ Each time the site opens, and every half hour after that, `live.js` asks:
 - the National Weather Service API (`api.weather.gov`) for the Melbourne Beach hourly and daily forecast (grid square MLB 60,51), the latest Surf Zone Forecast and Coastal Waters Forecast from the Melbourne office, and any active alerts for the beach and for marine zone AMZ552. From the Coastal Waters Forecast it reads, day by day, the seas, wind in knots, wave period and advisories for 0 to 20 nm (AMZ552) and 20 to 60 nm (AMZ572), how choppy the intracoastal waters are, and the Gulf Stream's distance from each inlet;
 - NOAA's tides API for the wind, pressure and air temperature at Trident Pier, Port Canaveral (station 8721604).
 
-From those it builds one document: wind for each morning and afternoon, the next 72 hours of wind and rain, surf height, rip current risk, thunderstorm potential, chance of rain, water temperature, the boating forecast and warnings. The last good copy is kept in the browser, so a failed check falls back to it and the page says how old it is.
+From those it builds one document: wind for each morning and afternoon, the next 72 hours of wind and rain, surf height, rip current risk, thunderstorm potential, chance of rain, water temperature, the boating forecast and warnings. The last good copy is kept in the browser, so a failed check falls back to it and the page says how old it is. When part of a check does not answer (the Weather Service sometimes answers 503 for a forecast square nobody has asked for lately), `live.js` tries again 90 seconds later, up to three times in a row, and a copy with a gap counts as fresh for 2 minutes instead of 15.
 
 The buoy off Cape Canaveral is not used, because its data cannot be read from a web page.
 

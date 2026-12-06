@@ -341,8 +341,10 @@ function obsRows(j){
   return out;
 }
 function load(){
+  /* an inland county's lakes are in the same forecast square as its town: ask once */
+  var hp=getJSON(GRID+"/forecast/hourly");
   var want={
-    hourly:getJSON(GRID+"/forecast/hourly"),daily:getJSON(GRID+"/forecast"),inHourly:getJSON(NWS+"/gridpoints/"+CFG.inland+"/forecast/hourly"),
+    hourly:hp,daily:getJSON(GRID+"/forecast"),inHourly:CFG.inland===CFG.grid?hp:getJSON(NWS+"/gridpoints/"+CFG.inland+"/forecast/hourly"),
     srf:CFG.srf?latestProduct("SRF",CFG.srfOffice):Promise.resolve(null),cwf:CFG.marine?latestProduct("CWF",CFG.cwfOffice):Promise.resolve(null),
     alertsA:getJSON(NWS+"/alerts/active?point="+CFG.point),alertsB:getJSON(NWS+"/alerts/active?zone="+CFG.near),
     curated:getJSON(CFG.curated+"?h="+Math.floor(Date.now()/HOUR))
@@ -356,7 +358,7 @@ function load(){
 }
 
 /* ---------- the documents, served to the page the way Claude's database serves them ---------- */
-var feedDoc=null,catchDoc=null,subs={},building=null,first=null;
+var feedDoc=null,catchDoc=null,subs={},building=null,first=null,tries=0,SHORT=2*60*1000;
 function read(path){
   if(path==="feed/current")return feedDoc;
   if(path==="feed/catches")return catchDoc;
@@ -369,7 +371,9 @@ function refresh(force){
   if(building)return building;
   var cached=lsGet(K_FEED);
   if(!feedDoc&&cached&&cached.feed){feedDoc=cached.feed;catchDoc=cached.catches||null;}
-  if(!force&&feedDoc&&cached&&cached.at&&Date.now()-cached.at<FRESH)return Promise.resolve();
+  /* a copy with something missing is kept for 2 minutes, not 15, so the next look tries again */
+  var gaps=cached&&cached.feed&&Array.isArray(cached.feed.problems)&&cached.feed.problems.length>0;
+  if(!force&&feedDoc&&cached&&cached.at&&Date.now()-cached.at<(gaps?SHORT:FRESH))return Promise.resolve();
   building=load().then(function(r){
     building=null;
     if(r.catches){catchDoc=r.catches;emit("feed/catches");}
@@ -380,6 +384,8 @@ function refresh(force){
       try{lsSet(K_FEED,{at:Date.now(),feed:feedDoc,catches:catchDoc});}catch(e){}
       emit("feed/current");
     }
+    /* something did not answer: try again in 90 seconds, up to three times in a row */
+    if(r.feed.problems.length&&tries<3){tries++;setTimeout(function(){refresh(true);},90*1000);}else if(!r.feed.problems.length)tries=0;
   },function(){building=null;});
   return building;
 }
