@@ -446,6 +446,11 @@ button,input,select{font:inherit;color:inherit}
     <h2>Rigs</h2>
     <div id="k-rigs"></div>
   </section>
+  <section class="card" data-slot="knots">
+    <h2>Knots <small>the ones these rigs use</small></h2>
+    <div id="k-knots"></div>
+    <p class="fine">Wet every knot before you pull it tight, snug it slowly, and trim the tag end close. The drawings show the finished knot before it is pulled down.</p>
+  </section>
     <section class="card" data-mode-only="inshore" data-slot="bring">
     <h2>Bring</h2>
     <ul class="plain">
@@ -880,6 +885,21 @@ button,input,select{font:inherit;color:inherit}
   </ul>
 </nav>
 <style>
+.knot ol{margin:8px 0 0 20px;padding:0;font-size:13.5px;list-style:decimal}
+.knot ol li{margin:3px 0}
+.knot details{margin-top:6px}
+.knot summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ink)}
+.knot .links{margin-top:6px}
+.knot .coil{fill:none;stroke:var(--ink);stroke-width:1.5}
+.knot .coil.ldr{stroke:var(--tide)}
+.knot .cap{font-size:10.5px;fill:var(--ink2)}
+@media (min-width:900px){
+.lay #v-tackle>[data-slot="knots"]{order:4;grid-column:span 12}
+.lay #k-knots{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:28px}
+.lay #k-knots .rig,.lay #k-knots .rig:first-child{padding:12px 0}
+}
+</style>
+<style>
 /* Wide screens: each section is a 12-column grid. Every card has a slot (data-slot) with a fixed width, and the
    rows are planned so their widths add up to 12; the cards in a row stretch to one height. */
 @media (min-width:900px){
@@ -1245,11 +1265,16 @@ var SPOTS=[
    access:"$8 per vehicle, open 24 hours.",park:"The north jetty is due to close for rebuilding from January 2027 until about July 2028, and bridge work on A1A is planned. Check the park's notices before you drive.",url:"https://www.floridastateparks.org/park/Sebastian-Inlet",urlText:"Park notices"}
 ];
 var CAMS={
-  sebjetty:{name:"Sebastian Inlet, north jetty",what:"A new photo every 10 minutes, with wind and weather. Sebastian Inlet District.",url:"https://www.sebastianinletcam.com/"},
-  sebsurf:{name:"Sebastian Inlet surf",what:"Live video of the surf by the jetty. Surfguru.",url:"https://www.surfguru.com/sebastian-inlet-surf-report"},
-  melb:{name:"Melbourne Beach",what:"Live video. Surfguru.",url:"https://www.surfguru.com/melbourne-beach-surf-report"},
-  indi:{name:"Indialantic boardwalk",what:"Live video. Surfguru.",url:"https://www.surfguru.com/indialantic-boardwalk-surf-report"},
-  sat:{name:"Satellite Beach, RC's",what:"Surf camera. Surfguru.",url:"https://www.surfguru.com/rcs-satellite-beach-surf-report"}
+  cocoabw:{name:"Cocoa Beach, by the pier",what:"Live video. Visit Space Coast.",url:"https://www.visitspacecoast.com/cocoa-beach-best-western-surf-cam/",modes:["surf"]},
+  cocoashack:{name:"Cocoa Beach, Beach Shack",what:"Live video. Visit Space Coast.",url:"https://www.visitspacecoast.com/cocoa-beach-hampton-inn-surf-cam/",modes:["surf"]},
+  jetty:{name:"Jetty Park, Port Canaveral",what:"Live video of the beach beside the port entrance. Visit Space Coast.",url:"https://www.visitspacecoast.com/jetty-park-surf-cam/",modes:["surf","inshore","offshore"]},
+  port:{name:"Port Canaveral",what:"Live video over the port. FOX 35 Orlando.",url:"https://www.fox35orlando.com/livecams-port-canaveral",modes:["inshore","offshore"]},
+  canal:{name:"Grand Canal, Satellite Beach",what:"Live video of the canal off the Banana River, with weather on screen. SatelliteBeachLive on YouTube.",url:"https://www.youtube.com/@SatelliteBeachLive/live",modes:["inshore"]},
+  sat:{name:"Satellite Beach, RC's",what:"Surf camera. Surfguru.",url:"https://www.surfguru.com/rcs-satellite-beach-surf-report",modes:["surf"]},
+  indi:{name:"Indialantic boardwalk",what:"Live video. Surfguru.",url:"https://www.surfguru.com/indialantic-boardwalk-surf-report",modes:["surf"]},
+  melb:{name:"Melbourne Beach",what:"Live video. Surfguru.",url:"https://www.surfguru.com/melbourne-beach-surf-report",modes:["surf"]},
+  sebsurf:{name:"Sebastian Inlet surf",what:"Live video of the surf by the jetty. Surfguru.",url:"https://www.surfguru.com/sebastian-inlet-surf-report",modes:["surf","offshore"]},
+  sebjetty:{name:"Sebastian Inlet, north jetty",what:"A new photo every 10 minutes, with wind and weather. Sebastian Inlet District.",url:"https://www.sebastianinletcam.com/"}
 };
 var SPOT_CAMS={hightower:["sat"],pelican:["sat"],canova:["indi"],futch:["indi"],avenueb:["melb"],spessard:["melb"],coconut:["melb"],ponce:["melb"],bonsteel:["sebsurf"],sebastian:["sebjetty","sebsurf"]};
 SPOTS.forEach(function(s){if(s.q)return;s.q=s.name+", "+(s.town==="South Beaches"||s.town==="Sebastian Inlet"?"Melbourne Beach":s.town)+", FL";});
@@ -1342,7 +1367,7 @@ function setMode(m,quiet){
   $("#k-where").textContent=d.where;$("#s-map-title").textContent=d.mapTitle;$("#s-map-sub").textContent=d.mapSub;
   document.querySelectorAll(".modes button").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-mode")===m));});
   CACHE.clear();state.crAll=false;
-  fillLogSelects();renderRigs();
+  fillLogSelects();renderRigs();renderCams();renderKnots();
   if(!quiet)render();
 }
 function initModes(){
@@ -1679,6 +1704,51 @@ function renderWeekTides(){
   host.innerHTML='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc("Tide curve for the seven days from "+wdLong(first)+", "+md(first)+", with the best fishing windows marked. Select a day to see it in detail.")+'">'+g+"</svg>";
 }
 function renderPanels(plan){renderKeep(plan);renderWeek();renderH48();renderWeekTides();}
+
+
+/* ---------- knots: steps and a drawing of each finished knot ---------- */
+var KNOTS=[
+  {id:"uni",name:"Uni knot",use:"Ties a hook, swivel or lure to the line. Strong, and it works in mono, fluorocarbon and braid.",
+   steps:["Pass 6 inches of line through the eye and lay the tag end back alongside the main line.","Bring the tag end back toward the eye to make a loop beside the doubled line.","Wrap the tag end around both lines and through the loop 5 or 6 times (8 in braid).","Wet it, pull the tag end to snug the wraps, then pull the main line to slide the knot down to the eye."]},
+  {id:"clinch",name:"Improved clinch knot",use:"The quick knot for hooks, swivels and snaps on mono or fluorocarbon up to about 30 lb.",
+   steps:["Pass the line through the eye and twist the tag end around the main line 5 to 7 times.","Bring the tag end back through the small loop next to the eye.","Then pass it through the big loop you just made.","Wet it and pull the main line while holding the tag end, until the twists stack against the eye."]},
+  {id:"doubleuni",name:"Double uni knot",use:"Joins braid to a mono or fluorocarbon leader, or two lines of different thickness.",
+   steps:["Overlap the ends of the two lines by about 8 inches.","With the leader's end, make a loop and wrap it around both lines 4 times, passing through the loop. Snug it lightly.","With the braid's end, do the same going the other way, with 8 wraps.","Wet both knots and pull the two main lines apart so the knots slide together and lock."]},
+  {id:"fg",name:"FG knot",use:"The slimmest braid-to-leader join. It runs through the guides cleanly, so it is the one for long leaders and casting.",modes:["inshore","offshore"],
+   steps:["Keep the braid tight (rod in a holder, or the line in your teeth). Lay the leader's end across the tight braid.","Wrap the braid around the leader, crossing over and then under, about 20 times. Keep every wrap tight and stacked.","Hold the wraps and lock them with 2 half hitches around both the braid and the leader.","Trim the leader's end close, then finish with 3 more half hitches around the braid alone and trim the braid."]},
+  {id:"loop",name:"Loop knot",use:"Leaves a small open loop so a jig, plug or spoon swings freely. Also called the non-slip or Kreh loop.",
+   steps:["Tie a loose overhand knot about 5 inches from the end of the line.","Pass the tag end through the lure's eye and back through the overhand knot, the same side it came out.","Wrap the tag end around the main line 3 to 5 times (more wraps for lighter line).","Pass it back through the overhand knot again, wet it, and pull the tag, then the main line, to close the knot and leave a small loop."]},
+  {id:"dropper",name:"Dropper loop",use:"Makes the loops that stand off a pompano rig's leader to hold the hooks.",modes:["surf"],
+   steps:["Make a loop in the leader where you want the hook, about the size of your hand.","Hold the crossing point and wrap one side of the loop around the line 3 times on each side of the middle (6 turns in all), keeping a gap in the centre.","Push the bottom of the big loop through that centre gap.","Hold the loop in your teeth or on a finger, wet it, and pull both ends of the leader until the wraps tighten around it."]},
+  {id:"snell",name:"Snell knot",use:"Lashes the line to the hook's shank, so a circle hook turns and sets in the corner of the mouth.",
+   steps:["Pass the line through the eye from the point side and lay it along the shank, leaving a loop hanging below the hook.","Pinch the line against the shank and wrap the loop around the shank and the line 7 times, working toward the bend.","Hold the wraps and pull the main line until the loop closes up through them.","Wet it, slide the wraps up against the eye, and pull tight."]},
+  {id:"haywire",name:"Haywire twist",use:"The only safe way to tie single-strand wire to a hook or swivel for kingfish and wahoo.",modes:["offshore"],
+   steps:["Pass 5 inches of wire through the eye and bend it back to make a small loop.","Cross the two wires and twist them around each other, both moving, for 4 open X-shaped turns. One wire wrapped around a straight one will slip.","Bend the tag end out square and wind 5 tight barrel wraps around the main wire.","Bend the tag into a small handle and crank it back and forth until it snaps off clean. Do not cut it: a cut end is sharp."]}
+];
+function knotSvg(id,name){
+  var Y=30,g="",ln=function(x1,y1,x2,y2,c){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" class="ln'+(c?" "+c:"")+'"/>';};
+  var coils=function(x1,x2,n,c){var o="",st=(x2-x1)/(n-1||1);for(var i=0;i<n;i++)o+='<ellipse cx="'+f1(x1+st*i)+'" cy="'+Y+'" rx="2.4" ry="7" class="coil'+(c?" "+c:"")+'"/>';return o;};
+  var twist=function(x1,x2,n,c){var a="M"+x1+" "+(Y-5),b="M"+x1+" "+(Y+5),st=(x2-x1)/n;for(var i=1;i<=n;i++){a+=" L"+f1(x1+st*i)+" "+(i%2?Y+5:Y-5);b+=" L"+f1(x1+st*i)+" "+(i%2?Y-5:Y+5);}return '<path d="'+a+'" class="coil'+(c?" "+c:"")+'"/><path d="'+b+'" class="coil'+(c?" "+c:"")+'"/>';};
+  var hook=function(x){return '<circle cx="'+x+'" cy="'+Y+'" r="4" class="mt"/><path d="M'+(x+4)+" "+Y+"h34a11 11 0 0 1 0 22h-6l5-7\" class=\"hk\"/>";};
+  var cap=function(x,y,t,a){return '<text x="'+x+'" y="'+y+'" class="cap"'+(a?' text-anchor="'+a+'"':"")+">"+esc(t)+"</text>";};
+  if(id==="uni")g=ln(10,Y,226,Y)+coils(150,196,5)+ln(150,Y,138,Y-16)+hook(230)+cap(173,Y+24,"5 or 6 wraps","middle")+cap(134,Y-18,"tag end","end");
+  else if(id==="clinch")g=ln(10,Y,226,Y)+twist(150,214,6)+ln(216,Y-4,204,Y-18)+hook(230)+cap(182,Y+24,"5 to 7 twists","middle")+cap(200,Y-20,"tag end, tucked twice","end");
+  else if(id==="doubleuni")g=ln(10,Y-2,190,Y-2)+ln(110,Y+2,290,Y+2,"ldr")+coils(112,136,4,"ldr")+coils(160,192,6)+ln(112,Y,102,Y-16,"ldr")+ln(192,Y,202,Y-16)+cap(10,Y-10,"braid")+cap(290,Y-8,"leader","end")+cap(124,Y+24,"leader: 4 wraps","end")+cap(176,Y+24,"braid: 8 wraps");
+  else if(id==="fg")g=ln(100,Y,290,Y,"ldr")+ln(10,Y,100,Y)+twist(100,190,14)+coils(196,214,4)+cap(10,Y-10,"braid")+cap(290,Y-8,"leader","end")+cap(145,Y+24,"about 20 crossing wraps","middle")+cap(222,Y+24,"half hitches");
+  else if(id==="loop")g=ln(10,Y,170,Y)+coils(150,170,4)+'<ellipse cx="198" cy="'+Y+'" rx="28" ry="9" class="coil"/>'+ln(150,Y,140,Y-16)+hook(230)+cap(160,Y+24,"3 to 5 wraps","middle")+cap(198,Y-14,"open loop","middle");
+  else if(id==="dropper")g=ln(10,Y,290,Y,"ldr")+coils(118,140,3,"ldr")+coils(160,182,3,"ldr")+'<ellipse cx="150" cy="'+(Y+17)+'" rx="8" ry="17" class="coil ldr"/>'+cap(129,Y-12,"3 wraps","middle")+cap(171,Y-12,"3 wraps","middle")+cap(164,Y+34,"loop for the hook");
+  else if(id==="snell")g=ln(10,Y,150,Y)+'<circle cx="150" cy="'+Y+'" r="4" class="mt"/><path d="M154 '+Y+'h74a11 11 0 0 1 0 22h-6l5-7" class="hk"/>'+coils(162,204,7)+cap(183,Y-12,"7 wraps on the shank","middle")+cap(10,Y-8,"main line");
+  else if(id==="haywire")g=ln(10,Y,150,Y,"wire")+coils(126,146,5)+twist(150,206,4)+'<ellipse cx="216" cy="'+Y+'" rx="10" ry="6" class="coil"/>'+hook(230)+cap(136,Y+24,"5 barrel wraps","middle")+cap(180,Y-12,"4 X twists","middle")+cap(10,Y-8,"wire");
+  return '<svg viewBox="0 0 300 70" role="img" aria-label="'+esc("Drawing of the finished "+name)+'">'+g+"</svg>";
+}
+function renderKnots(){
+  var host=$("#k-knots");if(!host)return;
+  host.innerHTML=KNOTS.filter(function(k){return !k.modes||k.modes.indexOf(MODE)>=0;}).map(function(k){
+    return '<div class="rig knot" id="knot-'+k.id+'"><h3>'+esc(k.name)+"</h3><p>"+esc(k.use)+"</p>"+knotSvg(k.id,k.name.toLowerCase())
+      +"<details><summary>How to tie it</summary><ol>"+k.steps.map(function(t){return "<li>"+esc(t)+"</li>";}).join("")+"</ol>"
+      +'<p class="links"><a href="https://www.youtube.com/results?search_query='+encodeURIComponent("how to tie "+k.name+" fishing")+'">Watch it tied on YouTube &#8599;</a></p></details></div>';
+  }).join("");
+}
 
 /* ---------- live conditions (saved by Claude, read here) ---------- */
 var FEED=null,FEED_STATE="loading",BAKED=false;
@@ -2075,7 +2145,7 @@ function renderTackle(plan){
   }).join("");
 }
 function renderCams(){
-  var h=Object.keys(CAMS).map(function(id){var c=CAMS[id];return '<li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 10.5l5-3v9l-5-3z"/></svg><div><b>'+esc(c.name)+"</b><span>"+esc(c.what)+'</span></div><a class="go" href="'+esc(c.url)+'" aria-label="'+esc("Open the "+c.name+" camera")+'">Open &#8599;</a></li>';}).join("");
+  var h=Object.keys(CAMS).filter(function(id){var m=CAMS[id].modes;return !m||m.indexOf(MODE)>=0;}).map(function(id){var c=CAMS[id];return '<li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 10.5l5-3v9l-5-3z"/></svg><div><b>'+esc(c.name)+"</b><span>"+esc(c.what)+'</span></div><a class="go" href="'+esc(c.url)+'" aria-label="'+esc("Open the "+c.name+" camera")+'">Open &#8599;</a></li>';}).join("");
   $("#cams-today").innerHTML=h;$("#cams-spots").innerHTML=h;
 }
 function renderRigs(){
