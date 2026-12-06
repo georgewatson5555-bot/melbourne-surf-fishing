@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": "2026-12-06T15:20:00Z",
+ "updatedAt": "2026-12-06T15:55:00Z",
  "about": "Hand-written summaries of local fishing reports for Martin County. updatedAt is when the reports were last read.",
  "reports": [
   {
@@ -28,6 +28,22 @@
    "towns": [],
    "url": "https://coastalanglermag.com/martin-county-inshore-nearshore-october-2026-duplicated-2/",
    "mode": "inshore"
+  },
+  {
+   "date": "2026-09-21",
+   "until": "2026-12-31",
+   "source": "FWC forecast",
+   "species": [
+    "bass",
+    "crappie",
+    "bluegill",
+    "redear"
+   ],
+   "summary": "FWC's outlook: bass are in the eelgrass on the outer edge of the reeds, for topwater buzz baits and prop baits or a live golden shiner. Specks are on the weed edges for minnows hung at different depths or a jig, and bluegill and shellcracker are in the marsh for grass shrimp, crickets and worms. The lake stood at 11.62 feet and was slowly rising, so watch for rocks in the shallows.",
+   "title": "Lake Okeechobee, as of September 21",
+   "towns": [],
+   "url": "https://myfwc.com/fishing/freshwater/sites-forecasts/s/lake-okeechobee/",
+   "mode": "fresh"
   }
  ],
  "catches": {

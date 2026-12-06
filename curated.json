@@ -150,6 +150,37 @@
     "Out of Port Canaveral"
    ],
    "summary": "Nearshore off Port Canaveral, a recent trip found tripletail. For Spanish mackerel, troll a Clark spoon or a small herring spoon behind a short wire leader so they cannot cut you off."
+  },
+  {
+   "date": "2026-10-01",
+   "until": "2026-12-31",
+   "source": "FWC forecast",
+   "species": [
+    "crappie",
+    "bass",
+    "bluegill",
+    "catfish"
+   ],
+   "summary": "FWC's quarterly outlook: late-summer rain raised the upper river and moving water should fish well. Specks are the focus, in open water on Lake Poinsett and Lake Washington and in the deeper undercut bends of the river, on small jigs, beetle spins or live minnows. Bass are along overhanging and floating plants on the banks. After big storms, try river mouths, outlets and side canals.",
+   "title": "Upper St. Johns River and lakes, this quarter",
+   "towns": [],
+   "url": "https://myfwc.com/fishing/freshwater/sites-forecasts/ne/upper-st-johns-river-and-lakes/",
+   "mode": "fresh"
+  },
+  {
+   "date": "2026-10-01",
+   "until": "2026-12-31",
+   "source": "FWC forecast",
+   "species": [
+    "bass",
+    "crappie",
+    "bluegill"
+   ],
+   "summary": "FWC's quarterly outlook: bass get more active across the reservoir as the water cools, and hold by flowing water at the control structures, on shallow shorelines and on submerged humps. Golden shiners, soft stick baits, lipless crankbaits, spinnerbaits and topwater all work. Specks sit in the submerged ditches for minnows or small jigs, and bream are on wood and by the internal levees.",
+   "title": "Stick Marsh and Farm 13, this quarter",
+   "towns": [],
+   "url": "https://myfwc.com/fishing/freshwater/sites-forecasts/ne/farm-13stick-marsh/",
+   "mode": "fresh"
   }
  ],
  "catches": {

@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": "2026-12-06T15:20:00Z",
+ "updatedAt": "2026-12-06T15:55:00Z",
  "about": "Hand-written summaries of local fishing reports for Volusia County. updatedAt is when the reports were last read.",
  "reports": [
   {
@@ -54,6 +54,36 @@
    "towns": [],
    "url": "https://www.floridasightfishing.com/report.htm",
    "mode": "inshore"
+  },
+  {
+   "date": "2026-10-01",
+   "until": "2026-12-31",
+   "source": "FWC forecast",
+   "species": [
+    "crappie",
+    "sunshine",
+    "bass"
+   ],
+   "summary": "FWC's quarterly outlook: drifting jigs and live minnows should bring good catches of specks and sunshine bass as the quarter goes on. Bass and bream are in the eelgrass on the north shore, around docks and pilings, and in the lily pads on the south-west shore.",
+   "title": "Lake Monroe, this quarter",
+   "towns": [],
+   "url": "https://myfwc.com/fishing/freshwater/sites-forecasts/ne/lake-monroe/",
+   "mode": "fresh"
+  },
+  {
+   "date": "2026-10-01",
+   "until": "2026-12-31",
+   "source": "FWC forecast",
+   "species": [
+    "bass",
+    "sunshine",
+    "crappie"
+   ],
+   "summary": "FWC's quarterly outlook names bass, sunshine and striped bass and specks. Fish the jetties at the south end where the St. Johns comes in, Willow Cove on the east shore and Ninemile Point, with live shiners or lures near pilings, cypress knees and wood, and live shad or grass shrimp at the jetties.",
+   "title": "Lake George, this quarter",
+   "towns": [],
+   "url": "https://myfwc.com/fishing/freshwater/sites-forecasts/ne/lake-george/",
+   "mode": "fresh"
   }
  ],
  "catches": {

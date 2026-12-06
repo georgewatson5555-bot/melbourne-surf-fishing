@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": "2026-12-06T15:20:00Z",
+ "updatedAt": "2026-12-06T15:55:00Z",
  "about": "Hand-written summaries of local fishing reports for Indian River County. updatedAt is when the reports were last read.",
  "reports": [
   {
@@ -78,6 +78,67 @@
    "towns": [],
    "url": "https://coastalanglermag.com/sebastian-area-december-2026/",
    "mode": "offshore"
+  },
+  {
+   "date": "2026-10-01",
+   "until": "2026-12-31",
+   "source": "FWC forecast",
+   "species": [
+    "bass",
+    "crappie",
+    "bluegill"
+   ],
+   "summary": "FWC's quarterly outlook: cooling water should keep the bass biting, with a chance at fish over 8 pounds. Fish open canals and pits beside thick weeds or cattails, ledges and hydrilla edges, with topwater early and late, soft stick baits or live golden shiners. Specks hold in the deeper pits and drop-offs, and bream are along the levees and islands.",
+   "title": "Headwaters Lake (Fellsmere), this quarter",
+   "towns": [],
+   "url": "https://myfwc.com/fishing/freshwater/sites-forecasts/ne/fellsmere-reservoir/",
+   "mode": "fresh"
+  },
+  {
+   "date": "2026-10-01",
+   "until": "2026-12-31",
+   "source": "FWC forecast",
+   "species": [
+    "bass",
+    "crappie",
+    "bluegill"
+   ],
+   "summary": "FWC's quarterly outlook: bass get more active across the reservoir as the water cools, and hold by flowing water at the control structures, on shallow shorelines and on submerged humps. Golden shiners, soft stick baits, lipless crankbaits, spinnerbaits and topwater all work. Specks sit in the submerged ditches for minnows or small jigs, and bream are on wood and by the internal levees.",
+   "title": "Stick Marsh and Farm 13, this quarter",
+   "towns": [],
+   "url": "https://myfwc.com/fishing/freshwater/sites-forecasts/ne/farm-13stick-marsh/",
+   "mode": "fresh"
+  },
+  {
+   "date": "2026-10-01",
+   "until": "2026-12-31",
+   "source": "FWC forecast",
+   "species": [
+    "bass",
+    "crappie",
+    "bluegill",
+    "redear"
+   ],
+   "summary": "FWC's quarterly outlook: bass are on the outside edges of the grass and the offshore cypress, and by moving water at the mouths of Padget Branch, Blue Cypress Creek and the Big M Canal. Dark plastic worms, topwater, crankbaits and live shiners all take them. Bream are along the grass and cypress in 1 to 3 feet, and specks are in the deeper water for small jigs and minnows.",
+   "title": "Blue Cypress Lake, this quarter",
+   "towns": [],
+   "url": "https://myfwc.com/fishing/freshwater/sites-forecasts/ne/lake-blue-cypress/",
+   "mode": "fresh"
+  },
+  {
+   "date": "2026-10-01",
+   "until": "2026-12-31",
+   "source": "FWC forecast",
+   "species": [
+    "bass",
+    "crappie",
+    "bluegill"
+   ],
+   "summary": "FWC's quarterly outlook: bass hold on the weed edges and the deeper water of the perimeter canals and levees, and a heavy weight punched through the weeds reaches them. Specks are in the deeper north and east sides and along deep hydrilla edges, for a minnow drifted under a small float. Every bass goes back.",
+   "title": "Kenansville Lake, this quarter",
+   "towns": [],
+   "url": "https://myfwc.com/fishing/freshwater/sites-forecasts/ne/kenansville-lake/",
+   "mode": "fresh"
   }
  ],
  "catches": {

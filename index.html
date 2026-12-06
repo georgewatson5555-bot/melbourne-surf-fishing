@@ -226,7 +226,7 @@ button,input,select{font:inherit;color:inherit}
   <section class="card" data-slot="cams">
     <h2>Cameras <small>look before you drive</small></h2>
     <ul class="cams" id="cams-today"></ul>
-    <p class="fine" data-mode-only="inshore offshore">This page cannot play another site's video, so each button opens the live view. The Sebastian Inlet camera looks at the inlet: waves breaking across the mouth mean a rough crossing.</p>
+    <p class="fine" data-mode-only="inshore offshore">This page cannot play another site's video, so each button opens the live view. On a camera that looks at an inlet, waves breaking across the mouth mean a rough crossing.</p>
     <p class="fine" data-mode-only="surf">This page cannot play another site's video, so each button opens the live view. Look for green or blue water and two clean lines of breaking waves. Brown water and one long line of whitewater mean stirred-up surf.</p>
   </section>
   <section class="card ask" id="ask" hidden data-slot="ask">
@@ -1439,7 +1439,7 @@ var CAMS={
   sebsurf:{name:"Sebastian Inlet surf",what:"Live video of the surf by the jetty. Surfguru.",url:"https://www.surfguru.com/sebastian-inlet-surf-report",modes:["surf","offshore"]},
   sebjetty:{name:"Sebastian Inlet, north jetty",what:"A new photo every 10 minutes, with wind and weather. Sebastian Inlet District.",url:"https://www.sebastianinletcam.com/"}
 };
-var SPOT_CAMS={hightower:["sat"],pelican:["sat"],canova:["indi"],futch:["indi"],avenueb:["melb"],spessard:["melb"],coconut:["melb"],ponce:["melb"],bonsteel:["sebsurf"],sebastian:["sebjetty","sebsurf"]};
+var SPOT_CAMS={hightower:["sat"],pelican:["sat"],canova:["indi"],futch:["indi"],avenueb:["melb"],spessard:["melb"],coconut:["melb"],ponce:["melb"],bonsteel:["sebsurf"],sebastian:["sebjetty","sebsurf"],jettypark:["jetty","port"],pineda:["canal"],sebinside:["sebjetty"],"canav-near":["jetty","port"],"seb-near":["sebjetty","sebsurf"]};
 SPOTS.forEach(function(s){if(s.q)return;s.q=s.name+", "+(s.town==="South Beaches"||s.town==="Sebastian Inlet"?"Melbourne Beach":s.town)+", FL";});
 /* Another county: its county-<id>.js file sets window.MSF_COUNTY, and its surf tables take the place of Brevard's. */
 var CO=window.MSF_COUNTY||null;
@@ -1781,8 +1781,11 @@ function drawMapOff(host,plan){
 function drawMapFresh(host,plan){
   host.innerHTML='<ol class="mapord" aria-label="Waters in order of today\'s rating">'+plan.spots.map(function(o){var w=o.windows[0];return '<li><a href="#spot-'+o.spot.id+'" data-spot="'+o.spot.id+'"><span class="n '+tone(o.score)+'">'+o.spot.n+"</span><b>"+esc(o.spot.short)+"</b><span>"+esc(label(o.score)+(w&&!plan.past?", "+fmtRange(w.a,w.b):""))+"</span></a></li>";}).join("")+"</ol>";
 }
+/* squeeze any map label that would run off the edge of a narrow map */
+function fitMapText(host){try{var svg=host&&host.querySelector("svg");if(!svg)return;var W=svg.viewBox.baseVal.width;[].forEach.call(svg.querySelectorAll("text"),function(t){if(t.hasAttribute("textLength"))return;var b=t.getBBox();if(!b.width)return;var over=b.x<2?2-b.x:b.x+b.width>W-2?b.x+b.width-(W-2):0;if(over>0&&b.width-over>20){t.setAttribute("textLength",(b.width-over).toFixed(1));t.setAttribute("lengthAdjust","spacingAndGlyphs");}});}catch(e){}}
 function renderSpotsMode(plan){
   if(MODE==="offshore")drawMapOff($("#s-map"),plan);else if(MODE==="fresh")drawMapFresh($("#s-map"),plan);else drawMapIn($("#s-map"),plan);
+  fitMapText($("#s-map"));
   $("#s-list").innerHTML=plan.spots.map(function(o,i){
     var sp=o.spot,w=o.windows[0],ca=caughtAt(sp),aff=(BOTTOM[sp.bottom]||{aff:{}}).aff;
     var fish=plan.species.filter(function(x){return x.p>=.3;}).map(function(x){return {x:x,v:x.p*(aff[x.sp.id]||.5)};}).filter(function(q){return q.v>=.2;}).sort(function(a,b){return b.v-a.v;}).slice(0,4).map(function(q){return fishLc(q.x.sp.name);});
@@ -1791,7 +1794,7 @@ function renderSpotsMode(plan){
     return '<article class="card spot" id="spot-'+sp.id+'"><header><span class="n '+tone(o.score)+'">'+sp.n+"</span><div><h3>"+esc(sp.name)+'</h3><p class="meta">'+esc(meta)+'</p></div><p class="rate">'+pips(o.score,plan.conf==="tide")+"<br>"+label(o.score)+(i===0?", best pick":"")+"</p></header>"
       +'<p class="best">'+(w&&!plan.past?esc("Best here "+(plan.idx===0?"today":wd(plan.k))+": "+fmtRange(w.a,w.b)):"No good window left today")+"</p><p>"+esc(sp.what)+"</p>"
       +"<dl>"+(far?"<dt>How far</dt><dd>"+esc(far)+"</dd>":"<dt>Fish from</dt><dd>"+esc(cap1(sp.how||""))+"</dd>")+"<dt>Fish now</dt><dd>"+esc(fish.length?fish.join(", "):"nothing in peak season")+"</dd>"+(ca.length?"<dt>Caught</dt><dd>"+ca.map(function(x){return '<span class="ca">'+esc(x)+"</span>";}).join("")+"</dd>":"")+"<dt>Tip</dt><dd>"+esc(sp.tip)+"</dd><dt>Access</dt><dd>"+esc(sp.access)+"</dd>"+facDd(sp)+"</dl>"
-      +'<p class="links"><a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(sp.q)+'">'+(MODE==="offshore"?"Directions to the launch":"Directions")+" &#8599;</a>"+(sp.url?'<a href="'+esc(sp.url)+'">'+esc(sp.urlText)+" &#8599;</a>":"")+'<a href="#log" data-logspot="'+sp.id+'">Log a catch here</a></p></article>';
+      +'<p class="links"><a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(sp.q)+'">'+(MODE==="offshore"?"Directions to the launch":"Directions")+" &#8599;</a>"+(SPOT_CAMS[sp.id]||[]).filter(function(c){return CAMS[c];}).map(function(c){return '<a href="'+esc(CAMS[c].url)+'">Camera: '+esc(CAMS[c].name)+" &#8599;</a>";}).join("")+(sp.url?'<a href="'+esc(sp.url)+'">'+esc(sp.urlText)+" &#8599;</a>":"")+'<a href="#log" data-logspot="'+sp.id+'">Log a catch here</a></p></article>';
   }).join("");
 }
 function shortIcw(t){t=String(t||"").toLowerCase();return /^smooth/.test(t)?"Smooth":/mostly smooth/.test(t)?"Mostly smooth":/light chop/.test(t)?"Light chop":/moderate chop/.test(t)?"Moderate chop":/choppy/.test(t)?"Choppy":/rough/.test(t)?"Rough":cap1(t);}
@@ -2380,7 +2383,7 @@ function drawMap(host,plan){
 }
 function renderSpots(plan){
   if(MODE!=="surf"){renderSpotsMode(plan);return;}
-  drawMap($("#s-map"),plan);
+  drawMap($("#s-map"),plan);fitMapText($("#s-map"));
   $("#s-list").innerHTML=plan.spots.map(function(o,i){
     var sp=o.spot,w=o.windows[0],ca=caughtAt(sp),fish=plan.species.filter(function(x){return x.p>=.3;}).map(function(x){return {x:x,v:x.p*(BOTTOM[sp.bottom].aff[x.sp.id]||.5)};}).sort(function(a,b){return b.v-a.v;}).slice(0,4).map(function(q){return q.x.sp.name.toLowerCase();});
     return '<article class="card spot" id="spot-'+sp.id+'"><header><span class="n '+tone(o.score)+'">'+sp.n+"</span><div><h3>"+esc(sp.name)+'</h3><p class="meta">'+esc(sp.town+", "+BOTTOM[sp.bottom].label)+'</p></div><p class="rate">'+pips(o.score,plan.conf==="tide")+"<br>"+label(o.score)+(i===0?", best pick":"")+"</p></header>"
@@ -2840,6 +2843,7 @@ function askContext(){
 function enableAsk(sample){
   var card=$("#ask"),out=$("#ask-out"),inp=$("#ask-q"),busy=false;card.hidden=false;
   function go(q){
+  setTimeout(function(){fitMapText($("#s-map"));},60);
     q=String(q||"").trim();if(!q||busy)return;busy=true;out.textContent="Thinking...";
     var prompt="You are a surf-fishing guide for the beaches near Melbourne, Florida. Answer the angler's question using the plan data below plus ordinary surf-fishing know-how. Be specific and brief: under 130 words, plain text, no markdown, no lists longer than three items. For fishing rules, repeat only what the data says and tell them to confirm with FWC. If the data cannot answer the question, say so.\n\nPLAN DATA\n"+askContext()+"\n\nQUESTION\n"+q;
     Promise.resolve().then(function(){return sample(prompt,{onText:function(m){if(m&&m.text)out.textContent=m.text;}});})
