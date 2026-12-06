@@ -286,6 +286,10 @@ button,input,select{font:inherit;color:inherit}
     <figure class="tidefig tc" id="tc" tabindex="0"></figure>
     <p class="key"><span><i class="k-best"></i>Best windows</span><span><i class="k-night"></i>Dark</span><span><i class="k-now"></i>Now</span></p>
   </section>
+  <section class="card" id="month-card" data-slot="month">
+    <h2>The month ahead <small class="protag">Pro</small></h2>
+    <div id="month-body"></div>
+  </section>
   <section class="card" data-slot="look">
     <h2>Another date</h2>
     <form class="lookup" id="t-form"><label for="t-date">Tides for</label><input type="date" id="t-date"></form>
@@ -332,6 +336,10 @@ button,input,select{font:inherit;color:inherit}
     <ul class="cams" id="cams-spots"></ul>
   </section>
   <div id="s-list" data-slot="list"></div>
+  <section class="card" id="pins-card" data-slot="pins">
+    <h2>Your own spots <small class="protag">Pro</small></h2>
+    <div id="pins-body"></div>
+  </section>
 </section>
 
 <style>
@@ -673,6 +681,10 @@ button,input,select{font:inherit;color:inherit}
     <h2>Your catches</h2>
     <ul class="lg-list" id="lg-list"></ul>
   </section>
+  <section class="card" id="ins-card" data-slot="insights">
+    <h2>What your log says <small class="protag">Pro</small></h2>
+    <div id="ins-body"></div>
+  </section>
   <section class="card tell" id="mv" data-slot="mv">
     <h2>Copy your log to another device</h2>
     <div class="prose"><p>Your log lives in this browser only. To take it to another phone or computer, press Show my code, copy the whole code, open this site there, paste it in this box and press Load.</p></div>
@@ -688,6 +700,10 @@ button,input,select{font:inherit;color:inherit}
     <h2>Local reports</h2>
     <div id="r-list"></div>
     <p class="links"><a href="https://spacefish.com/surf/">Spacefish surf reports &#8599;</a><a href="https://www.sitd.us/our-world-famous-fishing-report">Sebastian Inlet fishing report &#8599;</a></p>
+  </section>
+  <section class="card" id="pro-card" data-slot="pro">
+    <h2>Pro <small>$5 a month</small></h2>
+    <div id="pro-body"></div>
   </section>
   <section class="card" data-slot="fc">
     <h2>Forecast <small id="r-issued"></small></h2>
@@ -845,6 +861,7 @@ button,input,select{font:inherit;color:inherit}
       <p><b>Tides.</b> Checked against NOAA's own tables on four weeks between 2026 and 2031. Every high and low landed within 3 minutes and under an inch. The table in this app ends on Dec 31, 2031.</p>
       <p><b>Live conditions.</b> Each time you open this site it asks the National Weather Service for the Melbourne Beach hourly forecast, the surf zone forecast, the marine forecast and any active warnings, and asks NOAA's Port Canaveral gauge for the wind and pressure right now. It asks again every half hour while the site is open. The time of the last check is at the top of every screen.</p>
       <p><b>Catch report and local reports.</b> These are read from the local fishing reports by hand and written up in short, with a link to each one. Every entry carries its date, and old ones drop off. A place is only as exact as the report makes it.</p>
+      <p><b>Pro.</b> Pro is unlocked with a code that is checked on your own device. Your saved spots and your log stay in this browser and are never sent anywhere. Payments are handled by Stripe; this site never sees your card.</p>
       <p><b>Visit counts.</b> The site counts how many times it is opened, and in which mode, with GoatCounter. It uses no cookies and does not record who you are.</p>
       <p><b>Your log.</b> Your catches are saved in this browser, on this device, and are sent nowhere. The ratings you see lean on them. Clearing this site's data in the browser erases them, so use the copy tool on the Catches tab to keep a backup or to move them to another device.</p>
       <p><b>Not official.</b> This is a hobby site, not a forecast service, and it is not connected to NOAA, the National Weather Service or the FWC. Forecasts miss. Check the beach flags and the sky yourself, and read the current rules at MyFWC.com before you keep a fish.</p>
@@ -884,6 +901,50 @@ button,input,select{font:inherit;color:inherit}
     <li><a href="#reports" data-view="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/></svg>More</a></li>
   </ul>
 </nav>
+<style>
+.protag{font-style:normal;font-weight:700;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--accent);color:var(--accent);border-radius:3px;padding:1px 6px;margin-left:6px}
+.lockmsg{font-size:13.5px;color:var(--ink2);max-width:60ch}
+.lockmsg a{font-weight:600}
+.pro-list{margin:8px 0 12px 18px;font-size:13.5px;list-style:disc}
+.pro-list li{margin:3px 0}
+.pro-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.pro-row input{flex:1 1 180px;min-width:0;padding:9px 10px;border:1px solid var(--rule);border-radius:3px;background:var(--surface);color:var(--ink);font:inherit;text-transform:uppercase}
+.pro-msg{font-size:13px;margin-top:8px;min-height:1.2em}
+.btn.ghost{background:transparent;color:var(--ink)}
+.mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:6px}
+.mcal .dow{font-size:10.5px;font-weight:700;color:var(--ink2);text-align:center;padding-bottom:2px}
+.mcal button{display:block;width:100%;min-height:58px;padding:5px 4px;border:1px solid var(--rule);border-radius:3px;background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.mcal button b{display:block;font-size:13px}
+.mcal button span{display:block;font-size:10.5px;font-weight:700}
+.mcal button small{display:block;font-size:10px;color:var(--ink2);white-space:nowrap;overflow:hidden}
+.mcal button.good{border-left:4px solid var(--good)}.mcal button.fair{border-left:4px solid var(--fair)}.mcal button.slow{border-left:4px solid var(--slow)}.mcal button.poor{border-left:4px solid var(--poor)}
+.mcal button[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
+.mcal button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.mdet{margin-top:10px;font-size:13.5px}
+.ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:4px}
+.ins div{border:1px solid var(--rule);border-radius:3px;padding:9px 10px}
+.ins dt{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
+.ins dd{font-size:15px;font-weight:700;margin-top:2px}
+.ins dd small{display:block;font-size:12px;font-weight:400;color:var(--ink2)}
+.pins li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:9px 0;border-bottom:1px solid var(--rule)}
+.pins li:last-child{border-bottom:0}
+.pins b{font-size:14px}
+.pins span{display:block;font-size:12.5px;color:var(--ink2)}
+.pins .acts{display:flex;gap:10px;align-items:center;font-size:13px}
+.pins .del{background:none;border:0;color:var(--ink2);text-decoration:underline;cursor:pointer;font:inherit;font-size:12.5px;padding:0}
+.pinform{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.pinform .wide{grid-column:1/-1}
+.pinform label{display:block;font-size:11.5px;font-weight:600;color:var(--ink2);margin-bottom:2px}
+.pinform input{width:100%;padding:8px 9px;border:1px solid var(--rule);border-radius:3px;background:var(--surface);color:var(--ink);font:inherit}
+@media (min-width:900px){
+.lay #v-reports>[data-slot="pro"]{order:0;grid-column:span 12}
+.lay #v-tides>[data-slot="month"]{order:5;grid-column:span 12}
+.lay #v-log>[data-slot="insights"]{order:6;grid-column:span 12}
+.lay #v-spots>[data-slot="pins"]{order:4;grid-column:span 12}
+.lay .mcal button{min-height:66px;padding:6px 8px}
+.lay .mcal button small{font-size:11px}
+}
+</style>
 <style>
 .knot ol{margin:8px 0 0 20px;padding:0;font-size:13.5px;list-style:decimal}
 .knot ol li{margin:3px 0}
@@ -1703,7 +1764,7 @@ function renderWeekTides(){
   for(i=0;i<7;i++){var kh=addDays(first,i);g+='<rect x="'+f1(X(dayStart(kh)))+'" y="0" width="'+f1(dayW)+'" height="'+H+'" fill="transparent" class="dayhit" data-k="'+kh+'"><title>'+esc(wdLong(kh)+", "+md(kh))+"</title></rect>";}
   host.innerHTML='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc("Tide curve for the seven days from "+wdLong(first)+", "+md(first)+", with the best fishing windows marked. Select a day to see it in detail.")+'">'+g+"</svg>";
 }
-function renderPanels(plan){renderKeep(plan);renderWeek();renderH48();renderWeekTides();}
+function renderPanels(plan){renderKeep(plan);renderWeek();renderH48();renderWeekTides();renderProParts();}
 
 
 /* ---------- knots: steps and a drawing of each finished knot ---------- */
@@ -1749,6 +1810,96 @@ function renderKnots(){
       +'<p class="links"><a href="https://www.youtube.com/results?search_query='+encodeURIComponent("how to tie "+k.name+" fishing")+'">Watch it tied on YouTube &#8599;</a></p></details></div>';
   }).join("");
 }
+
+
+/* ---------- Pro: unlocked on this device with a code; the page keeps only the code's fingerprint ---------- */
+var PRO={hash:"4a39bc19c16d7051524fc03f2d05b5a7d729e0c5a9e3ce90bd6200634480b5e6",pay:""},PRO_ON=false,PINS=[],PINS_KEY="",MONTH_KEY="",MONTH_SEL="";
+function sha256hex(t){
+  if(!(window.crypto&&window.crypto.subtle&&window.TextEncoder))return Promise.reject(new Error("no crypto"));
+  return window.crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2);}).join("");});
+}
+function lockMsg(what){return '<p class="lockmsg">'+esc(what)+' <a href="#reports" data-go="reports:pro-card">Unlock Pro</a></p>';}
+function renderProCard(msg){
+  var h="";
+  if(PRO_ON)h='<p class="lockmsg"><b>Pro is unlocked on this device.</b> The month ahead is on the Tides tab, your log\'s patterns are on Catches, and your own spots are on Spots.</p><div class="pro-row"><button type="button" class="btn ghost" id="pro-lock">Lock Pro on this device</button></div>';
+  else h='<ul class="pro-list"><li><b>The month ahead.</b> The best days and times for the next 30 days, in every mode.</li><li><b>What your log says.</b> Your best bait, spot, moon and tide for each fish.</li><li><b>Your own spots.</b> Save private spots with GPS and notes. They stay on your device.</li></ul>'
+    +(PRO.pay?'<div class="pro-row"><a class="btn" href="'+esc(PRO.pay)+'">Get Pro, $5 a month &#8599;</a></div><p class="fine">Payment is handled by Stripe. You get an unlock code as soon as you pay.</p>':'<p class="lockmsg"><b>Pro opens soon.</b> Sign-ups are not open yet.</p>')
+    +'<form class="pro-row" id="pro-form"><label for="pro-code" class="sr">Unlock code</label><input id="pro-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="Unlock code"><button type="submit" class="btn">Unlock</button></form>';
+  $("#pro-body").innerHTML=h+'<p class="pro-msg" id="pro-msg" role="status">'+esc(msg||"")+"</p>";
+}
+function setPro(on,msg){
+  PRO_ON=on;try{if(on)window.localStorage.setItem("msf-pro",PRO.hash);else window.localStorage.removeItem("msf-pro");}catch(e){}
+  MONTH_KEY="";PINS_KEY="";renderProCard(msg);renderProParts();layoutView();
+}
+function initPro(){
+  try{PRO_ON=window.localStorage.getItem("msf-pro")===PRO.hash;PINS=JSON.parse(window.localStorage.getItem("msf-pins")||"[]");if(!Array.isArray(PINS))PINS=[];}catch(e){PINS=[];}
+  renderProCard("");
+  $("#pro-body").addEventListener("submit",function(e){
+    e.preventDefault();var code=String($("#pro-code").value||"").toUpperCase().replace(/[^A-Z0-9-]/g,"");if(!code)return;
+    sha256hex("scb1:"+code).then(function(h){if(h===PRO.hash)setPro(true,"Unlocked. Thank you.");else $("#pro-msg").textContent="That code did not match. Check it and try again.";},function(){$("#pro-msg").textContent="This browser cannot check the code. Try a current version of Chrome, Safari or Firefox.";});
+  });
+  $("#pro-body").addEventListener("click",function(e){if(e.target.id==="pro-lock")setPro(false,"Pro is locked on this device. Your code still works.");});
+  $("#month-body").addEventListener("click",function(e){var b=e.target.closest("button[data-k]");if(!b)return;MONTH_SEL=b.getAttribute("data-k");MONTH_KEY="";renderMonth();});
+  $("#pins-body").addEventListener("submit",function(e){
+    e.preventDefault();var n=$("#pin-name").value.trim(),la=parseFloat($("#pin-lat").value),lo=parseFloat($("#pin-lon").value),msg=$("#pin-msg");
+    if(!n){msg.textContent="Give the spot a name.";return;}
+    if(!(la>=-90&&la<=90&&lo>=-180&&lo<=180)){msg.textContent="Enter the latitude and longitude, or use your location.";return;}
+    PINS.unshift({id:"p"+Date.now().toString(36),name:n.slice(0,60),lat:Math.round(la*1e5)/1e5,lon:Math.round(lo*1e5)/1e5,note:$("#pin-note").value.trim().slice(0,200),mode:MODE});
+    if(PINS.length>200)PINS.length=200;savePins();renderPins("Saved.");
+  });
+  $("#pins-body").addEventListener("click",function(e){
+    var d=e.target.closest("[data-pin-del]");if(d){var id=d.getAttribute("data-pin-del");PINS=PINS.filter(function(p){return p.id!==id;});savePins();renderPins("Removed.");return;}
+    if(e.target.id==="pin-here"){var msg=$("#pin-msg");if(!navigator.geolocation){msg.textContent="This device cannot share its location.";return;}msg.textContent="Finding you...";
+      navigator.geolocation.getCurrentPosition(function(p){$("#pin-lat").value=p.coords.latitude.toFixed(5);$("#pin-lon").value=p.coords.longitude.toFixed(5);msg.textContent="Location filled in.";},function(){msg.textContent="Could not get your location. Type the numbers in.";},{enableHighAccuracy:true,timeout:15000});}
+  });
+}
+function savePins(){try{window.localStorage.setItem("msf-pins",JSON.stringify(PINS));}catch(e){}}
+function renderMonth(){
+  var host=$("#month-body");
+  if(!PRO_ON){host.innerHTML=lockMsg("A calendar of the best days and times for the next 30 days.");MONTH_KEY="";return;}
+  var today=keyOf(state.now),key=MODE+"|"+today+"|"+(FEED?FEED.updatedAt:"")+"|"+MONTH_SEL+"|"+LOG.length;if(key===MONTH_KEY)return;MONTH_KEY=key;
+  var dow=new Date(noonUTC(today)).getUTCDay(),h='<div class="mcal">'+["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(function(d){return '<div class="dow">'+d+"</div>";}).join(""),i,plans={};
+  for(i=0;i<dow;i++)h+="<div></div>";
+  for(i=0;i<30;i++){var k=addDays(today,i),p=planDay(k,state.now),w=p.best.windows[0];plans[k]=p;
+    h+='<button type="button" class="'+tone(p.score)+'" data-k="'+k+'" aria-pressed="'+(k===MONTH_SEL)+'" aria-label="'+esc(wdLong(k)+", "+md(k)+": "+label(p.score))+'"><b>'+(i===0||ymd(k)[2]===1?esc(md(k)):ymd(k)[2])+"</b><span>"+esc(label(p.score))+"</span><small>"+(p.past?"done":w?esc(fmtTime(w.a).replace(" AM","a").replace(" PM","p")):"")+"</small></button>";}
+  h+="</div>";
+  var sel=plans[MONTH_SEL]?MONTH_SEL:"";
+  if(sel){var q=plans[sel],b=q.best,ww=b.windows[0],ex=extremes(dayStart(sel),dayStart(addDays(sel,1))),s2=sun(sel);
+    h+='<p class="mdet"><b>'+esc(wdLong(sel)+", "+md(sel))+".</b> "+esc(label(q.score)+(ww&&!q.past?", best "+fmtRange(ww.a,ww.b)+" at "+b.spot.short:"")+". ")
+      +esc(ex.map(function(e){return (e.hi?"High ":"Low ")+fmtTime(e.t);}).join(", ")+". Sunrise "+fmtTime(s2.rise)+", sunset "+fmtTime(s2.set)+". "+moon(s2.set).name+".")+"</p>";}
+  else h+='<p class="mdet">Pick a day for its tides, light and best window.</p>';
+  host.innerHTML=h+'<p class="fine">The forecast reaches about a week. Days past that are rated on tide, light, moon and season, so check again as they get close.</p>';
+}
+function topOf(o){var best="",n=0;Object.keys(o).forEach(function(k){if(o[k]>n){n=o[k];best=k;}});return best?{k:best,n:n}:null;}
+function renderInsights(){
+  var host=$("#ins-body");
+  if(!PRO_ON){host.innerHTML=lockMsg("Your best bait, spot, moon and tide for each fish, from your own log.");return;}
+  var es=LOG.filter(function(c){return entryMode(c)===MODE;});
+  if(!es.length){host.innerHTML='<p class="lockmsg">Log a few catches in this mode and their patterns show here.</p>';return;}
+  var total=0,days={},fish={},spots={},moons={},tide={Rising:0,Falling:0},baitBy={},timed=0;
+  es.forEach(function(c){var n=+c.n||1,f=c.fish==="other"?(c.fishName||"Other"):((fishById(c.fish)||{}).name||c.fish),sp=c.spot==="other"?(c.place||"Somewhere else"):((spotById(c.spot)||{}).short||c.spot);
+    total+=n;days[c.date]=(days[c.date]||0)+n;fish[f]=(fish[f]||0)+n;spots[sp]=(spots[sp]||0)+n;
+    var mn=moon(noonUTC(c.date)).name;moons[mn]=(moons[mn]||0)+n;
+    if(c.bait){baitBy[f]=baitBy[f]||{};baitBy[f][c.bait]=(baitBy[f][c.bait]||0)+n;}
+    var tm=/^(\d{1,2}):(\d\d)/.exec(String(c.time||""));if(tm){var a=ymd(c.date),st=tideAt(etMs(a[0],a[1],a[2],+tm[1],+tm[2]));if(st){tide[st.rising?"Rising":"Falling"]+=n;timed+=n;}}
+  });
+  var bd=topOf(days),tf=topOf(fish),ts=topOf(spots),tm2=topOf(moons),tt=topOf(tide),tile=function(k,v,sm){return "<div><dt>"+esc(k)+"</dt><dd>"+esc(v)+(sm?"<small>"+esc(sm)+"</small>":"")+"</dd></div>";};
+  var h='<dl class="ins">'+tile("Fish logged",String(total),Object.keys(days).length+(Object.keys(days).length===1?" day":" days")+" on the water")
+    +(bd?tile("Best day",bd.n+" fish",wdLong(bd.k)+", "+md(bd.k)):"")+(tf?tile("Most caught",tf.k,tf.n+" fish"):"")+(ts?tile("Best spot",ts.k,ts.n+" fish"):"")
+    +(tm2?tile("Best moon",tm2.k,tm2.n+" fish"):"")+(timed?tile("Best tide",tt.k,tt.n+" of "+timed+" timed fish"):tile("Best tide","Not known yet","add a time when you log a catch"))+"</dl>";
+  var rows=Object.keys(fish).sort(function(a,b){return fish[b]-fish[a];}).map(function(f){var b=baitBy[f]?topOf(baitBy[f]):null;return "<tr><td>"+esc(f)+"</td><td>"+fish[f]+"</td><td>"+(b?esc(b.k)+" ("+b.n+")":"&ndash;")+"</td></tr>";}).join("");
+  host.innerHTML=h+'<div class="scroll" style="margin-top:12px"><table class="tt"><thead><tr><th>Fish</th><th>Caught</th><th>Best bait</th></tr></thead><tbody>'+rows+"</tbody></table></div>";
+}
+function renderPins(msg){
+  var host=$("#pins-body"),pk=MODE+"|"+PRO_ON+"|"+PINS.length;
+  if(msg==null&&pk===PINS_KEY)return;PINS_KEY=pk;
+  if(!PRO_ON){host.innerHTML=lockMsg("Save your own spots with GPS and notes. They stay on this device.");return;}
+  var mine=PINS.filter(function(p){return (p.mode||"surf")===MODE;});
+  host.innerHTML=(mine.length?'<ul class="pins">'+mine.map(function(p){return "<li><div><b>"+esc(p.name)+"</b><span>"+esc(p.lat+", "+p.lon)+(p.note?" · "+esc(p.note):"")+'</span></div><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(p.lat+","+p.lon)+'">Directions &#8599;</a><button type="button" class="del" data-pin-del="'+esc(p.id)+'">Remove</button></div></li>';}).join("")+"</ul>":'<p class="lockmsg">No spots saved in this mode yet.</p>')
+    +'<form class="pinform" id="pin-form"><div class="wide"><label for="pin-name">Name</label><input id="pin-name" type="text" maxlength="60"></div><div><label for="pin-lat">Latitude</label><input id="pin-lat" type="text" inputmode="decimal" placeholder="28.06812"></div><div><label for="pin-lon">Longitude</label><input id="pin-lon" type="text" inputmode="decimal" placeholder="-80.55431"></div><div class="wide"><label for="pin-note">Note</label><input id="pin-note" type="text" maxlength="200" placeholder="what worked, depth, landmarks"></div>'
+    +'<div class="wide pro-row" style="margin-top:0"><button type="button" class="btn ghost" id="pin-here">Use my location</button><button type="submit" class="btn">Save spot</button></div></form><p class="pro-msg" id="pin-msg" role="status">'+esc(msg||"")+'</p><p class="fine">These spots are saved in this browser only and are never sent anywhere.</p>';
+}
+function renderProParts(){renderMonth();renderInsights();renderPins();}
 
 /* ---------- live conditions (saved by Claude, read here) ---------- */
 var FEED=null,FEED_STATE="loading",BAKED=false;
@@ -2597,7 +2748,7 @@ function connect(){
 
 /* ---------- start ---------- */
 window.__fish={planDay:planDay,sun:sun,moon:moon,tideAt:tideAt,keyOf:keyOf,fmtTime:fmtTime,state:state,feed:function(){return FEED;},plan:null};
-renderRigs();renderCams();initLogForm();initModes();initBaitForm();initExtras();initMove();route();render();connect();
+renderRigs();renderCams();initLogForm();initModes();initPro();initBaitForm();initExtras();initMove();route();render();connect();
 })();
 </script>
 </body>
