@@ -1751,11 +1751,14 @@ function mapLink(sp,o,plan,x,y,lx,ly,anchor){
 function drawMapIn(host,plan){
   var n=SPOTS.length,W=Math.max(280,hostW(host,mainW()-62)),gap=46,top=28,H=top+gap*(n-1)+34,by={},g="";
   plan.spots.forEach(function(x){by[x.spot.id]=x;});
-  var xm=Math.round(W*.30),xl=xm+30,xb=xl+12,yOf=function(i){return top+gap*i;},iOf=function(id){for(var i=0;i<n;i++)if(SPOTS[i].id===id)return i;return -1;};
+  var xm=Math.round(W*.30),xl=xm+30,xb=xl+16,yOf=function(i){return top+gap*i;},iOf=function(id){for(var i=0;i<n;i++)if(SPOTS[i].id===id)return i;return -1;};
   g+='<rect width="'+xm+'" height="'+H+'" fill="var(--land)"/><rect x="'+xm+'" width="'+(xl-xm)+'" height="'+H+'" fill="var(--water)"/><rect x="'+xl+'" width="'+(xb-xl)+'" height="'+H+'" fill="var(--land)"/><rect x="'+xb+'" width="'+(W-xb)+'" height="'+H+'" fill="var(--water)" opacity=".5"/>';
-  (MD.inshore.mapCuts||["jettypark","sebinside"]).forEach(function(id){var i=iOf(id);if(i>=0)g+='<rect x="'+(xl-1)+'" y="'+(yOf(i)+12)+'" width="'+(xb-xl+2)+'" height="9" fill="var(--water)"/>';});
+  /* an inlet cut sits just south of its spot, or just north when the id starts with ^ */
+  var cuts=[];(MD.inshore.mapCuts||["jettypark","sebinside"]).forEach(function(id){var up=id.charAt(0)==="^",i=iOf(up?id.slice(1):id);if(i<0)return;var y=up?yOf(i)-24:yOf(i)+12;cuts.push(y);g+='<rect x="'+(xl-1)+'" y="'+y+'" width="'+(xb-xl+2)+'" height="12" fill="var(--water)"/>';});
+  cuts.sort(function(a,b){return a-b;});
   SPOTS.forEach(function(sp,i){if(sp.bottom==="bridge"){var y=yOf(i)+16;g+='<line x1="'+(xm-8)+'" x2="'+(xb+3)+'" y1="'+y+'" y2="'+y+'" class="road"/>';}});
-  g+='<line x1="'+xm+'" x2="'+xm+'" y1="0" y2="'+H+'" class="shore"/><line x1="'+xl+'" x2="'+xl+'" y1="0" y2="'+H+'" class="shore"/><line x1="'+xb+'" x2="'+xb+'" y1="0" y2="'+H+'" class="shore"/>';
+  g+='<line x1="'+xm+'" x2="'+xm+'" y1="0" y2="'+H+'" class="shore"/>';
+  var y0=0;cuts.concat([H+10]).forEach(function(c){var y1=Math.min(c,H);if(y1>y0)g+='<line x1="'+xl+'" x2="'+xl+'" y1="'+y0+'" y2="'+y1+'" class="shore"/><line x1="'+xb+'" x2="'+xb+'" y1="'+y0+'" y2="'+y1+'" class="shore"/>';y0=c+12;});
   (MD.inshore.mapTowns||[["mosquito","OAK HILL"],["banana","COCOA"],["eaugallie","EAU GALLIE"],["melbcswy","MELBOURNE"],["longpoint","GRANT"],["sebinside","SEBASTIAN"],["wabasso","WABASSO"]]).forEach(function(l){var i=iOf(l[0]);if(i>=0)g+='<text x="'+(xm-8)+'" y="'+(yOf(i)+4)+'" class="town" text-anchor="end">'+l[1]+"</text>";});
   g+='<text x="'+(W-8)+'" y="'+(H-8)+'" class="sea" text-anchor="end">ATLANTIC OCEAN</text><path d="M12 34v-20m-4 6l4-6 4 6" fill="none" stroke="var(--ink2)" stroke-width="1.2"/><text x="12" y="10" class="way" text-anchor="middle">N</text>';
   SPOTS.forEach(function(sp,i){var y=yOf(i);g+=mapLink(sp,by[sp.id],plan,xm+15,y,xb+10,y-2);});
@@ -2370,14 +2373,19 @@ function renderLookup(){
   var s=sun(k);$("#t-look-note").textContent=wdLong(k)+", "+md(k)+", "+ymd(k)[0]+". Sunrise "+fmtTime(s.rise)+", sunset "+fmtTime(s.set)+". "+moon(s.set).name+".";
 }
 function drawMap(host,plan){
-  var n=SPOTS.length,W=Math.max(280,hostW(host,mainW()-62)),gap=46,top=36,H=top+gap*(n-1)+46,cx=Math.round(W*.37),by={},g="";
+  var n=SPOTS.length,W=Math.max(280,hostW(host,mainW()-62)),gap=46,cx=Math.round(W*.37),by={},g="";
   plan.spots.forEach(function(x,i){by[x.spot.id]={x:x,rank:i};});
   var ML=CO&&CO.surf?CO.surf.map:{inlet:"Sebastian Inlet",labels:[[0,23,"SATELLITE BEACH","town"],[2,-15,"Eau Gallie Cswy","way"],[2,23,"INDIALANTIC","town"],[3,23,"US 192 Cswy","way"],[5,4,"MELBOURNE BEACH","town"],[8,4,"SOUTH BEACHES","town"]],aria:"Strip map of the ten beaches from Hightower in the north to Sebastian Inlet in the south, each marked with its rating"};
-  var yOf=function(i){return top+gap*i;},inletY=ML.inlet?yOf(n-1)+27:H+40;
+  /* every inlet is a band of water cut through the land: [the spot it lies after, or -1 for north of the first; its name] */
+  var INL=(ML.inlets||(ML.inlet?[[n-1,ML.inlet]]:[])).slice().sort(function(a,b){return a[0]-b[0];});
+  var top=36+(INL.some(function(q){return q[0]<0;})?34:0),H=top+gap*(n-1)+46+(INL.some(function(q){return q[0]>=n-1;})?10:0);
+  var yOf=function(i){return top+gap*i;},iy=INL.map(function(q){return q[0]<0?top-23:q[0]>=n-1?yOf(n-1)+27:yOf(q[0])+23;});
   g+='<rect width="'+cx+'" height="'+H+'" fill="var(--land)"/><rect x="'+cx+'" width="'+(W-cx)+'" height="'+H+'" fill="var(--water)"/>';
-  g+='<rect x="0" y="'+(inletY-5)+'" width="'+cx+'" height="10" fill="var(--water)"/><text x="'+(cx-22)+'" y="'+(inletY+19)+'" class="way" text-anchor="end">'+esc(ML.inlet||"")+"</text>";
-  g+='<line x1="'+(cx-13)+'" x2="'+(cx-13)+'" y1="0" y2="'+(inletY-5)+'" class="road"/><line x1="'+(cx-13)+'" x2="'+(cx-13)+'" y1="'+(inletY+5)+'" y2="'+H+'" class="road"/><text x="'+(cx-17)+'" y="12" class="way" text-anchor="end">A1A</text>';
-  g+='<line x1="'+cx+'" x2="'+cx+'" y1="0" y2="'+(inletY-5)+'" class="shore"/><line x1="'+cx+'" x2="'+cx+'" y1="'+(inletY+5)+'" y2="'+H+'" class="shore"/>';
+  INL.forEach(function(q,k){var y=iy[k];g+='<rect x="0" y="'+(y-5)+'" width="'+cx+'" height="10" fill="var(--water)"/><text x="'+(cx-22)+'" y="'+(q[0]<0?y-9:y+19)+'" class="way" text-anchor="end">'+esc(q[1]||"")+"</text>";});
+  /* the road and the shoreline stop at each inlet */
+  var segs=[],y0=0;iy.forEach(function(y){segs.push([y0,y-5]);y0=y+5;});segs.push([y0,H]);
+  segs.forEach(function(sg){if(sg[1]>sg[0])g+='<line x1="'+(cx-13)+'" x2="'+(cx-13)+'" y1="'+sg[0]+'" y2="'+sg[1]+'" class="road"/><line x1="'+cx+'" x2="'+cx+'" y1="'+sg[0]+'" y2="'+sg[1]+'" class="shore"/>';});
+  g+='<text x="'+(cx-17)+'" y="12" class="way" text-anchor="end">A1A</text>';
   ML.labels.forEach(function(l){g+='<text x="'+(cx-22)+'" y="'+(yOf(l[0])+l[1])+'" class="'+l[3]+'" text-anchor="end">'+esc(l[2])+"</text>";});
   g+='<text x="'+(W-8)+'" y="14" class="sea" text-anchor="end">ATLANTIC OCEAN</text><path d="M12 34v-20m-4 6l4-6 4 6" fill="none" stroke="var(--ink2)" stroke-width="1.2"/><text x="12" y="10" class="way" text-anchor="middle">N</text>';
   SPOTS.forEach(function(sp,i){
