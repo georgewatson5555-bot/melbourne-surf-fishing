@@ -329,6 +329,27 @@ button,input,select{font:inherit;color:inherit}
 .spot .na{color:var(--ink2)}
 .map .pinmk{fill:var(--accent);stroke:var(--surface);stroke-width:1.5}
 .map .pinnm{fill:var(--accent)}
+.ph-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.ph-row .ph{padding:0;border:0;background:var(--rule);border-radius:6px;overflow:hidden;width:64px;height:64px;flex:none;cursor:pointer}
+.ph-row .ph img{width:64px;height:64px;object-fit:cover;display:block}
+.ph-add{display:inline-flex;align-items:center;min-height:44px;background:none;border:1px dashed var(--ink2);border-radius:6px;color:var(--ink);font:inherit;font-size:12.5px;padding:6px 10px;cursor:pointer;text-decoration:none}
+.ph-add:disabled{opacity:.6;cursor:default}
+.lg-photo-prev{display:flex;gap:10px;align-items:center;margin-top:6px}
+.lg-photo-prev[hidden]{display:none}
+.lg-photo-prev img{width:56px;height:56px;object-fit:cover;border-radius:6px}
+.lg-list .lg-ph{display:block;margin-top:6px}
+.lg-list span.rep{padding:0;border-bottom:0}
+.lg-list .lg-ph .ph{padding:0;border:0;background:var(--rule);border-radius:6px;overflow:hidden;width:56px;height:56px;cursor:pointer}
+.lg-list .lg-ph .ph img{width:56px;height:56px;object-fit:cover;display:block}
+#ph-box{position:fixed;inset:0;z-index:1000;background:rgba(5,15,22,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px}
+#ph-box[hidden]{display:none}
+#ph-box img{max-width:100%;max-height:72vh;border-radius:6px}
+#ph-box p{color:#fff;font-size:14px;text-align:center;max-width:40em}
+#ph-box .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#ph-box button{font:inherit;font-size:14px;padding:10px 16px;min-height:44px;border-radius:4px;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer}
+#ph-box button.solid{background:#fff;color:#0D2B3E}
+#ph-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:1001;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;width:max-content;max-width:92vw;font-size:14px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+#ph-toast[hidden]{display:none}
 .spot h3{font:800 21px/1.05 var(--f-display);letter-spacing:.03em;text-transform:uppercase;text-wrap:balance}
 .spot .meta{font-size:12.5px;font-style:italic;color:var(--ink2);margin-top:2px}
 .spot .rate{margin-left:auto;text-align:right;font-size:12.5px;font-weight:600;white-space:nowrap}
@@ -725,6 +746,7 @@ button,input,select{font:inherit;color:inherit}
       <div><label for="lg-date">Day</label><input id="lg-date" type="date"></div>
       <div><label for="lg-time">Time, if known</label><input id="lg-time" type="time"></div>
       <div class="wide"><label for="lg-note">Note</label><input id="lg-note" type="text" maxlength="140" autocomplete="off" placeholder="first trough, birds working"></div>
+      <div class="wide" id="lg-photo-wrap" hidden><label for="lg-photo">Photo of the catch, if you want one</label><input id="lg-photo" type="file" accept="image/*"><div class="lg-photo-prev" id="lg-photo-prev" hidden></div><p class="fine" id="lg-photo-note"></p></div>
       <div class="wide" id="lg-share-wrap" hidden><label class="chk"><input type="checkbox" id="lg-share"> Show the spot in the local report</label></div>
       <button class="btn" type="submit" id="lg-save">Save catch</button>
       <button class="btn ghost" type="button" id="lg-cancel" hidden>Cancel the edit</button>
@@ -969,6 +991,7 @@ button,input,select{font:inherit;color:inherit}
       <p id="about-live"><b>Live conditions.</b> Each time you open this site it asks the National Weather Service for the Melbourne Beach hourly forecast, the surf zone forecast, the marine forecast and any active warnings, and asks NOAA's Port Canaveral gauge for the wind and pressure right now. It asks again every half hour while the site is open. The time of the last check is at the top of every screen.</p>
       <p><b>Facilities.</b> The restrooms, showers and water fountains on the spot cards come from the park owners' own pages (counties, cities, Florida State Parks, the National Park Service and FWC) and, where those say nothing, from tourism listings. They were checked on Dec 6, 2026. "Not confirmed" means those pages don't say either way. Restrooms can close at night or for repairs.</p>
       <p><b>Your own spots.</b> With Pro, a spot you save shows in the spot list with the day's tide, wind, waves, rip currents, water temperature and rain, and as a pin on the spot map. Anything the site can't know about it, like the bottom or parking, says N/A unless your note says it. Its rating is borrowed from the nearest spot on the page. The regular spots are placed using map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+      <p><b>Photos.</b> Logged in, you can add a photo of a catch (it goes with the catch in the local report) or of a spot (it shows on the spot's card). Each one is checked automatically by Claude, an AI made by Anthropic, before anyone sees it; nudity, anything offensive and anything that isn't fishing or the coast is turned down and never kept. The photo is redrawn on your phone first, so the location and camera details stored in the file are gone. If one slips through, tap it and use Report this photo: two reports hide it until it's looked at. Up to 10 photos a day.</p>
       <p><b>Catch report and local reports.</b> These are read from the local fishing reports by hand and written up in short, with a link to each one. Every entry carries its date, and old ones drop off. A place is only as exact as the report makes it. Catches that anglers log on this site while logged in show there too, as a local catch unless the angler shares the spot.</p>
       <p><b>Pro and accounts.</b> Pro is a year pass that lives on your account: one payment or a code, then a year on every device where you log in. A code works only while you are logged in. Logins run on Supabase, which keeps your email and password only to log you in and remember your Pro. You can delete your account from the Pro card. Payments are handled by Stripe; this site never sees your card.</p>
       <p><b>Visit counts.</b> The site counts how many times it is opened, and in which mode, with GoatCounter. It uses no cookies and does not record who you are.</p>
@@ -1330,6 +1353,9 @@ html[data-mode="surf"] [data-mode-only]:not([data-mode-only~="surf"]),html[data-
 <script>if(window.MSF_CID)document.write('<script src="county-'+window.MSF_CID+'.js"><\/script>');</script>
 <script>window.goatcounter={no_onload:!!window.MSF_GO,path:function(){return (window.MSF_COUNTY?"/"+window.MSF_COUNTY.id:"")+"/"+(document.documentElement.getAttribute("data-mode")||"surf");}};</script>
 <script data-goatcounter="https://spacecoastbite.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<div id="ph-box" hidden role="dialog" aria-modal="true" aria-label="Photo"><img id="ph-img" alt=""><p id="ph-cap"></p><div class="acts"><button type="button" id="ph-report">Report this photo</button><button type="button" class="solid" id="ph-close">Close</button></div></div>
+<div id="ph-toast" role="status" aria-live="polite" hidden></div>
+<input type="file" id="ph-pick" accept="image/*" hidden>
 <script src="spots-ll.js"></script>
 <script src="live.js"></script>
 <script src="modes.js"></script>
@@ -1817,7 +1843,7 @@ function renderSpotsMode(plan){
     var nm=sp.streamFrom?streamNm(sp.streamFrom):null,far=MODE==="offshore"?(nm!=null?"About "+nm+" nm east of "+sp.streamFrom+" in today's forecast, "+sp.depth:cap1(sp.miles)+", "+sp.depth):"";
     return '<article class="card spot" id="spot-'+sp.id+'"><header><span class="n '+tone(o.score)+'">'+sp.n+"</span><div><h3>"+esc(sp.name)+'</h3><p class="meta">'+esc(meta)+'</p></div><p class="rate">'+pips(o.score,plan.conf==="tide")+"<br>"+label(o.score)+(i===0?", best pick":"")+"</p></header>"
       +'<p class="best">'+(w&&!plan.past?esc("Best here "+(plan.idx===0?"today":wd(plan.k))+": "+fmtRange(w.a,w.b)):"No good window left today")+"</p><p>"+esc(sp.what)+"</p>"
-      +"<dl>"+(far?"<dt>How far</dt><dd>"+esc(far)+"</dd>":"<dt>Fish from</dt><dd>"+esc(cap1(sp.how||""))+"</dd>")+"<dt>Fish now</dt><dd>"+esc(fish.length?fish.join(", "):"nothing in peak season")+"</dd>"+(ca.length?"<dt>Caught</dt><dd>"+ca.map(function(x){return '<span class="ca">'+esc(x)+"</span>";}).join("")+"</dd>":"")+"<dt>Tip</dt><dd>"+esc(sp.tip)+"</dd><dt>Access</dt><dd>"+esc(sp.access)+"</dd>"+facDd(sp)+"</dl>"
+      +"<dl>"+(far?"<dt>How far</dt><dd>"+esc(far)+"</dd>":"<dt>Fish from</dt><dd>"+esc(cap1(sp.how||""))+"</dd>")+"<dt>Fish now</dt><dd>"+esc(fish.length?fish.join(", "):"nothing in peak season")+"</dd>"+(ca.length?"<dt>Caught</dt><dd>"+ca.map(function(x){return '<span class="ca">'+esc(x)+"</span>";}).join("")+"</dd>":"")+"<dt>Tip</dt><dd>"+esc(sp.tip)+"</dd><dt>Access</dt><dd>"+esc(sp.access)+"</dd>"+facDd(sp)+"</dl>"+spotPhotos(sp)
       +'<p class="links"><a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(sp.q)+'">'+(MODE==="offshore"?"Directions to the launch":"Directions")+" &#8599;</a>"+(SPOT_CAMS[sp.id]||[]).filter(function(c){return CAMS[c];}).map(function(c){return '<a href="'+esc(CAMS[c].url)+'">Camera: '+esc(CAMS[c].name)+" &#8599;</a>";}).join("")+(sp.url?'<a href="'+esc(sp.url)+'">'+esc(sp.urlText)+" &#8599;</a>":"")+'<a href="#log" data-logspot="'+sp.id+'">Log a catch here</a></p></article>';
   }).join("");
 }
@@ -2133,7 +2159,7 @@ function commCatches(){
 function renderAcct(){
   var u=ACCT?ACCT.user():null,a=$("#acct-link");
   if(a)a.textContent=u?"Your account":"Log in";
-  var w=$("#lg-share-wrap");if(w)w.hidden=!u;
+  var w=$("#lg-share-wrap");if(w)w.hidden=!u;renderPhotoField();
   var l=$("#lg-acct");
   if(l)l.innerHTML=u?esc("Saved on this device and in your account ("+(u.email||"")+"). Catches you log go into the local report as a local catch, unless you tick Show the spot. Your notes stay private.")
     :esc("Your log is saved on this device only.")+' <a href="#reports" data-go="reports:pro-card">Log in</a>'+esc(" to keep it on every device and to add your catches to the local report.");
@@ -2155,10 +2181,127 @@ function initAcct(){
   });
   if(acctOn())setTimeout(function(){ACCT.sync(CID).catch(function(){});},300);
   /* a page left open picks up changes made on another device when it is looked at again, and every few minutes */
-  var lastSync=Date.now(),catchUp=function(){if(!acctOn()||document.hidden||Date.now()-lastSync<20000)return;lastSync=Date.now();ACCT.sync(CID).catch(function(){});ACCT.flush();loadComm(false);};
+  var lastSync=Date.now(),catchUp=function(){if(!acctOn()||document.hidden||Date.now()-lastSync<20000)return;lastSync=Date.now();ACCT.sync(CID).catch(function(){});ACCT.flush();loadComm(false);loadPhotos(false);};
   document.addEventListener("visibilitychange",catchUp);window.addEventListener("focus",catchUp);
   setInterval(function(){lastSync=0;catchUp();},5*60000);
   loadComm(false);
+}
+
+/* ---------- photos: a fish someone caught, or the beach. Claude checks each one (the photos function on Supabase)
+   before anyone sees it; a photo that fails is never kept. Logged-in anglers add them: one with a catch in the local
+   report, or one on a spot's card. Redrawn on the phone first, so the GPS and camera details in the file are gone. ---------- */
+var PHOTOS=[],PH_KEY="msf-"+CID+"-photos",PH_ON=null,PH_PICK="",PH_BACK=null,PH_NOPE={},phToastT=null;
+try{PH_NOPE=JSON.parse(window.localStorage.getItem("msf-ph-reported")||"{}")||{};}catch(e){PH_NOPE={};}
+function loadPhotos(force){
+  if(!ACCT||!ACCT.photos)return;
+  var c=null;try{c=JSON.parse(window.localStorage.getItem(PH_KEY)||"null");}catch(e){c=null;}
+  if(c&&Array.isArray(c.items)){PHOTOS=c.items;if(!force&&Date.now()-(+c.at||0)<10*60000)return;}
+  ACCT.photos(CID,14).then(function(items){PHOTOS=items;phKeep();render();},function(){});
+}
+function phKeep(){try{window.localStorage.setItem(PH_KEY,JSON.stringify({at:Date.now(),items:PHOTOS}));}catch(e){}}
+function shownPhotos(){return PHOTOS.filter(function(p){return p&&p.id&&p.path&&!PH_NOPE[p.id];});}
+function photoByCatch(id){var r=null;shownPhotos().forEach(function(p){if(!r&&id&&p.catch_id===id)r=p;});return r;}
+function phWhen(p){var t=Date.parse(p.created_at||"");return isFinite(t)?whenText(t,state.now):"";}
+function phThumb(p,cap){return '<button type="button" class="ph" data-photo="'+esc(p.id)+'" data-cap="'+esc(cap)+'" aria-label="'+esc("Open the photo: "+cap)+'"><img src="'+esc(ACCT.photoUrl(p.path,true))+'" alt="" loading="lazy" width="64" height="64"></button>';}
+/* the photo row on a spot's card: the latest photos people added there, and the button to add one */
+function spotPhotos(sp){
+  if(!ACCT||!ACCT.photos)return "";
+  var ps=shownPhotos().filter(function(p){return p.mode===MODE&&p.spot===sp.id;}).slice(0,6),btn;
+  if(!acctOn())btn='<a class="ph-add" href="#reports" data-go="reports:pro-card">Log in to add a photo</a>';
+  else if(PH_ON===false)btn='<button type="button" class="ph-add" disabled>Photos are coming soon</button>';
+  else btn='<button type="button" class="ph-add" data-addphoto="'+esc(sp.id)+'">'+(MODE==="surf"?"Add a beach photo":"Add a photo of this spot")+"</button>";
+  return '<div class="ph-row">'+ps.map(function(p){var w=phWhen(p);return phThumb(p,(p.kind==="catch"?"A catch at ":MODE==="surf"?"The beach at ":"")+sp.short+(w?", "+w:""));}).join("")+btn+"</div>";
+}
+function crPhoto(x){var p=photoByCatch(x.id);return p&&ACCT?'<div class="ph-row">'+phThumb(p,cap1(x.n+" "+x.name)+", "+md(String(x.day)))+"</div>":"";}
+/* a JPEG of the photo, at most 1568 px on its long side, and a small copy at most 400 px */
+function shrinkPhoto(file){
+  return new Promise(function(ok,no){
+    if(!file){no(new Error("NOT_IMAGE"));return;}
+    var draw=function(src,w0,h0,done){
+      if(!(w0>0&&h0>0)){done();no(new Error("NOT_IMAGE"));return;}
+      var mk=function(max,q){return new Promise(function(r){var k=Math.min(1,max/Math.max(w0,h0)),w=Math.max(1,Math.round(w0*k)),h=Math.max(1,Math.round(h0*k)),cv=document.createElement("canvas");cv.width=w;cv.height=h;var x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(src,0,0,w,h);cv.toBlob(function(b){r({b:b,w:w,h:h});},"image/jpeg",q);});};
+      Promise.all([mk(1568,.82),mk(400,.8)]).then(function(r){done();if(!r[0].b||!r[1].b){no(new Error("ENCODE"));return;}ok({img:r[0].b,thumb:r[1].b,w:r[0].w,h:r[0].h});},function(e){done();no(e);});
+    };
+    var viaImg=function(){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){draw(im,im.naturalWidth,im.naturalHeight,function(){URL.revokeObjectURL(u);});};im.onerror=function(){URL.revokeObjectURL(u);no(new Error("NOT_IMAGE"));};im.src=u;};
+    if(window.createImageBitmap)window.createImageBitmap(file,{imageOrientation:"from-image"}).then(function(bm){draw(bm,bm.width,bm.height,function(){if(bm.close)bm.close();});},viaImg);
+    else viaImg();
+  });
+}
+function photoErr(e){
+  var c=e&&(e.code||e.message)||"";
+  if(c==="SIGNED_OUT"||c==="login")return "Log in to add photos.";
+  if(c==="off"){PH_ON=false;return "Photo uploads are coming soon.";}
+  if(c==="NOT_IMAGE"||c==="ENCODE")return "That file couldn't be read as a photo.";
+  if(e&&e.reason)return e.reason;
+  return "The photo did not go through. Try again.";
+}
+function phToast(t,ms){var el=$("#ph-toast");if(!el)return;el.textContent=t;el.hidden=false;clearTimeout(phToastT);if(ms!==0)phToastT=setTimeout(function(){el.hidden=true;},ms||6000);}
+function addSpotPhoto(spotId,file){
+  phToast("Checking your photo. This takes a few seconds.",0);
+  shrinkPhoto(file).then(function(p){return ACCT.addPhoto({county:CID,mode:MODE,kind:"beach",spot:spotId,w:p.w,h:p.h},p.img,p.thumb);}).then(function(ph){
+    PHOTOS=[ph].concat(PHOTOS);phKeep();render();phToast("Your photo passed the check and is on the spot's card.");
+  },function(e){phToast(photoErr(e),9000);if(PH_ON===false)render();});
+}
+/* a photo with a catch: it goes into the local report with the catch, so the catch has to be in the report */
+function addCatchPhoto(cid,file){
+  var c=LOG.filter(function(x){return x.id===cid;})[0],msg=$("#lg-msg"),base=msg.textContent;
+  if(!c)return;
+  if(!acctOn()){msg.textContent=base+" Log in to add photos.";return;}
+  if(!c.rep||!c.pub){msg.textContent=base+" The photo wasn't added: photos go with catches in the local report, and this one is out of it.";return;}
+  msg.textContent=base+" Checking your photo.";
+  shrinkPhoto(file).then(function(p){return ACCT.addPhoto({county:CID,mode:entryMode(c),kind:"catch",catchId:c.pub,spot:c.share&&spotById(c.spot)?c.spot:"",w:p.w,h:p.h},p.img,p.thumb);}).then(function(ph){
+    saveLog(cleanLog({items:LOG.map(function(x){if(x.id!==cid)return x;var y={};for(var k in x)y[k]=x[k];y.photo={id:ph.id,p:ph.path,w:ph.w||0,h:ph.h||0};y.u=Date.now();return y;})}),function(){});
+    PHOTOS=[ph].concat(PHOTOS.filter(function(x){return x.catch_id!==ph.catch_id;}));phKeep();
+    msg.textContent=base+" Your photo passed the check and is in the local report with it.";render();
+  },function(e){msg.textContent=base+" The photo wasn't added. "+photoErr(e);});
+}
+function openPhoto(id,cap){
+  var p=null,mine=false;PHOTOS.forEach(function(x){if(x.id===id)p=x;});
+  LOG.forEach(function(c){if(c.photo&&c.photo.id===id){mine=true;if(!p)p={id:id,path:c.photo.p};}});
+  if(!p||!ACCT)return;
+  var im=$("#ph-img");im.src=ACCT.photoUrl(p.path);im.alt=cap||"Photo";
+  $("#ph-cap").textContent=cap||"";
+  var rb=$("#ph-report");rb.hidden=mine;rb.disabled=false;rb.textContent="Report this photo";rb.setAttribute("data-id",id);
+  PH_BACK=document.activeElement;$("#ph-box").hidden=false;$("#ph-close").focus();
+}
+function closePhoto(){$("#ph-box").hidden=true;$("#ph-img").src="";if(PH_BACK&&PH_BACK.focus){try{PH_BACK.focus();}catch(e){}}}
+function clearLogPhoto(){var inp=$("#lg-photo"),pv=$("#lg-photo-prev");if(inp)inp.value="";if(pv){pv.hidden=true;pv.innerHTML="";}}
+function renderPhotoField(){
+  var w=$("#lg-photo-wrap");if(!w)return;
+  var u=!!(ACCT&&ACCT.photos&&acctOn());w.hidden=!u;if(!u)return;
+  var inp=$("#lg-photo"),note=$("#lg-photo-note");
+  if(PH_ON===false){inp.disabled=true;note.textContent="Photo uploads are coming soon.";}
+  else{inp.disabled=false;note.textContent="Checked automatically before it shows, then it goes with this catch in the local report. A photo can give a spot away; leave it out to keep one secret.";}
+}
+function initPhotos(){
+  if(!ACCT||!ACCT.photos)return;
+  document.addEventListener("click",function(e){
+    var t=e.target.closest("[data-photo]");if(t){e.preventDefault();openPhoto(t.getAttribute("data-photo"),t.getAttribute("data-cap")||"");return;}
+    var a=e.target.closest("[data-addphoto]");
+    if(a){e.preventDefault();
+      if(!acctOn()){phToast("Log in to add photos.");return;}
+      if(PH_ON===false){phToast("Photo uploads are coming soon.");return;}
+      PH_PICK=a.getAttribute("data-addphoto");var f=$("#ph-pick");f.value="";f.click();return;}
+    if(e.target&&e.target.id==="lg-photo-x"){clearLogPhoto();}
+  });
+  $("#ph-pick").addEventListener("change",function(){var f=this.files&&this.files[0];if(f&&PH_PICK)addSpotPhoto(PH_PICK,f);PH_PICK="";});
+  $("#ph-close").addEventListener("click",closePhoto);
+  $("#ph-box").addEventListener("click",function(e){if(e.target===this)closePhoto();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("#ph-box").hidden)closePhoto();});
+  $("#ph-report").addEventListener("click",function(){
+    var b=this,id=b.getAttribute("data-id");if(!id)return;b.disabled=true;
+    ACCT.reportPhoto(id).then(function(){PH_NOPE[id]=1;try{window.localStorage.setItem("msf-ph-reported",JSON.stringify(PH_NOPE));}catch(e){}b.textContent="Reported. Thank you";setTimeout(function(){closePhoto();render();},1200);},
+      function(){b.disabled=false;b.textContent="That didn't go through. Try again";});
+  });
+  var inp=$("#lg-photo");
+  if(inp)inp.addEventListener("change",function(){
+    var f=inp.files&&inp.files[0],pv=$("#lg-photo-prev");
+    if(!f){pv.hidden=true;pv.innerHTML="";return;}
+    pv.innerHTML='<img src="'+URL.createObjectURL(f)+'" alt="The photo you picked"><button type="button" class="del" id="lg-photo-x">Remove the photo</button>';pv.hidden=false;
+  });
+  renderPhotoField();
+  ACCT.photosOn().then(function(on){PH_ON=on;renderPhotoField();render();});
+  loadPhotos(false);
 }
 
 /* ---------- live conditions (saved by Claude, read here) ---------- */
@@ -2636,7 +2779,7 @@ function renderSpots(plan){
     var sp=o.spot,w=o.windows[0],ca=caughtAt(sp),fish=plan.species.filter(function(x){return x.p>=.3;}).map(function(x){return {x:x,v:x.p*(BOTTOM[sp.bottom].aff[x.sp.id]||.5)};}).sort(function(a,b){return b.v-a.v;}).slice(0,4).map(function(q){return q.x.sp.name.toLowerCase();});
     return '<article class="card spot" id="spot-'+sp.id+'"><header><span class="n '+tone(o.score)+'">'+sp.n+"</span><div><h3>"+esc(sp.name)+'</h3><p class="meta">'+esc(sp.town+", "+BOTTOM[sp.bottom].label)+'</p></div><p class="rate">'+pips(o.score,plan.conf==="tide")+"<br>"+label(o.score)+(i===0?", best pick":"")+"</p></header>"
       +'<p class="best">'+(w&&!plan.past?esc("Best here "+(plan.idx===0?"today":wd(plan.k))+": "+fmtRange(w.a,w.b)):"No good window left today")+"</p><p>"+esc(sp.what)+"</p>"
-      +"<dl><dt>Fish now</dt><dd>"+esc(fish.length?fish.join(", "):"nothing in peak season")+"</dd>"+(ca.length?"<dt>Caught</dt><dd>"+ca.map(function(x){return '<span class="ca">'+esc(x)+"</span>";}).join("")+"</dd>":"")+"<dt>Tip</dt><dd>"+esc(sp.tip)+"</dd><dt>Access</dt><dd>"+esc(sp.addr+". "+sp.access+(sp.park?" "+sp.park:""))+"</dd>"+facDd(sp)+"</dl>"
+      +"<dl><dt>Fish now</dt><dd>"+esc(fish.length?fish.join(", "):"nothing in peak season")+"</dd>"+(ca.length?"<dt>Caught</dt><dd>"+ca.map(function(x){return '<span class="ca">'+esc(x)+"</span>";}).join("")+"</dd>":"")+"<dt>Tip</dt><dd>"+esc(sp.tip)+"</dd><dt>Access</dt><dd>"+esc(sp.addr+". "+sp.access+(sp.park?" "+sp.park:""))+"</dd>"+facDd(sp)+"</dl>"+spotPhotos(sp)
       +'<p class="links"><a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(sp.q)+'">Directions &#8599;</a>'+(SPOT_CAMS[sp.id]||[]).map(function(c){return '<a href="'+esc(CAMS[c].url)+'">Camera: '+esc(CAMS[c].name)+" &#8599;</a>";}).join("")+(sp.url?'<a href="'+esc(sp.url)+'">'+esc(sp.urlText)+" &#8599;</a>":"")+'<a href="#log" data-logspot="'+sp.id+'">Log a catch here</a></p></article>';
   }).join("");
 }
@@ -2721,6 +2864,7 @@ function cleanLog(d){
     var o={id:String(c.id||""),date:String(c.date),time:/^\d{2}:\d{2}$/.test(String(c.time||""))?String(c.time):"",spot:String(c.spot||"other"),place:String(c.place||"").slice(0,60),fish:String(c.fish||"other"),fishName:String(c.fishName||"").slice(0,40),n:clamp(Math.round(+c.n||1),1,999),bait:String(c.bait||"").slice(0,60),note:String(c.note||"").slice(0,140),mode:/^(surf|inshore|offshore|fresh)$/.test(String(c.mode||""))?String(c.mode):""};
     /* kept for the account: when it last changed, and whether and how it is in the local report */
     if(+c.u>0)o.u=+c.u;if(c.rep)o.rep=1;if(c.share)o.share=true;if(/^[A-Za-z0-9]{10,40}$/.test(String(c.pub||"")))o.pub=String(c.pub);
+    if(c.photo&&/^[0-9a-f-]{36}$/.test(String(c.photo.id||""))&&/^[a-z-]+\/[0-9a-f-]{36}\.jpg$/.test(String(c.photo.p||"")))o.photo={id:String(c.photo.id),p:String(c.photo.p),w:+c.photo.w||0,h:+c.photo.h||0};
     return o;
   }).sort(function(a,b){return (b.date+" "+b.time).localeCompare(a.date+" "+a.time);});
 }
@@ -2748,7 +2892,7 @@ function renderLog(){
   if(!ready){list.innerHTML="<li><span>Your log could not load. This browser is blocking storage for this site, which private browsing can do.</span></li>";stats.innerHTML='<p class="empty">Nothing to show without the log.</p>';return;}
   list.innerHTML=LOG.length?LOG.map(function(c){
     var t=noonUTC(c.date),st=c.time?tideAt(catchMs(c)):null;
-    return "<li><div><b>"+c.n+" "+esc(fishLabel(c))+"</b><span>"+esc(F_WD.format(t)+", "+F_MD.format(t)+(c.time?" at "+fmtTime(catchMs(c)):"")+" · "+spotLabel(c)+(c.bait?" · "+c.bait:""))+"</span>"+(st?"<span>"+esc(tideText(st))+"</span>":"")+(c.note?"<span>"+esc(c.note)+"</span>":"")+(c.rep?'<span class="rep">'+(c.share?"In the local report, with the spot":"In the local report as a local catch, spot hidden")+"</span>":"")+'</div><div class="row-acts"><button type="button" data-edit="'+esc(c.id)+'">Edit</button>'+(c.rep&&acctOn()?'<button type="button" data-unrep="'+esc(c.id)+'">Out of report</button>':"")+'<button type="button" data-del="'+esc(c.id)+'">'+(armed.id===c.id&&Date.now()<armed.until?"Really delete?":"Delete")+"</button></div></li>";
+    return "<li><div><b>"+c.n+" "+esc(fishLabel(c))+"</b><span>"+esc(F_WD.format(t)+", "+F_MD.format(t)+(c.time?" at "+fmtTime(catchMs(c)):"")+" · "+spotLabel(c)+(c.bait?" · "+c.bait:""))+"</span>"+(st?"<span>"+esc(tideText(st))+"</span>":"")+(c.note?"<span>"+esc(c.note)+"</span>":"")+(c.rep?'<span class="rep">'+(c.share?"In the local report, with the spot":"In the local report as a local catch, spot hidden")+"</span>":"")+(c.photo&&ACCT?'<span class="lg-ph">'+phThumb({id:c.photo.id,path:c.photo.p},"Your photo of "+c.n+" "+fishLabel(c))+"</span>":"")+'</div><div class="row-acts"><button type="button" data-edit="'+esc(c.id)+'">Edit</button>'+(c.rep&&acctOn()?'<button type="button" data-unrep="'+esc(c.id)+'">Out of report</button>':"")+'<button type="button" data-del="'+esc(c.id)+'">'+(armed.id===c.id&&Date.now()<armed.until?"Really delete?":"Delete")+"</button></div></li>";
   }).join(""):"<li><span>Nothing logged yet. Save your first catch with Log a catch.</span></li>";
   var by={},sum=function(cs){return cs.reduce(function(a,c){return a+c.n;},0);};
   LOG.forEach(function(c){var k=fishLabel(c);(by[k]=by[k]||[]).push(c);});
@@ -2785,7 +2929,7 @@ function initLogForm(){
   $("#lg-fish").addEventListener("change",function(e){$("#lg-fish-other-wrap").hidden=e.target.value!=="other";});
   $("#lg-spot").addEventListener("change",function(e){$("#lg-spot-other-wrap").hidden=e.target.value!=="other";});
   $("#lg-form").addEventListener("submit",function(e){
-    e.preventDefault();var msg=$("#lg-msg"),date=$("#lg-date").value,time=$("#lg-time").value;
+    e.preventDefault();var msg=$("#lg-msg"),date=$("#lg-date").value,time=$("#lg-time").value,phFile=$("#lg-photo")&&$("#lg-photo").files&&$("#lg-photo").files[0]||null;
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){msg.textContent="Pick the day first.";return;}
     if(date>keyOf(Date.now())){msg.textContent="That day has not happened yet.";return;}
     if(LOG_STATE!=="ok"){msg.textContent="The log is not loaded, so this cannot be saved yet.";return;}
@@ -2793,27 +2937,28 @@ function initLogForm(){
     var c={id:old?old.id:"c"+Date.now().toString(36),date:date,time:/^\d{2}:\d{2}/.test(time)?time.slice(0,5):"",spot:$("#lg-spot").value,place:$("#lg-spot-other").value.trim(),fish:fish,fishName:fish==="other"?$("#lg-fish-other").value.trim():(old&&old.fish===fish?old.fishName:""),n:clamp(Math.round(+$("#lg-n").value||1),1,999),bait:$("#lg-bait").value.trim(),note:$("#lg-note").value.trim(),mode:MODE,u:Date.now()};
     /* logged in, a new catch goes into the local report; the spot only when the box is ticked */
     var on=acctOn();
-    if(old){if(old.rep)c.rep=1;if(old.pub)c.pub=old.pub;c.share=on?$("#lg-share").checked:!!old.share;}
+    if(old){if(old.rep)c.rep=1;if(old.pub)c.pub=old.pub;if(old.photo)c.photo=old.photo;c.share=on?$("#lg-share").checked:!!old.share;}
     else if(on){c.rep=1;c.share=$("#lg-share").checked;c.pub=ACCT.newId();}
     msg.textContent="Saving.";
     saveLog(cleanLog({items:old?LOG.map(function(x){return x.id===old.id?c:x;}):LOG.concat([c])}),function(ok){
       msg.textContent=ok?(old?"Changed. The ratings now count it.":"Saved. The ratings now count it."+(c.rep?(c.share?" It is in the local report with the spot.":" It is in the local report as a local catch, spot hidden."):"")):SAVE_FAIL;
-      if(ok){if(c.rep&&on)postCatch(c);endEdit();$("#lg-n").value=1;$("#lg-note").value="";$("#lg-time").value="";$("#lg-share").checked=false;}});
+      if(ok){if(c.rep&&on)postCatch(c);endEdit();if(phFile)addCatchPhoto(c.id,phFile);clearLogPhoto();$("#lg-n").value=1;$("#lg-note").value="";$("#lg-time").value="";$("#lg-share").checked=false;}});
   });
   $("#lg-list").addEventListener("click",function(e){
     var ed=e.target.closest("[data-edit]");if(ed){startEdit(ed.getAttribute("data-edit"));return;}
     var ur=e.target.closest("[data-unrep]");
     if(ur){var uid=ur.getAttribute("data-unrep"),uc=LOG.filter(function(x){return x.id===uid;})[0];if(!uc)return;
       if(!acctOn()){$("#lg-msg").textContent="Log in to change your catches in the local report.";return;}
-      var pub=uc.pub;saveLog(cleanLog({items:LOG.map(function(x){if(x.id!==uid)return x;var y={};for(var k in x)y[k]=x[k];delete y.rep;y.share=false;y.u=Date.now();return y;})}),function(ok){
-        $("#lg-msg").textContent=ok?"Taken out of the local report. It stays in your log.":"That did not change. Try again.";if(ok&&pub)ACCT.unpost(pub).then(function(){loadComm(true);},function(){});});
+      var pub=uc.pub;saveLog(cleanLog({items:LOG.map(function(x){if(x.id!==uid)return x;var y={};for(var k in x)y[k]=x[k];delete y.rep;delete y.photo;y.share=false;y.u=Date.now();return y;})}),function(ok){
+        $("#lg-msg").textContent=ok?"Taken out of the local report"+(uc.photo?", with its photo":"")+". It stays in your log.":"That did not change. Try again.";if(ok&&pub)ACCT.unpost(pub).then(function(){loadComm(true);},function(){});
+        if(ok&&pub&&uc.photo&&ACCT.dropPhoto)ACCT.dropPhoto({catchId:pub}).then(function(){loadPhotos(true);},function(){});});
       return;}
     var b=e.target.closest("[data-del]");if(!b)return;
     var id=b.getAttribute("data-del");
     if(!(armed.id===id&&Date.now()<armed.until)){armed={id:id,until:Date.now()+5000};b.textContent="Really delete?";setTimeout(renderLog,5200);return;}
     armed={id:"",until:0};var gone=LOG.filter(function(c){return c.id===id;})[0];
     if(ACCT)ACCT.tomb(CID,id);
-    saveLog(LOG.filter(function(c){return c.id!==id;}),function(ok){if(!ok){$("#lg-msg").textContent="That did not delete. Try again.";return;}if(gone&&gone.pub&&gone.rep&&ACCT)ACCT.unpost(gone.pub).then(function(){loadComm(true);},function(){});});
+    saveLog(LOG.filter(function(c){return c.id!==id;}),function(ok){if(!ok){$("#lg-msg").textContent="That did not delete. Try again.";return;}if(gone&&gone.pub&&gone.rep&&ACCT)ACCT.unpost(gone.pub).then(function(){loadComm(true);},function(){});if(gone&&gone.pub&&gone.photo&&ACCT&&ACCT.dropPhoto)ACCT.dropPhoto({catchId:gone.pub}).then(function(){loadPhotos(true);},function(){});});
   });
 }
 function connectLog(api,db){
@@ -2866,7 +3011,7 @@ function crRep(c,compact){
     +(compact?"":(txt?"<p>"+esc(txt)+"</p>":"")+(u?'<p><a href="'+esc(u)+'">'+esc("Read it at "+String(c.source||"the source"))+" &#8599;</a></p>":""))+"</div>";
 }
 function crComm(x,compact){
-  return '<div class="cr"><p class="when">'+esc(md(String(x.day))+" · an angler on this site")+"</p><h3>"+esc(cap1(x.n+" "+x.name))+'</h3><p class="where">'+PIN+"<span>"+(x.where?esc(x.where):esc("A local catch")+(compact?"":"<i>"+esc("The angler kept the spot to themselves")+"</i>"))+"</span></p>"+(compact||!x.bait?"":"<p>"+esc("On "+x.bait+".")+"</p>")+"</div>";
+  return '<div class="cr"><p class="when">'+esc(md(String(x.day))+" · an angler on this site")+"</p><h3>"+esc(cap1(x.n+" "+x.name))+'</h3><p class="where">'+PIN+"<span>"+(x.where?esc(x.where):esc("A local catch")+(compact?"":"<i>"+esc("The angler kept the spot to themselves")+"</i>"))+"</span></p>"+(compact||!x.bait?"":"<p>"+esc("On "+x.bait+".")+"</p>")+(compact?"":crPhoto(x))+"</div>";
 }
 function renderCatchReport(){
   var own=ownGroups(),reps=repCatches(),comm=commCatches();
@@ -3167,7 +3312,7 @@ function connect(){
 
 /* ---------- start ---------- */
 window.__fish={planDay:planDay,sun:sun,moon:moon,tideAt:tideAt,keyOf:keyOf,fmtTime:fmtTime,state:state,feed:function(){return FEED;},plan:null};
-renderRigs();renderCams();initLogForm();initModes();initPro();initBaitForm();initExtras();initMove();initAcct();route();render();connect();
+renderRigs();renderCams();initLogForm();initModes();initPro();initBaitForm();initExtras();initMove();initAcct();initPhotos();route();render();connect();
 })();
 </script>
 </body>

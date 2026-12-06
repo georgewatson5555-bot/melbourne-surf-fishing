@@ -1,5 +1,5 @@
 /* Accounts for the fishing site: log in or create an account (email and password), Pro on the account, and the
-   angler's log kept with the account (see the end of this file).
+   angler's log kept with the account, and photos (see the end of this file).
    Logins run on Supabase (supabase.com). The browser keeps the login session and its copy of the log; the email,
    password, Pro end date and the account's copy of the log live in Supabase. Codes are checked on Supabase's side (redeem_code), so each
    friend code can open one account only. Loaded after pro.js by index.html and florida.html. */
@@ -338,6 +338,52 @@
     });
   };
 
+  /* ---- photos: a fish someone caught or the beach. Claude looks at each one in the photos Edge Function first,
+     and only a photo it approves is kept; anyone can see those. ---- */
+  var FN="/functions/v1/photos",K_PON="msf-photos-on";
+  A.photoUrl=function(path,small){return A.url+"/storage/v1/object/public/photos/"+(small?String(path).replace(/\.jpg$/,"_t.jpg"):String(path));};
+  function pOnSet(on){try{window.sessionStorage.setItem(K_PON,JSON.stringify({at:Date.now(),on:!!on}));}catch(e){}}
+  var pOnAsk=null;
+  /* whether uploads are switched on (Claude's key is set on Supabase), asked at most every half hour */
+  A.photosOn=function(){
+    try{var c=JSON.parse(window.sessionStorage.getItem(K_PON)||"null");if(c&&Date.now()-c.at<30*60000)return Promise.resolve(!!c.on);}catch(e){}
+    if(pOnAsk)return pOnAsk;
+    pOnAsk=fetch(A.url+FN,{headers:{apikey:A.key}}).then(function(r){return r.json();}).then(function(j){var on=!!(j&&j.on);pOnSet(on);pOnAsk=null;return on;},function(){pOnAsk=null;return false;});
+    return pOnAsk;
+  };
+  function fnErr(status,j){var e=mkErr(j&&j.code||"FAILED",j&&j.reason||"",status);e.reason=j&&j.reason||"";return e;}
+  function fnRead(r){return r.json().catch(function(){return null;}).then(function(j){return {r:r,j:j};});}
+  /* meta: {county, mode, kind ("catch" or "beach"), spot, catchId, w, h}; img and thumb are JPEG blobs */
+  A.addPhoto=function(meta,img,thumb){
+    return token().then(function(t){
+      if(!t)throw mkErr("SIGNED_OUT");
+      var f=new FormData();f.append("action","upload");
+      Object.keys(meta).forEach(function(k){if(meta[k]!=null&&meta[k]!=="")f.append(k,String(meta[k]));});
+      f.append("img",img,"photo.jpg");f.append("thumb",thumb,"thumb.jpg");
+      return fetch(A.url+FN,{method:"POST",headers:{apikey:A.key,Authorization:"Bearer "+t},body:f}).then(fnRead);
+    }).then(function(x){
+      if(x.r.ok&&x.j&&x.j.ok&&x.j.photo){pOnSet(true);return x.j.photo;}
+      if(x.j&&x.j.code==="off")pOnSet(false);
+      throw fnErr(x.r.status,x.j);
+    });
+  };
+  /* q: {id} or {catchId}, or {all:true} for every photo of this account */
+  A.dropPhoto=function(q){
+    return token().then(function(t){
+      if(!t)throw mkErr("SIGNED_OUT");
+      return fetch(A.url+FN,{method:"POST",headers:{apikey:A.key,Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(q&&q.all?{action:"delete_mine"}:{action:"delete",id:q.id||null,catchId:q.catchId||null})}).then(fnRead);
+    }).then(function(x){if(!x.r.ok)throw fnErr(x.r.status,x.j);return x.j&&x.j.removed||0;});
+  };
+  /* a county's photos from the last few days; anyone can see them */
+  A.photos=function(county,days){
+    var since=new Date(Date.now()-(days||14)*DAY).toISOString();
+    return call("/rest/v1/photos?select=id,created_at,mode,kind,spot,catch_id,path,w,h&county=eq."+encodeURIComponent(county)+"&created_at=gte."+encodeURIComponent(since)+"&order=created_at.desc&limit=300",{method:"GET"}).then(function(rows){return Array.isArray(rows)?rows:[];});
+  };
+  /* someone saw a photo that should not be there: two reports hide it until it is looked at */
+  A.reportPhoto=function(id){
+    return token().then(function(t){var o={body:{p_id:id}};if(t)o.token=t;return call("/rest/v1/rpc/report_photo",o);});
+  };
+
   /* ---- who is logged in on this device ---- */
   A.on=function(cb){subs.push(cb);};
   var lastId=(A.user()||{}).id||"";
@@ -370,8 +416,10 @@
   };
   var deleteMe0=A.deleteMe;
   A.deleteMe=function(){
-    var u=A.user(),uid=u&&u.id;
-    return deleteMe0.apply(A,arguments).then(function(v){
+    var u=A.user(),uid=u&&u.id,args=arguments;
+    /* the account's photos go first, files and all, while the login still works */
+    var photos=Promise.race([A.dropPhoto({all:true}).catch(function(){}),new Promise(function(r){setTimeout(r,8000);})]);
+    return photos.then(function(){return deleteMe0.apply(A,args);}).then(function(v){
       clearLocal();lsSet(K_OWNER,null);lsSet(K_OUT,arr(lsGet(K_OUT)).filter(function(x){return x.uid!==uid;}));check();return v;
     });
   };
