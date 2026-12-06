@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your account: Florida Angler Guide</title>
+<meta name="description" content="Sign in to keep your fishing log on every phone, add your catches to the local report and use Pro.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0D2B3E">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+:root{color-scheme:light;--bg:#EEF3F5;--surface:#FFFFFF;--water:#D5EAF4;--ink:#0D2B3E;--ink2:#48616F;--rule:#C5D3DA;--accent:#B4166E;--good:#177A55;--bad:#A8321E}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#08161F;--surface:#10232F;--water:#123345;--ink:#E7EFF3;--ink2:#9FB5C0;--rule:#27414F;--accent:#EE5FA3;--good:#4CC48C;--bad:#F08A72}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 "Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 16px 40px}
+h1{font:800 30px/1.05 "Big Shoulders Display","HelveticaNeue-CondensedBold",Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;margin:0}
+.sub{font-size:13px;color:var(--ink2);margin:4px 0 14px}
+.back{font-size:14px;margin:0 0 10px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:14px;margin:0 0 14px}
+.card h2{font:800 19px/1.1 "Big Shoulders Display","HelveticaNeue-CondensedBold",Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin:0 0 8px}
+.card p{margin:6px 0}
+label{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);margin:10px 0 3px}
+input[type=email],input[type=password],input[type=text]{width:100%;min-width:0;padding:10px;border:1px solid var(--rule);border-radius:3px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+label.chk{display:flex;align-items:center;gap:8px;font-size:14px;letter-spacing:0;text-transform:none;color:var(--ink);margin:10px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.btn{display:inline-block;padding:10px 14px;border:1px solid var(--ink);border-radius:3px;background:var(--ink);color:var(--bg);font:600 14px/1.2 inherit;font-family:inherit;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.55;cursor:default}
+.link{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
+.msg{font-size:13.5px;min-height:1.2em;margin:10px 0 0}
+.msg.bad{color:var(--bad)}.msg.good{color:var(--good)}
+.fine{font-size:12.5px;color:var(--ink2)}
+.code{text-transform:uppercase;letter-spacing:.04em}
+.list{list-style:none;margin:8px 0 0;padding:0}
+.list li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:9px 0;border-bottom:1px solid var(--rule);align-items:center}
+.list li:last-child{border-bottom:0}
+.list b{font-size:14px}
+.list span{display:block;font-size:12.5px;color:var(--ink2)}
+.list .acts{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.list .acts button{background:none;border:0;color:var(--ink2);text-decoration:underline;cursor:pointer;font:inherit;font-size:12.5px;padding:0}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:3px;border:1px solid currentColor}
+.tag.good{color:var(--good)}.tag.wait{color:var(--accent)}
+details summary{cursor:pointer;font-weight:600}
+.pro-list{margin:8px 0 10px 18px;padding:0;font-size:13.5px}
+.pro-list li{margin:3px 0}
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a id="back" href="florida.html">&larr; Florida map</a></p>
+  <h1>Your account</h1>
+  <p class="sub">Florida Angler Guide</p>
+
+  <section class="card" id="out" hidden>
+    <h2>Sign in</h2>
+    <p>A free account keeps your log and saved spots on every phone you sign in on, puts your catches in the local report, and holds your Pro year.</p>
+    <form id="f-in" novalidate>
+      <label for="em">Email</label>
+      <input id="em" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" inputmode="email" required>
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <label class="chk"><input type="checkbox" id="pw-show"> Show the password</label>
+      <div class="row"><button class="btn" type="submit" id="b-in">Sign in</button><button class="btn ghost" type="button" id="b-up">Create an account</button></div>
+      <p class="fine" style="margin-top:10px"><button type="button" class="link" id="b-forgot">Forgot your password?</button></p>
+      <p class="msg" id="m-out" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <div id="in" hidden>
+    <section class="card">
+      <h2>Signed in</h2>
+      <p id="who"></p>
+      <p id="verify"></p>
+      <p class="msg" id="m-who" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card" id="pro-card">
+      <h2>Pro <small class="fine" id="pro-price"></small></h2>
+      <div id="pro-body"></div>
+      <p class="msg" id="m-pro" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <h2>Your log</h2>
+      <p>Your log, the baits you trust and your saved spots are kept in your account and on this device. Only you can see them.</p>
+      <ul class="list" id="log-list"></ul>
+      <div class="row"><button class="btn ghost" type="button" id="b-sync">Save to my account now</button></div>
+      <p class="msg" id="m-log" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <h2>Your catches in the local report</h2>
+      <p>Catches you log while signed in go into that county's catch report, so other anglers can see what is biting. Nothing on them says who you are, your notes are never shared, and the spot shows only when you tick Show the spot as you log the catch.</p>
+      <ul class="list" id="rep-list"><li><span>Loading.</span></li></ul>
+      <p class="msg" id="m-rep" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <h2>Sign out</h2>
+      <p>Signing out takes your log off this device. It stays in your account for the next time you sign in.</p>
+      <div class="row"><button class="btn ghost" type="button" id="b-out">Sign out</button><button class="btn ghost" type="button" id="b-out-anyway" hidden>Sign out anyway</button></div>
+      <p class="msg" id="m-out2" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Delete my account</summary>
+        <p>This deletes your account, your log and saved spots, and your catches in the local report. It cannot be undone. A Pro year on the account ends with it.</p>
+        <label for="del-pw">Your password, to confirm</label>
+        <input id="del-pw" type="password" autocomplete="current-password">
+        <div class="row"><button class="btn ghost" type="button" id="b-del">Delete my account</button></div>
+        <p class="msg" id="m-del" role="status" aria-live="polite"></p>
+      </details>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>What the site keeps</h2>
+    <p class="fine">Your email and password are handled by Google's Firebase sign-in; the site never sees your password. Your log and saved spots are kept in your account where only you can read them. Catches in the local report carry the county, the fish, how many, the bait and the day, and the spot only when you share it, with no name or account attached. Pro codes are kept with the account that used them.</p>
+  </section>
+</main>
+<script src="account.js"></script>
+<script src="pro.js"></script>
+<script>
+(function(){
+  var A=window.MSF_ACCT,P=window.MSF_PRO,$=function(s){return document.querySelector(s);};
+  var NAMES={brevard:"Brevard","indian-river":"Indian River",volusia:"Volusia","st-lucie":"St. Lucie",martin:"Martin"};
+  var MODES={surf:"surf",inshore:"inshore",offshore:"offshore",fresh:"freshwater"};
+  var MD=new Intl.DateTimeFormat("en-US",{timeZone:"UTC",month:"short",day:"numeric"});
+  function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function cname(id){return NAMES[id]||String(id||"").replace(/-/g," ").replace(/\b\w/g,function(m){return m.toUpperCase();});}
+  function day(k){var a=String(k||"").split("-");return a.length===3?MD.format(new Date(Date.UTC(+a[0],+a[1]-1,+a[2]))):String(k||"");}
+  function say(el,t,kind){var m=$(el);m.textContent=t||"";m.className="msg"+(kind?" "+kind:"");}
+
+  /* where to go back to: only a page on this site */
+  (function(){
+    var b=new URLSearchParams(location.search).get("back");if(!b)return;
+    try{var u=new URL(b,location.href);if(u.origin!==location.origin)return;
+      var a=$("#back");a.href=u.pathname.split("/").pop()+u.search+u.hash;
+      var c=u.searchParams.get("county");a.innerHTML="&larr; "+esc(/admin\.html$/.test(u.pathname)?"Site admin":c?"Back to "+cname(c)+" County":/florida\.html$/.test(u.pathname)?"Florida map":"Back");}catch(e){}
+  })();
+
+  if(!A.storage){$("#out").hidden=false;say("#m-out","This browser is blocking storage for this site, which private browsing can do, so it cannot keep you signed in.","bad");}
+
+  /* ---------- signed out ---------- */
+  $("#pw-show").addEventListener("change",function(e){$("#pw").type=e.target.checked?"text":"password";});
+  function creds(){
+    var em=$("#em").value.trim(),pw=$("#pw").value;
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){say("#m-out","Type your email address.","bad");$("#em").focus();return null;}
+    if(!pw){say("#m-out","Type your password.","bad");$("#pw").focus();return null;}
+    return {em:em,pw:pw};
+  }
+  function busy(on){["#b-in","#b-up","#b-forgot"].forEach(function(s){$(s).disabled=on;});}
+  function afterIn(first){
+    busy(false);$("#pw").value="";
+    show();
+    A.syncAll().then(function(bad){if(first)say("#m-log",bad?"Your log is waiting to be saved to your account. It will go up when you have signal.":"Your log from this device is now saved to your account.",bad?"":"good");loadLog();});
+    A.loadPro().then(drawPro,drawPro);A.flush();
+  }
+  $("#f-in").addEventListener("submit",function(e){
+    e.preventDefault();var c=creds();if(!c)return;busy(true);say("#m-out","Signing in.");
+    A.signIn(c.em,c.pw).then(function(){afterIn(false);},function(er){busy(false);say("#m-out",A.message(er),"bad");});
+  });
+  $("#b-up").addEventListener("click",function(){
+    var c=creds();if(!c)return;
+    if(c.pw.length<8){say("#m-out","Use a password of at least 8 characters.","bad");$("#pw").focus();return;}
+    $("#pw").setAttribute("autocomplete","new-password");busy(true);say("#m-out","Making your account.");
+    A.signUp(c.em,c.pw).then(function(){say("#m-who","Account made. We sent a link to "+c.em+" to confirm the email. Check your spam folder if it is not there in a few minutes.","good");afterIn(true);},
+      function(er){busy(false);say("#m-out",A.message(er),"bad");});
+  });
+  $("#b-forgot").addEventListener("click",function(){
+    var em=$("#em").value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){say("#m-out","Type your email address above, then press Forgot your password again.","bad");$("#em").focus();return;}
+    busy(true);say("#m-out","Sending.");
+    A.sendReset(em).then(function(){busy(false);say("#m-out","If there is an account for "+em+", a link to set a new password is on its way. Check your spam folder too.","good");},
+      function(er){busy(false);say("#m-out",A.message(er),"bad");});
+  });
+
+  /* ---------- signed in ---------- */
+  function drawWho(){
+    var u=A.user();if(!u)return;
+    $("#who").innerHTML="Signed in as <b>"+esc(u.email)+"</b>.";
+    $("#verify").innerHTML=u.verified?'<span class="tag good">Email confirmed</span>':'<span class="tag wait">Email not confirmed yet</span> Confirming lets you reset your password if you forget it. <button type="button" class="link" id="b-verify">Send the link again</button>';
+  }
+  document.addEventListener("click",function(e){
+    if(e.target.id==="b-verify"){e.target.disabled=true;A.sendVerify().then(function(){say("#m-who","Sent. Open the link in the email, then come back to this page.","good");},function(er){e.target.disabled=false;say("#m-who",A.message(er),"bad");});}
+  });
+  var proSig="";
+  function drawPro(){
+    var u=A.user();if(!u)return;
+    var sg=u.uid+"|"+P.on()+"|"+P.until()+"|"+P.pay;if(sg===proSig&&$("#f-code"))return;proSig=sg;
+    $("#pro-price").textContent=P.price;
+    var h="";
+    if(P.on())h='<p><span class="tag good">Pro is on</span> until <b>'+esc(P.fmt(P.until()))+'</b>. It works on every phone and computer where you sign in. Another code adds another year.</p>';
+    else h=(P.ended()?'<p><b>Your Pro year ended on '+esc(P.fmt(P.ended()))+'.</b> A new code adds another year.</p>':"")
+      +'<ul class="pro-list"><li><b>Live radar</b> over the Florida map.</li><li><b>The month ahead:</b> the best days and times for the next 30 days.</li><li><b>What your log says:</b> your best bait, spot, moon and tide for each fish.</li><li><b>Your own spots</b> with GPS and notes.</li></ul>'
+      +(P.pay?'<div class="row"><a class="btn" href="'+esc(P.pay)+'">Get a Pro year pass, '+esc(P.price)+' &#8599;</a></div><p class="fine">One payment, not a subscription. Your Pro code comes by email. Enter it below.</p>':'<p class="fine">Pro sales open soon. If you have a Pro code, enter it below.</p>');
+    h+='<form id="f-code"><label for="code">Pro code</label><div class="row" style="margin-top:0"><input id="code" class="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="SCB-XXXX-XXXX-XXXX" style="flex:1 1 200px;width:auto"><button class="btn" type="submit">Turn on Pro</button></div></form>';
+    $("#pro-body").innerHTML=h;
+  }
+  document.addEventListener("submit",function(e){
+    if(e.target.id!=="f-code")return;e.preventDefault();
+    var code=$("#code").value;if(!code.trim()){say("#m-pro","Type the code from your email.","bad");return;}
+    say("#m-pro","Checking the code.");
+    P.activate(code).then(function(until){drawPro();say("#m-pro","Pro is on until "+P.fmt(until)+". Thank you.","good");},function(er){say("#m-pro",P.why(er),"bad");});
+  });
+  function loadLog(){
+    var list=A.localCounties(),rows=list.map(function(c){var d=A.localGet(c),n=d.catches.length;return {c:c,n:n,b:d.baits.length,p:d.pins.length};}).filter(function(r){return r.n||r.b||r.p;});
+    $("#log-list").innerHTML=rows.length?rows.map(function(r){return "<li><div><b>"+esc(cname(r.c)+" County")+"</b><span>"+esc(r.n+(r.n===1?" catch":" catches")+(r.b?", "+r.b+(r.b===1?" bait":" baits"):"")+(r.p?", "+r.p+(r.p===1?" saved spot":" saved spots"):""))+'</span></div><div class="acts"><a href="./?county='+encodeURIComponent(r.c)+'#log">Open</a></div></li>';}).join("")
+      :'<li><span>Nothing on this device yet. A county you have logged in shows here once you open it.</span></li>';
+    var w=A.dirty().length+A.pending();
+    if(w)say("#m-log","Some changes are waiting to reach your account. They go up when you have signal.");
+  }
+  $("#b-sync").addEventListener("click",function(){
+    var b=$("#b-sync");b.disabled=true;say("#m-log","Saving.");
+    A.syncAll().then(function(bad){return A.flush().then(function(){return bad;});}).then(function(bad){b.disabled=false;loadLog();say("#m-log",bad||A.pending()?"Not everything went up. Try again when you have signal.":"Your account is up to date.",bad||A.pending()?"bad":"good");});
+  });
+  function drawRep(){
+    var host=$("#rep-list");
+    A.myCatches().then(function(list){
+      host.innerHTML=list.length?list.map(function(c){
+        return "<li><div><b>"+esc(c.n+" "+c.name)+"</b><span>"+esc(day(c.day)+" · "+cname(c.county)+", "+(MODES[c.mode]||c.mode))+"</span><span>"+esc(c.where?"Spot shown: "+c.where:"Spot hidden: shows as a local catch")+'</span></div><div class="acts">'
+          +(c.where?'<button type="button" data-hide="'+esc(c.id)+'">Hide the spot</button>':"")+'<button type="button" data-out="'+esc(c.id)+'">Take it out of the report</button></div></li>';
+      }).join(""):"<li><span>None yet. Catches you log while signed in show here.</span></li>";
+      host._list=list;
+    },function(er){host.innerHTML="<li><span>"+esc(A.message(er))+"</span></li>";});
+  }
+  $("#rep-list").addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;var host=$("#rep-list"),list=host._list||[];
+    var id=b.getAttribute("data-hide")||b.getAttribute("data-out"),c=list.filter(function(x){return x.id===id;})[0];if(!c)return;
+    b.disabled=true;
+    if(b.hasAttribute("data-hide")){
+      A.markLog(id,"hide");
+      A.post(id,{county:c.county,mode:c.mode,fish:c.fish,name:c.name,n:c.n,day:c.day,bait:c.bait}).then(function(){say("#m-rep",A.pending()?"The spot will be hidden when you have signal.":"The spot is hidden now.","good");drawRep();});
+    }else{
+      A.markLog(id,"out");
+      A.unpost(id).then(function(){say("#m-rep",A.pending()?"It will come out of the report when you have signal.":"Taken out of the report.","good");drawRep();});
+    }
+  });
+  var outArmed=false;
+  function signOutNow(){A.signOut();outArmed=false;$("#b-out-anyway").hidden=true;say("#m-out2","");show();say("#m-out","Signed out. Your log is safe in your account.","good");}
+  $("#b-out").addEventListener("click",function(){
+    var b=$("#b-out");b.disabled=true;say("#m-out2","Saving your last changes first.");
+    A.syncAll().then(function(bad){return A.flush().then(function(){return bad;},function(){return bad+1;});}).then(function(bad){
+      b.disabled=false;
+      if(bad||A.pending()){say("#m-out2","Some changes have not reached your account yet, so signing out now would lose them. Try again when you have signal, or sign out anyway.","bad");$("#b-out-anyway").hidden=false;return;}
+      signOutNow();
+    });
+  });
+  $("#b-out-anyway").addEventListener("click",signOutNow);
+  $("#b-del").addEventListener("click",function(){
+    var pw=$("#del-pw").value,b=$("#b-del");
+    if(!pw){say("#m-del","Type your password to confirm.","bad");return;}
+    if(!b._armed){b._armed=true;b.textContent="Yes, delete everything";say("#m-del","Press again to delete your account for good.","bad");setTimeout(function(){b._armed=false;b.textContent="Delete my account";},8000);return;}
+    b.disabled=true;say("#m-del","Deleting.");
+    A.deleteAccount(pw).then(function(){$("#del-pw").value="";b.disabled=false;b._armed=false;b.textContent="Delete my account";show();say("#m-out","Your account and everything in it are deleted.","good");},
+      function(er){b.disabled=false;b._armed=false;b.textContent="Delete my account";say("#m-del",A.message(er),"bad");});
+  });
+
+  /* ---------- which view ---------- */
+  var shownFor="";
+  function show(){
+    var u=A.user();
+    $("#out").hidden=!!u;$("#in").hidden=!u;
+    if(!u){shownFor="";return;}
+    drawWho();drawPro();
+    if(shownFor!==u.uid){shownFor=u.uid;loadLog();drawRep();}
+  }
+  A.on(function(){show();});
+  show();
+  if(A.user()){
+    A.reload().catch(function(){});
+    A.loadPro().then(drawPro,drawPro);
+    A.syncAll().then(loadLog);
+  }
+})();
+</script>
+</body>
+</html>
