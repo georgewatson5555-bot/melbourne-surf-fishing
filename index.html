@@ -987,7 +987,7 @@ button,input,select{font:inherit;color:inherit}
       <p data-mode-only="inshore"><b>Rating, inshore.</b> Every 10 minutes of fishable light gets points for light, wind (sheltered shores lose less), the tide at the spots the inlets reach, the season, the usual water temperature for the month, the pressure trend, what local reports say and your own catch log. Away from the inlets the lagoon's tide is too small to count, so wind matters more. The best two hours set the day's rating.</p>
 <p data-mode-only="offshore"><b>Rating, offshore.</b> Mostly an answer to whether it is a good day to run out: seas and wind from the marine forecast for 0 to 20 nm, and for 20 to 60 nm at the Gulf Stream spots, storms, light, the season and what local reports say. A small craft advisory, or seas of 6 ft or more, caps the day at Skip. At Sebastian Inlet an outgoing tide against an east wind costs points.</p>
 <p data-mode-only="surf"><b>Rating.</b> Every 10 minutes of fishable light gets points for tide stage, light, wind, surf, water temperature, clarity, pressure trend, what local reports say and your own catch log. The best two hours set the day's rating, and each beach is scored for its own bottom. Treat it as a guide built from local advice. Some days the fish ignore it.</p>
-      <p><b>Tides.</b> Checked against NOAA's own tables on four weeks between 2026 and 2031. Every high and low landed within 3 minutes and under an inch. The table in this app ends on Dec 31, 2031.</p>
+      <p id="about-tides"><b>Tides.</b> Checked against NOAA's own tables on four weeks between 2026 and 2031. Every high and low landed within 3 minutes and under an inch. The table in this app ends on Dec 31, 2031.</p>
       <p id="about-live"><b>Live conditions.</b> Each time you open this site it asks the National Weather Service for the Melbourne Beach hourly forecast, the surf zone forecast, the marine forecast and any active warnings, and asks NOAA's Port Canaveral gauge for the wind and pressure right now. It asks again every half hour while the site is open. The time of the last check is at the top of every screen.</p>
       <p><b>Facilities.</b> The restrooms, showers and water fountains on the spot cards come from the park owners' own pages (counties, cities, Florida State Parks, the National Park Service and FWC) and, where those say nothing, from tourism listings. They were checked on Dec 6, 2026. "Not confirmed" means those pages don't say either way. Restrooms can close at night or for repairs.</p>
       <p><b>Your own spots.</b> With Pro, a spot you save shows in the spot list with the day's tide, wind, waves, rip currents, water temperature and rain, and as a pin on the spot map. Anything the site can't know about it, like the bottom or parking, says N/A unless your note says it. Its rating is borrowed from the nearest spot on the page. The regular spots are placed using map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
@@ -1000,8 +1000,8 @@ button,input,select{font:inherit;color:inherit}
       <p><b>Radar.</b> Pro shows live Weather Service radar over the Florida map. These pages carry the forecast's storm risk and a link to the live loop.</p>
     </div>
     <p class="src">
-      <a href="https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=8721804">NOAA tide predictions, Canova Beach &#8599;</a>
-      <a href="https://www.weather.gov/mlb/marine-legacy">NWS Melbourne marine forecasts &#8599;</a>
+      <a data-brevard href="https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=8721804">NOAA tide predictions, Canova Beach &#8599;</a>
+      <a data-marine href="https://www.weather.gov/mlb/marine-legacy">NWS Melbourne marine forecasts &#8599;</a>
       <a href="https://www.weather.gov/mlb/">National Weather Service Melbourne &#8599;</a>
       <a data-brevard href="https://tidesandcurrents.noaa.gov/stationhome.html?id=8721604">NOAA gauge, Port Canaveral &#8599;</a>
       <a data-brevard href="https://coastalanglermag.com/space-coast-surf-fishing-forecast-december-2026/">Coastal Angler, Space Coast surf forecast &#8599;</a>
@@ -1303,6 +1303,8 @@ details.nums .tt{margin-top:6px}
 .modes button{padding:8px 0;font:600 13px/1 var(--f-body);background:transparent;color:var(--ink);border:0;border-left:1px solid var(--ink);cursor:pointer}
 .modes button:first-child{border-left:0}
 html[data-mode="fresh"] #c-chart path,html[data-mode="fresh"] #c-chart .dot,html[data-mode="fresh"] #c-chart .lab,html[data-mode="fresh"] #c-chart .nowdot,html[data-mode="fresh"] #c-chart .xd,html[data-mode="fresh"] #c-chart .tip,html[data-mode="fresh"] #c-chart .tick[text-anchor="end"]{display:none}
+html[data-mode="fresh"] #c-chart.bite path,html[data-mode="fresh"] #c-chart.bite .nowdot,html[data-mode="fresh"] #c-chart.bite .xd,html[data-mode="fresh"] #c-chart.bite .tick[text-anchor="end"]{display:inline}
+html[data-mode="fresh"] #c-chart.bite .tip:not([hidden]){display:block}
 .cams li.none{display:block}
 [data-brevard][hidden]{display:none!important}
 .modes button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
@@ -1396,6 +1398,7 @@ function whenText(ms,now){var k=keyOf(ms),t=keyOf(now);return (k===t?"today":k==
 /* ---------- tide table (tides.js) ---------- */
 var EX=[];
 (function(){var T=window.TIDE_TABLE;if(!T||!T.dt)return;var t=T.t0,hi=!!T.firstHigh;for(var i=0;i<T.dt.length;i++){t+=T.dt[i];EX.push({t:t*MIN,h:T.h[i]/100,hi:hi});hi=!hi;}})();
+var NOTIDE=!EX.length;
 function exAfter(ms){var lo=0,hi=EX.length;while(lo<hi){var m=(lo+hi)>>1;if(EX[m].t<=ms)lo=m+1;else hi=m;}return lo;}
 function tideAt(ms){var i=exAfter(ms);if(i<=0||i>=EX.length)return null;var a=EX[i-1],b=EX[i],f=(ms-a.t)/(b.t-a.t);
   return {h:a.h+(b.h-a.h)*(1-Math.cos(Math.PI*f))/2,rising:b.hi,prev:a,next:b,toNext:(b.t-ms)/HOUR,fromPrev:(ms-a.t)/HOUR};}
@@ -1403,6 +1406,8 @@ function extremes(a,b){var o=[];for(var i=exAfter(a);i<EX.length&&EX[i].t<b;i++)
 
 /* ---------- sun and moon ---------- */
 var LAT=28.07,LON=-80.56;
+/* another county: sunrise and sunset for its own point */
+(function(){var c=window.MSF_COUNTY,p=c&&c.live&&c.live.point,a=p?String(p).split(","):[];if(a.length===2&&isFinite(+a[0])&&isFinite(+a[1])){LAT=+a[0];LON=+a[1];}})();
 function sun(k){
   var n=noonUTC(k)/86400000+2440587.5-2451545,Js=n-LON/360,M=(357.5291+0.98560028*Js)%360,Mr=M*RAD;
   var C=1.9148*Math.sin(Mr)+0.02*Math.sin(2*Mr)+0.0003*Math.sin(3*Mr),lam=((M+C+180+102.9372)%360)*RAD;
@@ -1494,6 +1499,9 @@ if(CO&&CO.surf){
   Object.keys(CAMS).forEach(function(k){if(!(CO.surf.cams||{})[k])delete CAMS[k];});
   SPOT_CAMS=CO.surf.spotCams||{};
 }
+/* an inland county (a pack with no surf) has no beaches: Surf mode is left out, and its cameras come only from the pack */
+var NOSURF=!!(CO&&!CO.surf);
+if(NOSURF){SPOTS=[];Object.keys(CAMS).forEach(function(k){delete CAMS[k];});Object.keys(CO.cams||{}).forEach(function(k){CAMS[k]=CO.cams[k];});SPOT_CAMS=CO.spotCams||{};}
 /* Facilities on a spot card. fac: r restrooms, s showers, w water fountain; "y" yes, "n" no, "u" not confirmed (the park owner's page doesn't say). Checked 2026-12-06. */
 var FAC_ITEMS=[["r","Restrooms"],["s","Showers"],["w","Water fountain"]];
 function facDd(sp){
@@ -1554,11 +1562,11 @@ var RIGS={
 
 /* ---------- fishing modes: surf, inshore and offshore (data in modes.js) ---------- */
 var MD=window.MSF_MODES||{};
-if(CO){(function(){var base=window.MSF_MODES||{},o={rigs:base.rigs,rigModes:base.rigModes},cm=CO.modes||{};Object.keys(cm).forEach(function(m){if(!base[m])return;var d={},k;for(k in base[m])d[k]=base[m][k];for(k in cm[m])d[k]=cm[m][k];o[m]=d;});MD=o;})();}
+if(CO){(function(){var base=window.MSF_MODES||{},o={rigs:base.rigs,rigModes:base.rigModes},cm=CO.modes||{};Object.keys(cm).forEach(function(m){if(!base[m])return;var d={},k;for(k in base[m])d[k]=base[m][k];for(k in cm[m])d[k]=cm[m][k];if(Array.isArray(d.drop)&&Array.isArray(d.species))d.species=d.species.filter(function(x){return d.drop.indexOf(x.id)<0;});o[m]=d;});MD=o;})();}
 var MODE="surf",MPH_KT=1/1.15078,MODE_SETS={};
 /* runs once at start-up, after every table above and below has been built */
 function modeSetup(){
-  MODE_SETS={surf:{spots:SPOTS,species:SPECIES,base:BASE,bottom:BOTTOM}};
+  MODE_SETS=NOSURF?{}:{surf:{spots:SPOTS,species:SPECIES,base:BASE,bottom:BOTTOM}};
   Object.keys(CAMS).forEach(function(k){if(!CAMS[k].modes)CAMS[k].modes=["surf","inshore","offshore"];});
   ["inshore","offshore","fresh"].forEach(function(m){var d=MD[m];if(d&&Array.isArray(d.spots)&&Array.isArray(d.species))MODE_SETS[m]={spots:d.spots,species:d.species,base:d.base||{},bottom:d.bottom||{}};});
   PART.cork=function(x,y){return '<path d="M'+(x-7)+" "+(y-12)+"h14l-4 24h-6z\" class=\"fl\"/>";};
@@ -1573,7 +1581,7 @@ function anyFish(id){var o=null;setsOf().some(function(s){o=s.species.filter(fun
 function spotMode(id){var r="";Object.keys(MODE_SETS).some(function(m){if(MODE_SETS[m].spots.some(function(x){return x.id===id;})){r=m;return true;}return false;});return r;}
 function entryMode(c){return c&&c.mode&&MODE_SETS[c.mode]?c.mode:(c&&spotMode(c.spot))||"surf";}
 function modeFeed(key){if(!FEED)return null;if(MODE==="surf")return FEED[key]==null?null:FEED[key];var m=FEED.modes&&FEED.modes[MODE];return m&&m[key]!=null?m[key]:null;}
-function modeInfo(m){return m==="surf"?{title:CO?CO.surf.title:"Brevard Surf Fishing",sub:CO?CO.surf.sub:"Satellite Beach to Sebastian Inlet",where:"In the surf",mapTitle:"The coast",mapSub:"north at the top, not to scale"}:MD[m];}
+function modeInfo(m){return m==="surf"?{title:CO&&CO.surf?CO.surf.title:"Brevard Surf Fishing",sub:CO&&CO.surf?CO.surf.sub:"Satellite Beach to Sebastian Inlet",where:"In the surf",mapTitle:"The coast",mapSub:"north at the top, not to scale"}:MD[m];}
 function fillLogSelects(){
   var f=$("#lg-fish"),p=$("#lg-spot");if(!f||!p)return;
   var fv=f.value,pv=p.value;
@@ -1583,10 +1591,11 @@ function fillLogSelects(){
   $("#lg-fish-other-wrap").hidden=f.value!=="other";$("#lg-spot-other-wrap").hidden=p.value!=="other";
 }
 function setMode(m,quiet){
-  if(!MODE_SETS[m])m="surf";
+  if(!MODE_SETS[m])m=MODE_SETS.surf?"surf":Object.keys(MODE_SETS)[0];
   var s=MODE_SETS[m];MODE=m;SPOTS=s.spots;SPECIES=s.species;BASE=s.base;BOTTOM=s.bottom;
   document.documentElement.setAttribute("data-mode",m);
-  try{window.localStorage.setItem("msf-mode",m);}catch(e){}
+  /* remember the angler's pick, but not the only mode an inland county has */
+  if(Object.keys(MODE_SETS).length>1)try{window.localStorage.setItem("msf-mode",m);}catch(e){}
   var d=modeInfo(m);
   $("#brand-h1").textContent=d.title;$("#brand-sub").textContent=d.sub;document.title=d.title;
   $("#k-where").textContent=d.where;$("#s-map-title").textContent=d.mapTitle;$("#s-map-sub").textContent=d.mapSub;
@@ -1599,6 +1608,11 @@ function initModes(){
   modeSetup();
   var m="surf";
   try{var q=new URLSearchParams(location.search).get("mode");m=q&&MODE_SETS[q]?q:(window.localStorage.getItem("msf-mode")||"surf");}catch(e){}
+  if(!MODE_SETS[m])m=MODE_SETS.surf?"surf":Object.keys(MODE_SETS)[0]||"surf";
+  /* no tide table (an inland county): no Tides tab */
+  if(NOTIDE){var tl=document.querySelector('.tabs a[data-view="tides"]');if(tl&&tl.parentNode){tl.parentNode.hidden=true;tl.parentNode.parentNode.style.gridTemplateColumns="repeat(5,1fr)";}var at=$("#about-tides");if(at)at.hidden=true;}
+  /* no marine forecast for an inland county */
+  if(CO&&CO.live&&CO.live.marine===false)[].forEach.call(document.querySelectorAll("[data-marine]"),function(el){el.hidden=true;});
   document.querySelectorAll(".modes button").forEach(function(b){if(!MODE_SETS[b.getAttribute("data-mode")])b.hidden=true;});
   if(Object.keys(MODE_SETS).length<2)document.querySelector(".modes").style.display="none";
   if(CO)[].forEach.call(document.querySelectorAll("[data-brevard]"),function(el){el.hidden=true;});
@@ -2516,7 +2530,44 @@ function layoutView(){
   document.documentElement.classList.toggle("lay",wide);
 }
 var f1=function(n){return n.toFixed(1);};
+/* an inland county has no tide: the day chart shows the bite rating through the fishable hours instead */
+function drawBite(host,k,plan,o){
+  var W=Math.max(260,o.w),H=o.h,L=26,R=8,TP=22,BT=22,pw=W-L-R,ph=H-TP-BT,a3=ymd(k);
+  var d0=dayStart(k),d1=dayStart(addDays(k,1)),span=d1-d0,s=plan?plan.sun:sun(k);
+  var live=!!(plan&&plan.best&&!plan.past),pts=live?plan.times.map(function(t,i){return [t,plan.best.scores[i]];}).filter(function(p){return p[0]>=d0&&p[0]<=d1&&isNum(p[1]);}):[];
+  var X=function(tt){return L+(tt-d0)/span*pw;},Y=function(v){return TP+(100-v)/100*ph;};
+  var g="",band=function(a,b,fill,op){a=Math.max(a,d0);b=Math.min(b,d1);return b>a?'<rect x="'+f1(X(a))+'" y="'+TP+'" width="'+f1(X(b)-X(a))+'" height="'+ph+'" fill="'+fill+'" opacity="'+op+'"/>':"";};
+  g+=band(d0,s.dawn,"var(--ink)",.11)+band(s.dawn,s.rise,"var(--ink)",.05)+band(s.set,s.dusk,"var(--ink)",.05)+band(s.dusk,d1,"var(--ink)",.11);
+  if(live)plan.best.windows.forEach(function(w){var a=Math.max(w.a,d0),b=Math.min(w.b,d1);if(b>a)g+=band(a,b,"var(--accent)",.15)+'<rect x="'+f1(X(a))+'" y="'+TP+'" width="'+f1(X(b)-X(a))+'" height="3" fill="var(--accent)"/>';});
+  [25,50,75].forEach(function(v){g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+f1(Y(v))+'" y2="'+f1(Y(v))+'" class="grid"/>';});
+  g+='<text x="'+(L-5)+'" y="'+f1(Y(50)+3.5)+'" class="tick" text-anchor="end">50</text><text x="'+(L-5)+'" y="'+(TP-8)+'" class="tick" text-anchor="end">bite</text>';
+  [[6,"6 AM"],[12,"Noon"],[18,"6 PM"]].forEach(function(h){var x=X(etMs(a3[0],a3[1],a3[2],h[0]));g+='<line x1="'+f1(x)+'" x2="'+f1(x)+'" y1="'+TP+'" y2="'+(TP+ph)+'" class="grid"/><text x="'+f1(x)+'" y="'+(H-6)+'" class="tick" text-anchor="middle">'+h[1]+"</text>";});
+  g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(TP+ph)+'" y2="'+(TP+ph)+'" class="grid zero"/>';
+  if(pts.length>1){var path=pts.map(function(p,i){return (i?"L":"M")+f1(X(p[0]))+","+f1(Y(p[1]));}).join("");
+    g+='<path d="'+path+"L"+f1(X(pts[pts.length-1][0]))+","+(TP+ph)+"L"+f1(X(pts[0][0]))+","+(TP+ph)+'Z" fill="var(--tide)" opacity=".13"/><path d="'+path+'" class="curve"/>';}
+  var edge=function(x,half){return x-half<2?[2,"start"]:x+half>W-2?[W-2,"end"]:[x,"middle"];};
+  [["sunrise",s.rise],["sunset",s.set]].forEach(function(e){var p=edge(X(e[1]),42);g+='<text x="'+f1(p[0])+'" y="12" class="tick" text-anchor="'+p[1]+'">'+e[0]+" "+fmtTime(e[1])+"</text>";});
+  var at=function(tt){var b=null;pts.forEach(function(p){if(!b||Math.abs(p[0]-tt)<Math.abs(b[0]-tt))b=p;});return b&&Math.abs(b[0]-tt)<=15*MIN?b:null;};
+  var now=state.now;if(now>=d0&&now<d1){var qn=at(now);g+='<line x1="'+f1(X(now))+'" x2="'+f1(X(now))+'" y1="'+TP+'" y2="'+(TP+ph)+'" class="now"/>'+(qn?'<circle cx="'+f1(X(now))+'" cy="'+f1(Y(qn[1]))+'" r="4.5" class="nowdot"/>':"");}
+  g+='<g class="cross" visibility="hidden"><line y1="'+TP+'" y2="'+(TP+ph)+'" class="xh"/><circle r="4.5" class="xd"/></g><rect x="'+L+'" y="'+TP+'" width="'+pw+'" height="'+ph+'" fill="transparent" class="hit"/>';
+  var w0=live?plan.best.windows[0]:null;
+  host.classList.add("bite");
+  host.innerHTML='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc("Bite rating through "+wdLong(k)+", "+md(k)+(w0?": best "+fmtRange(w0.a,w0.b):": no rating left for this day")+". There is no tide here. Use the left and right arrow keys to read the curve.")+'">'+g+'</svg><div class="tip" hidden><b></b><span></span></div>';
+  var svg=host.firstChild,cross=$(".cross",svg),tip=$(".tip",host),cur=null;
+  function show(tt){
+    tt=clamp(Math.round(tt/(10*MIN))*10*MIN,d0,d1);var q2=at(tt);if(!q2)return;cur=q2[0];
+    var x=X(q2[0]),ln=cross.firstChild;ln.setAttribute("x1",x);ln.setAttribute("x2",x);cross.lastChild.setAttribute("cx",x);cross.lastChild.setAttribute("cy",Y(q2[1]));cross.setAttribute("visibility","visible");
+    tip.firstChild.textContent="Bite "+q2[1]+", "+label(q2[1]).toLowerCase();tip.lastChild.textContent=fmtTime(q2[0]);tip.hidden=false;
+    var sc=svg.getBoundingClientRect().width/W,tw=tip.offsetWidth;tip.style.left=clamp(x*sc-tw/2,0,Math.max(0,W*sc-tw))+"px";tip.style.top=(TP*sc+4)+"px";
+  }
+  function hide(){cross.setAttribute("visibility","hidden");tip.hidden=true;}
+  var hit=$(".hit",svg),fromEvt=function(e){var r=svg.getBoundingClientRect();show(d0+((e.clientX-r.left)*(W/r.width)-L)/pw*span);};
+  hit.addEventListener("pointermove",fromEvt);hit.addEventListener("pointerdown",fromEvt);hit.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse")hide();});
+  host.onkeydown=function(e){if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();if(!pts.length)return;show((cur==null?clamp(now,pts[0][0],pts[pts.length-1][0]):cur)+(e.key==="ArrowRight"?10:-10)*MIN);}else if(e.key==="Escape")hide();};
+  host.onblur=hide;
+}
 function drawTide(host,k,plan,o){
+  if(NOTIDE){drawBite(host,k,plan,o);return;}
   var W=Math.max(260,o.w),H=o.h,L=26,R=8,TP=22,BT=22,pw=W-L-R,ph=H-TP-BT,a3=ymd(k);
   var d0=dayStart(k),d1=dayStart(addDays(k,1)),span=d1-d0,s=plan?plan.sun:sun(k),pts=[],t;
   for(t=d0;t<=d1;t+=10*MIN){var q=tideAt(t);if(q)pts.push([t,q.h]);}
@@ -2572,7 +2623,7 @@ function renderFresh(){
 function stripStart(){var today=keyOf(state.now);return planDay(today,state.now).past?addDays(today,1):today;}
 function renderStrip(){
   var today=keyOf(state.now),first=stripStart(),h="";
-  for(var i=0;i<7;i++){var k=addDays(first,i),p=planDay(k,state.now),lab=label(p.score)+(p.conf==="tide"?(MODE==="offshore"?", no marine forecast yet":", from tide and light only"):"");
+  for(var i=0;i<7;i++){var k=addDays(first,i),p=planDay(k,state.now),lab=label(p.score)+(p.conf==="tide"?(MODE==="offshore"?", no marine forecast yet":MODE==="fresh"?", from light and season only":", from tide and light only"):"");
     h+='<button type="button" class="day'+(k===state.sel?" sel":"")+'" data-k="'+k+'" aria-pressed="'+(k===state.sel)+'" title="'+esc(wdLong(k)+": "+lab)+'"><span class="wd">'+(k===today?"Today":wd(k))+'</span><span class="dn">'+ymd(k)[2]+"</span>"+pips(p.score,p.conf==="tide")+'<span class="sr"> '+esc(lab)+"</span></button>";}
   $("#strip").innerHTML=h;
 }
@@ -3216,7 +3267,7 @@ function render(){
   layoutView();
 }
 function route(){
-  var v=(location.hash||"").replace("#","");if(VIEWS.indexOf(v)<0)v="today";
+  var v=(location.hash||"").replace("#","");if(VIEWS.indexOf(v)<0||(v==="tides"&&NOTIDE))v="today";
   var changed=v!==state.view;state.view=v;
   VIEWS.forEach(function(n){$("#v-"+n).classList.toggle("on",n===v);});
   document.querySelectorAll(".tabs a").forEach(function(a){if(a.getAttribute("data-view")===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
@@ -3247,10 +3298,11 @@ setInterval(render,60000);
 function askContext(){
   var p=planDay(state.sel,state.now),b=p.best,lines=[];
   lines.push("Day: "+wdLong(p.k)+" "+md(p.k)+". Rating: "+label(p.score)+" ("+p.score+"/100)"+(p.conf!=="full"?", forecast incomplete":"")+".");
-  lines.push("Tides at Canova Beach: "+extremes(dayStart(p.k),dayStart(addDays(p.k,1))).map(function(e){return (e.hi?"high ":"low ")+fmtTime(e.t)+" "+e.h.toFixed(1)+" ft";}).join("; ")+". Sunrise "+fmtTime(p.sun.rise)+", sunset "+fmtTime(p.sun.set)+".");
+  var tst=window.TIDE_TABLE&&window.TIDE_TABLE.station?String(window.TIDE_TABLE.station).replace(/,? ?\(NOAA[^)]*\)/,"").replace(/, FL$/,""):"Canova Beach";
+  lines.push((MODE==="fresh"||NOTIDE?"":"Tides at "+tst+": "+extremes(dayStart(p.k),dayStart(addDays(p.k,1))).map(function(e){return (e.hi?"high ":"low ")+fmtTime(e.t)+" "+e.h.toFixed(1)+" ft";}).join("; ")+". ")+"Sunrise "+fmtTime(p.sun.rise)+", sunset "+fmtTime(p.sun.set)+".");
   lines.push("Conditions: "+factors(p).map(function(f){return f.k+": "+f.t;}).join(" | "));
   if(p.warn.length)lines.push("Warnings: "+p.warn.join(" "));
-  lines.push("Beaches, best first: "+p.spots.map(function(o){var w=o.windows[0];return o.spot.name+" ("+o.spot.town+"; "+BOTTOM[o.spot.bottom].label+"; "+label(o.score)+(w?", best "+fmtRange(w.a,w.b):"")+"; "+o.spot.access+" "+o.spot.park+")";}).join(" || "));
+  lines.push((MODE==="surf"?"Beaches":"Spots")+", best first: "+p.spots.map(function(o){var w=o.windows[0],bt=BOTTOM[o.spot.bottom];return o.spot.name+" ("+o.spot.town+"; "+(bt?bt.label+"; ":"")+label(o.score)+(w?", best "+fmtRange(w.a,w.b):"")+"; "+o.spot.access+(o.spot.park?" "+o.spot.park:"")+")";}).join(" || "));
   lines.push("Fish, most likely first: "+p.species.filter(function(o){return o.p>=.15;}).map(function(o){return o.sp.name+" ("+o.label+"; bait: "+o.sp.bait+" rig: "+RIGS[o.sp.rig].name+"; "+o.sp.cast+" keep rule: "+keepText(o.sp,p.k).t+")";}).join(" || "));
   if(LOG.length)lines.push("The angler's own catch log, newest first: "+LOG.slice(0,12).map(function(c){return c.date+(c.time?" "+c.time:"")+": "+c.n+" "+fishLabel(c)+" at "+spotLabel(c)+(c.bait?" on "+c.bait:"");}).join("; "));
   if(FEED&&FEED.hints)lines.push("Local report hints: "+[FEED.hints.bait,FEED.hints.floats,FEED.hints.where].filter(Boolean).join(" "));
@@ -3264,7 +3316,8 @@ function enableAsk(sample){
   function go(q){
   setTimeout(function(){fitMapText($("#s-map"));},60);
     q=String(q||"").trim();if(!q||busy)return;busy=true;out.textContent="Thinking...";
-    var prompt="You are a surf-fishing guide for the beaches near Melbourne, Florida. Answer the angler's question using the plan data below plus ordinary surf-fishing know-how. Be specific and brief: under 130 words, plain text, no markdown, no lists longer than three items. For fishing rules, repeat only what the data says and tell them to confirm with FWC. If the data cannot answer the question, say so.\n\nPLAN DATA\n"+askContext()+"\n\nQUESTION\n"+q;
+    var kind={surf:"surf-fishing",inshore:"inshore fishing",offshore:"offshore fishing",fresh:"freshwater fishing"}[MODE]||"fishing";
+    var prompt="You are a "+kind+" guide for "+(CO?CO.name+" County":"the beaches near Melbourne")+", Florida. Answer the angler's question using the plan data below plus ordinary "+kind+" know-how. Be specific and brief: under 130 words, plain text, no markdown, no lists longer than three items. For fishing rules, repeat only what the data says and tell them to confirm with FWC. If the data cannot answer the question, say so.\n\nPLAN DATA\n"+askContext()+"\n\nQUESTION\n"+q;
     Promise.resolve().then(function(){return sample(prompt,{onText:function(m){if(m&&m.text)out.textContent=m.text;}});})
       .then(function(r){out.textContent=r&&r.text?r.text:out.textContent;})
       .catch(function(err){var c=err&&err.code;if(c==="not_granted"){card.hidden=true;}else out.textContent=c==="rate_limited"?"Too many questions for now. Try again in a few minutes.":"That did not go through. Try again.";})

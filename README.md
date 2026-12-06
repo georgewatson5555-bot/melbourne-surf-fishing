@@ -57,7 +57,9 @@ Each surf spot (in `index.html`) and inshore spot (in `modes.js`) has a `fac` en
 
 Brevard is built into `index.html`, `tides.js`, `modes.js` and `curated.json`. Any other county is a pack, `county-<id>.js`, loaded when the address has `?county=<id>`. A pack sets `window.TIDE_TABLE` (that county's tide table) and `window.MSF_COUNTY`: `live` (forecast grid square, surf forecast section, marine zones, alert point, weather station, report file), `surf` (title, spots with `fac`, bottoms, cameras, map labels), `modes` (inshore and offshore, when written) and `dom` (text to swap in). Catch logs are kept per county. Kinds of fishing a pack doesn't have are hidden. After adding a pack, list the county under `LIVE` in `florida.html`.
 
-`county-indian-river.js` (surf only so far) is the first. Its reports file is `curated-indian-river.json`.
+The packs so far: Indian River, Volusia, St. Lucie and Martin on the coast, and Seminole, Orange, Osceola, Lake and Okeechobee inland. Each county's reports file is `curated-<id>.json`.
+
+An inland county has no coast. Its pack has no `surf` and sets `window.TIDE_TABLE=null`, so the site runs Freshwater only: the mode buttons and the Tides tab are hidden, and the Today chart shows the bite rating through the day where the tide curve would be. Its `live` block sets `srf: ""` and `marine: false`, so `live.js` asks for no surf or marine forecast, and `near` is the county's land forecast zone, used for warnings. Any pack can leave out fish its fresh water doesn't have with `modes.fresh.drop`, a list of fish ids such as `["shad", "sunshine"]`. Sunrise and sunset are worked out for each county's `live.point`.
 
 ## Reports are never empty
 
@@ -65,7 +67,7 @@ Each county has a `curated-<id>.json` with hand-written summaries of local repor
 
 ## Kinds of fishing
 
-Every live county has four modes: Surf, Inshore, Offshore and Fresh. Species, rigs, scoring and the page text for inshore, offshore and freshwater live in `modes.js` and are shared. Each county pack (`county-<id>.js`) supplies only its own spots, titles, offshore inlets (`lanes`, matched by name to the Weather Service's Gulf Stream list) and a few text overrides (`dom`) for tide notes, inlet safety and regional rules. Freshwater has no tide in its rating and uses the coast's wind and rain forecast.
+Every coastal county has four modes: Surf, Inshore, Offshore and Fresh. An inland county has Fresh only. Species, rigs, scoring and the page text for inshore, offshore and freshwater live in `modes.js` and are shared. Each county pack (`county-<id>.js`) supplies only its own spots, titles, offshore inlets (`lanes`, matched by name to the Weather Service's Gulf Stream list) and a few text overrides (`dom`) for tide notes, inlet safety and regional rules. Freshwater has no tide in its rating and uses the wind and rain forecast for a square inland (`live.inland`).
 
 ## Start page and radar
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Florida Angler Guide: fishing by county</title>
-<meta name="description" content="Pick a Florida county to see its fishing spots, tides, bait and rigs. Five counties are live; more are being added region by region. Pro adds live weather radar to the map.">
+<meta name="description" content="Pick a Florida county to see its fishing spots, tides, bait and rigs. Ten counties are live; more are being added region by region. Pro adds live weather radar to the map.">
 <meta name="theme-color" content="#0D2B3E">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -99,11 +99,13 @@ select{width:100%;padding:9px 10px;font:inherit;color:var(--ink);background:var(
 <script>
 (function(){
   /* status of each county: live (has its own pages), soon (next round), none (no spot worth noting: grey, hatched). Every other county is "plan". */
-  var LIVE={brevard:"./?county=brevard","indian-river":"./?county=indian-river",volusia:"./?county=volusia","st-lucie":"./?county=st-lucie",martin:"./?county=martin"};
-  var SOON=["flagler","palm-beach","seminole","orange","osceola","okeechobee"];
+  var LIVE={brevard:"./?county=brevard","indian-river":"./?county=indian-river",volusia:"./?county=volusia","st-lucie":"./?county=st-lucie",martin:"./?county=martin",
+    seminole:"./?county=seminole",orange:"./?county=orange",osceola:"./?county=osceola",lake:"./?county=lake",okeechobee:"./?county=okeechobee"};
+  var SOON=["flagler","palm-beach"];
   var NONE=[];
   var PART=[];   /* live, but not every kind of fishing yet */
-  var TEXT={live:["Live","Surf, inshore, offshore and freshwater fishing are ready: spots, tides, bait and rigs."],part:["Live","Surf, inshore and offshore fishing are ready. Freshwater is still to come."],soon:["Next up","This county is in the next round being added."],plan:["Planned","Not added yet. Counties are added region by region."],none:["Nothing worth noting","No fishing spot worth noting was found in this county."]};
+  var INLAND=["seminole","orange","osceola","lake","okeechobee"];   /* live, with no coast: freshwater only */
+  var TEXT={live:["Live","Surf, inshore, offshore and freshwater fishing are ready: spots, tides, bait and rigs."],part:["Live","Surf, inshore and offshore fishing are ready. Freshwater is still to come."],inland:["Live","Freshwater fishing is ready: lakes, rivers, bait and rigs. This county has no coast, so there are no beaches or tides."],soon:["Next up","This county is in the next round being added."],plan:["Planned","Not added yet. Counties are added region by region."],none:["Nothing worth noting","No fishing spot worth noting was found in this county."]};
   var FL=window.MSF_FL,svg=document.getElementById("map"),pick=document.getElementById("pick"),info=document.getElementById("info"),NS="http://www.w3.org/2000/svg",by={};
   function st(id){return LIVE[id]?"live":SOON.indexOf(id)>=0?"soon":NONE.indexOf(id)>=0?"none":"plan";}
   svg.setAttribute("viewBox","0 0 "+FL.w+" "+FL.h);
@@ -127,7 +129,7 @@ select{width:100%;padding:9px 10px;font:inherit;color:var(--ink);background:var(
     var o=by[id];if(!o)return;
     Object.keys(by).forEach(function(k){by[k].p.classList.toggle("sel",k===id);});
     pick.value=id;
-    var tx=PART.indexOf(id)>=0?TEXT.part:TEXT[o.s];info.innerHTML="<h3>"+o.c.name+' County</h3><p><span class="tag '+o.s+'">'+tx[0]+"</span></p><p>"+tx[1]+"</p>"+(LIVE[id]?'<a class="btn" href="'+LIVE[id]+'">Open '+o.c.name+" County</a>":"");
+    var tx=PART.indexOf(id)>=0?TEXT.part:o.s==="live"&&INLAND.indexOf(id)>=0?TEXT.inland:TEXT[o.s];info.innerHTML="<h3>"+o.c.name+' County</h3><p><span class="tag '+o.s+'">'+tx[0]+"</span></p><p>"+tx[1]+"</p>"+(LIVE[id]?'<a class="btn" href="'+LIVE[id]+'">Open '+o.c.name+" County</a>":"");
   }
   pick.addEventListener("change",function(){show(pick.value);});
 

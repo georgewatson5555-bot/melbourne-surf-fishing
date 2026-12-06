@@ -9,7 +9,7 @@ if(window.claude&&typeof window.claude.use==="function")return;
 
 /* The county. Brevard is built in; another county arrives as window.MSF_COUNTY from its county-<id>.js file. */
 var CO=window.MSF_COUNTY||null,CL=CO&&CO.live||{};
-var CFG={grid:CL.grid||"MLB/60,51",office:CL.office||"MLB",srf:CL.srf!=null?CL.srf:"Melbourne Beach",srfOffice:CL.srfOffice||CL.office||"MLB",cwfOffice:CL.cwfOffice||CL.office||"MLB",near:CL.near||"AMZ552",off:CL.off||"AMZ572",
+var CFG={grid:CL.grid||"MLB/60,51",office:CL.office||"MLB",srf:CL.srf!=null?CL.srf:"Melbourne Beach",srfOffice:CL.srfOffice||CL.office||"MLB",cwfOffice:CL.cwfOffice||CL.office||"MLB",marine:CL.marine!==false,near:CL.near||"AMZ552",off:CL.off||"AMZ572",
   point:CL.point||"28.068,-80.56",coops:CL.coops||"8721604",obs:CL.obs||"",windFrom:CL.windFrom||"Trident Pier",gauge:CL.gauge||"The Port Canaveral wind gauge",
   inland:CL.inland||"MLB/52,54",inlandName:CL.inlandName||"west Melbourne",curated:CL.curated||"curated.json",pre:CO?"msf-"+CO.id+"-":"msf-"};
 var NWS="https://api.weather.gov",GRID=NWS+"/gridpoints/"+CFG.grid;   /* the forecast grid square over the county's beaches */
@@ -242,7 +242,7 @@ function build(p){
   var rows=hourRows(p.hourly),drow=dayRows(p.daily),srf=parseSRF(p.srf),cwf=parseCWF(p.cwf),mar=parseMarine(p.cwf);
   if(!rows.length)problems.push("The Weather Service's hourly forecast did not load");
   if(!srf&&CFG.srf)problems.push("The surf zone forecast did not load, so surf height and rip current risk are missing");
-  if(!cwf)problems.push("The marine forecast did not load");
+  if(!cwf&&CFG.marine)problems.push("The marine forecast did not load");
 
   var obs={windFrom:CFG.windFrom,at:null,windDir:null,windMph:null,gustMph:null,pressureMb:null,pressureChange6h:null,airF:null,sky:null};
   var w=p.wind&&Array.isArray(p.wind.data)?p.wind.data[0]:null;
@@ -343,7 +343,7 @@ function obsRows(j){
 function load(){
   var want={
     hourly:getJSON(GRID+"/forecast/hourly"),daily:getJSON(GRID+"/forecast"),inHourly:getJSON(NWS+"/gridpoints/"+CFG.inland+"/forecast/hourly"),
-    srf:CFG.srf?latestProduct("SRF",CFG.srfOffice):Promise.resolve(null),cwf:latestProduct("CWF",CFG.cwfOffice),
+    srf:CFG.srf?latestProduct("SRF",CFG.srfOffice):Promise.resolve(null),cwf:CFG.marine?latestProduct("CWF",CFG.cwfOffice):Promise.resolve(null),
     alertsA:getJSON(NWS+"/alerts/active?point="+CFG.point),alertsB:getJSON(NWS+"/alerts/active?zone="+CFG.near),
     curated:getJSON(CFG.curated+"?h="+Math.floor(Date.now()/HOUR))
   },names;

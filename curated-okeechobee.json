@@ -1,0 +1,25 @@
+{
+ "v": 1,
+ "updatedAt": "2026-12-06T19:45:00Z",
+ "about": "Hand-written summaries of local fishing reports for Okeechobee County. updatedAt is when the reports were last read.",
+ "reports": [
+  {
+   "date": "2026-09-21",
+   "until": "2026-12-31",
+   "source": "FWC forecast",
+   "species": [
+    "bass"
+   ],
+   "summary": "FWC's fall outlook expects good-sized bass getting ready to spawn, with grass coming back as the water stays low. Fish the eelgrass along the outer edge of the reeds and grass with golden shiners, or try buzzbaits and prop baits.",
+   "title": "Lake Okeechobee, this fall",
+   "towns": [],
+   "url": "https://myfwc.com/fishing/freshwater/sites-forecasts/s/lake-okeechobee/",
+   "mode": "fresh"
+  }
+ ],
+ "catches": {
+  "v": 1,
+  "updatedAt": "2026-12-06T19:45:00Z",
+  "items": []
+ }
+}

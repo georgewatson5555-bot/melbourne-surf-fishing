@@ -1,0 +1,11 @@
+{
+ "v": 1,
+ "updatedAt": "2026-12-06T19:45:00Z",
+ "about": "Hand-written summaries of local fishing reports for Orange County. updatedAt is when the reports were last read.",
+ "reports": [],
+ "catches": {
+  "v": 1,
+  "updatedAt": "2026-12-06T19:45:00Z",
+  "items": []
+ }
+}
