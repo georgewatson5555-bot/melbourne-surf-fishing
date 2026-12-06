@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Brevard Fishing">
 <script>try{var cq=new URLSearchParams(location.search).get("county")||"";if(/^[a-z][a-z-]{2,30}$/.test(cq)&&cq!=="brevard")window.MSF_CID=cq;}catch(e){}</script>
-<script>try{var q=new URLSearchParams(location.search).get("mode"),m=q||localStorage.getItem("msf-mode");document.documentElement.setAttribute("data-mode",/^(inshore|offshore)$/.test(m||"")?m:"surf");}catch(e){document.documentElement.setAttribute("data-mode","surf");}</script>
+<script>try{var q=new URLSearchParams(location.search).get("mode"),m=q||localStorage.getItem("msf-mode");document.documentElement.setAttribute("data-mode",/^(inshore|offshore|fresh)$/.test(m||"")?m:"surf");}catch(e){document.documentElement.setAttribute("data-mode","surf");}</script>
 <!-- Maintenance: live.js builds the conditions in the visitor's browser from the National Weather Service API and NOAA's tides API. The report summaries and the catch report are in curated.json. The tide table is tides.js, built for Canova Beach through 2031. -->
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -65,7 +65,7 @@ button,input,select{font:inherit;color:inherit}
   </div>
   <p class="sub" id="brand-sub">Satellite Beach to Sebastian Inlet</p>
   <p class="sub" style="font-style:normal"><a href="florida.html">Florida Angler Guide: pick a county</a></p>
-  <div class="modes" role="group" aria-label="Kind of fishing"><button type="button" data-mode="surf" aria-pressed="true">Surf</button><button type="button" data-mode="inshore" aria-pressed="false">Inshore</button><button type="button" data-mode="offshore" aria-pressed="false">Offshore</button></div>
+  <div class="modes" role="group" aria-label="Kind of fishing"><button type="button" data-mode="surf" aria-pressed="true">Surf</button><button type="button" data-mode="inshore" aria-pressed="false">Inshore</button><button type="button" data-mode="offshore" aria-pressed="false">Offshore</button><button type="button" data-mode="fresh" aria-pressed="false">Fresh</button></div>
   <p class="fresh" id="fresh"><i></i><span>Loading conditions</span></p>
 </header>
 
@@ -264,7 +264,11 @@ button,input,select{font:inherit;color:inherit}
 .pad{padding:0 16px}
 </style>
 <section class="view" id="v-tides" aria-label="Tides">
-  <section class="card" data-mode-only="inshore" data-slot="tnote">
+  <section class="card" data-mode-only="fresh" data-slot="tnote">
+    <h2>Tides and fresh water</h2>
+    <p class="prose-1">The lakes, marshes and upper river here have no tide, so these ocean times do not move the fish. The coastal canals and the lower rivers are the exception: below the last dam or spillway the water rises and falls with the lagoon, and snook and tarpon feed on the moving water.</p>
+  </section>
+    <section class="card" data-mode-only="inshore" data-slot="tnote">
     <h2>Tides in the lagoon</h2>
     <p class="prose-1">These times are for the ocean at Canova Beach. The water inside the inlets turns later, and out in the lagoon the tide is only inches: at the west end of Sebastian Inlet, Florida's measurements put the lagoon's range at about 0.2 ft, against 3.4 ft in the ocean. Wind moves the lagoon more than the tide does. Use the tide for the inlet spots, Long Point and Wabasso.</p>
   </section>
@@ -411,6 +415,17 @@ button,input,select{font:inherit;color:inherit}
     <h2>From this week's reports</h2>
     <ul class="plain" id="k-hints"></ul>
   </section>
+    <section class="card" data-mode-only="fresh" data-slot="read">
+    <h2>Read the water</h2>
+    <ul class="plain">
+      <li><b>Edges.</b> Bass hold where one kind of cover meets another: grass lines, lily pads, reeds, docks and canal mouths.</li>
+      <li><b>Current.</b> In the river, fish sit behind bends, points and creek mouths and let the flow bring food to them.</li>
+      <li><b>Depth in the cold.</b> After a front, bass and specks drop to deeper holes and channel edges. A few warm days bring them back up.</li>
+      <li><b>Open water for specks.</b> Crappie school over the deeper basins in winter, then move to pads and reeds to spawn.</li>
+      <li><b>Beds.</b> Bluegill and shellcracker fan round beds in sandy shallows in spring and summer, strongest around the full moon.</li>
+      <li><b>Wind.</b> A steady breeze pushes bait to the downwind bank. A hard blow muddies the big lakes, so fish a canal or a pond then.</li>
+    </ul>
+  </section>
     <section class="card" data-mode-only="inshore" data-slot="read">
     <h2>Read the lagoon</h2>
     <ul class="plain">
@@ -469,6 +484,17 @@ button,input,select{font:inherit;color:inherit}
     <div id="k-knots"></div>
     <p class="fine">Wet every knot before you pull it tight, snug it slowly, and trim the tag end close. The drawings show the finished knot before it is pulled down.</p>
   </section>
+    <section class="card" data-mode-only="fresh" data-slot="bring">
+    <h2>Bring</h2>
+    <ul class="plain">
+      <li>A Florida freshwater licence. It is separate from the saltwater one.</li>
+      <li>Polarized sunglasses, to see cover, beds and fish.</li>
+      <li>Pliers, a line cutter and a measuring tape.</li>
+      <li>A minnow bucket with an aerator for specks, and a small cooler for worms and crickets.</li>
+      <li>Bug spray, sunscreen and plenty of water. Shade is scarce on the marshes.</li>
+      <li>A life jacket for everyone in the boat, and a push pole or trolling motor for the weeds.</li>
+    </ul>
+  </section>
     <section class="card" data-mode-only="inshore" data-slot="bring">
     <h2>Bring</h2>
     <ul class="plain">
@@ -504,6 +530,17 @@ button,input,select{font:inherit;color:inherit}
       <li>A beach cart once you carry more than two rods.</li>
     </ul>
   </section>
+    <section class="card" data-mode-only="fresh" data-slot="care">
+    <h2>Handle with care</h2>
+    <ul class="plain">
+      <li><b>Bass.</b> Hold a big bass level with a hand under the belly, not hanging by the jaw. Wet your hands first.</li>
+      <li><b>Release waters.</b> Every bass goes back at the Stick Marsh, Headwaters Lake and Kenansville Lake. Keep them in the water for the photo.</li>
+      <li><b>Catfish.</b> The fin spines are sharp. Grip behind them or use pliers.</li>
+      <li><b>Alligators.</b> They live in all of this water. Keep your distance, never feed them, and keep pets and stringers of fish away from the edge.</li>
+      <li><b>Snakes.</b> Watch where you step on banks and levees, and look before you reach into weeds.</li>
+      <li><b>Leftover bait.</b> Do not dump live bait or move fish between waters.</li>
+    </ul>
+  </section>
     <section class="card" data-mode-only="inshore" data-slot="care">
     <h2>Handle with care</h2>
     <ul class="plain">
@@ -535,6 +572,16 @@ button,input,select{font:inherit;color:inherit}
       <li><b>Scorpionfish.</b> A blotchy, big-headed fish with a fan of sharp spines. The spines on its back and belly fins carry venom, so never grab one. Pin it under a wet towel or hold the jaw with pliers, or cut the line. If one sticks you, call Poison Help at 1-800-222-1222, or 911 for trouble breathing, faintness, or a puncture to the chest or belly. The usual first aid is a soak in hot water, as hot as you can stand without burning, for 30 to 90 minutes.</li>
       <li><b>Bluefish and mackerel.</b> They bite. Keep your fingers clear and use pliers.</li>
       <li><b>Letting one go.</b> Wet your hands, keep the fish in the water when you can, and cut the leader close if the hook is deep.</li>
+    </ul>
+  </section>
+    <section class="card" data-mode-only="fresh" data-slot="gear">
+    <h2>Gear basics</h2>
+    <ul class="plain">
+      <li>A 7 ft medium-heavy rod with 15 to 20 lb fluorocarbon or 30 to 50 lb braid for bass in cover.</li>
+      <li>A light 6 to 7 ft spinning rod with 4 to 8 lb line for specks, bream and shad.</li>
+      <li>Soft plastic worms and creature baits, 3/0 to 5/0 worm hooks and bullet weights. Add a topwater frog and a lipless crankbait.</li>
+      <li>Small jigs of 1/16 to 1/8 oz, #4 to #8 hooks, split shot and slip floats for panfish.</li>
+      <li>Circle hooks for live shiners. Headwaters Lake requires them for natural bait over 3 inches.</li>
     </ul>
   </section>
     <section class="card" data-mode-only="inshore" data-slot="gear">
@@ -721,6 +768,15 @@ button,input,select{font:inherit;color:inherit}
     <div class="prose" id="r-text"></div>
     <p class="links"><a href="https://radar.weather.gov/station/KMLB/standard">Live radar &#8599;</a><a href="https://tgftp.nws.noaa.gov/data/raw/fz/fzus52.kmlb.srf.mlb.txt">Surf zone forecast &#8599;</a><a href="https://www.ndbc.noaa.gov/station_page.php?station=41113">Buoy 41113 &#8599;</a></p>
   </section>
+    <section class="card" data-mode-only="fresh" data-slot="year">
+    <h2>Through the year</h2>
+    <ul class="year">
+      <li data-m="12,1,2"><b>Winter</b><span>The best of the year. Specks school and then spawn, big bass move up to bed, American shad run the upper St. Johns, and sunshine bass chase bait in the river.</span></li>
+      <li data-m="3,4,5"><b>Spring</b><span>Bass finish spawning and feed hard. Bluegill and shellcracker start bedding, strongest around the full moons.</span></li>
+      <li data-m="6,7,8"><b>Summer</b><span>Fish at first light and at dusk. Bream stay on the beds, catfish bite at night, and bass hold in deep grass and shade. Leave before the afternoon storms.</span></li>
+      <li data-m="9,10,11"><b>Fall</b><span>Cooling water puts bass back on the bank, and specks start to school again by November.</span></li>
+    </ul>
+  </section>
     <section class="card" data-mode-only="inshore" data-slot="year">
     <h2>Through the year</h2>
     <ul class="year">
@@ -746,6 +802,17 @@ button,input,select{font:inherit;color:inherit}
       <li data-m="3,4,5"><b>Spring</b><span>The spring pompano run, big whiting, Spanish mackerel and the first sharks. A permit now and then. Bluefish thin out as the water warms.</span></li>
       <li data-m="6,7,8"><b>Summer</b><span>Fish dawn and late afternoon. Whiting and croaker in the trough, snook along the beach (closed to keep in summer), tarpon and sharks. Sea turtles are nesting.</span></li>
       <li data-m="9,10,11"><b>Fall</b><span>The mullet run. Snook, tarpon, redfish, jacks and bluefish chase bait schools down the beach, and flounder gather at the inlet. Pompano come back as the water falls toward 75&deg;F.</span></li>
+    </ul>
+  </section>
+    <section class="card" data-mode-only="fresh" data-slot="safety">
+    <h2>Safety</h2>
+    <ul class="plain">
+      <li><b>Lightning.</b> Open lakes and marshes have no shelter. Off the water at the first thunder.</li>
+      <li><b>Cold fronts.</b> North wind turns the big, shallow lakes rough within the hour. Small boats should stay in the canals.</li>
+      <li><b>Alligators.</b> Do not wade or swim, and do not clean fish at the water's edge.</li>
+      <li><b>Stumps and weeds.</b> The reservoirs were flooded over farm land and timber. Run slowly outside the marked trails.</li>
+      <li><b>Airboats.</b> They share the marshes and cannot stop fast. Stay visible and show a light at dawn and dusk.</li>
+      <li><b>Water levels.</b> Ramps on the St. Johns close when the river is very high or very low. Check before you tow.</li>
     </ul>
   </section>
     <section class="card" data-mode-only="inshore" data-slot="safety">
@@ -789,6 +856,25 @@ button,input,select{font:inherit;color:inherit}
       <li><b>Line.</b> Take every scrap of line home. Loose line kills birds and turtles.</li>
     </ul>
     <p class="links"><a href="https://myfwc.com/research/redtide/statewide/">Red tide status &#8599;</a></p>
+  </section>
+    <section class="card" data-mode-only="fresh" data-slot="rules">
+    <h2>Florida rules <small>checked Dec 6, 2026</small></h2>
+    <div class="scroll"><table class="tt rules"><thead><tr><th>Fish</th><th>Size to keep</th><th>Per person, per day</th></tr></thead><tbody>
+      <tr><td>Largemouth bass</td><td>No minimum</td><td>5, and only one may be 16 in. or longer</td></tr>
+      <tr><td>Speckled perch (crappie)</td><td>None statewide</td><td>25</td></tr>
+      <tr><td>Bluegill, shellcracker and other bream</td><td>None</td><td>50 together</td></tr>
+      <tr><td>Striped, white and sunshine bass</td><td>None</td><td>20 together, and only 6 may be 24 in. or longer</td></tr>
+      <tr><td>American shad</td><td>None</td><td>10, by hook and line only</td></tr>
+      <tr><td>Butterfly peacock bass</td><td>None</td><td>2, and only one may be 17 in. or longer</td></tr>
+    </tbody></table></div>
+    <ul class="plain" style="margin-top:10px">
+      <li>You need a freshwater licence. It is separate from the saltwater one.</li>
+      <li>Release waters: every black bass goes back at the Stick Marsh and Farm 13, at Headwaters Lake (Fellsmere), where natural bait over 3 in. also needs a circle hook, and at Kenansville Lake.</li>
+      <li>On Lake Okeechobee, crappie under 10 in. go back.</li>
+      <li>Snook and tarpon caught in fresh water still follow the saltwater rules.</li>
+      <li>Limits change, and some waters have their own. Confirm with FWC before you keep a fish.</li>
+    </ul>
+    <p class="links"><a href="https://myfwc.com/fishing/freshwater/regulations/general/">Statewide limits &#8599;</a><a href="https://myfwc.com/fishing/freshwater/regulations/special/">Special waters &#8599;</a></p>
   </section>
     <section class="card" data-mode-only="inshore" data-slot="rules">
     <h2>Florida rules <small>checked Dec 5, 2026</small></h2>
@@ -865,6 +951,7 @@ button,input,select{font:inherit;color:inherit}
   <section class="card" data-slot="about">
     <h2>About the numbers</h2>
     <div class="prose">
+      <p data-mode-only="fresh"><b>Rating, freshwater.</b> Every 10 minutes of fishable light gets points for light, wind (sheltered water loses less), the season, the usual water temperature for the month, the pressure trend, rain, what local reports say and your own catch log. There is no tide in it. The wind and rain come from the forecast for the coast, so treat the rating as a guide for waters well inland. The best two hours set the day's rating.</p>
       <p data-mode-only="inshore"><b>Rating, inshore.</b> Every 10 minutes of fishable light gets points for light, wind (sheltered shores lose less), the tide at the spots the inlets reach, the season, the usual water temperature for the month, the pressure trend, what local reports say and your own catch log. Away from the inlets the lagoon's tide is too small to count, so wind matters more. The best two hours set the day's rating.</p>
 <p data-mode-only="offshore"><b>Rating, offshore.</b> Mostly an answer to whether it is a good day to run out: seas and wind from the marine forecast for 0 to 20 nm, and for 20 to 60 nm at the Gulf Stream spots, storms, light, the season and what local reports say. A small craft advisory, or seas of 6 ft or more, caps the day at Skip. At Sebastian Inlet an outgoing tide against an east wind costs points.</p>
 <p data-mode-only="surf"><b>Rating.</b> Every 10 minutes of fishable light gets points for tide stage, light, wind, surf, water temperature, clarity, pressure trend, what local reports say and your own catch log. The best two hours set the day's rating, and each beach is scored for its own bottom. Treat it as a guide built from local advice. Some days the fish ignore it.</p>
@@ -1175,12 +1262,14 @@ details.nums summary{cursor:pointer;color:var(--ink2);font-weight:600}
 details.nums .tt{margin-top:6px}
 </style>
 <style>
-.modes{display:grid;grid-template-columns:repeat(3,1fr);margin-top:10px;max-width:420px;border:1px solid var(--ink);border-radius:3px;overflow:hidden}
+.modes{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin-top:10px;max-width:420px;border:1px solid var(--ink);border-radius:3px;overflow:hidden}
 .modes button{padding:8px 0;font:600 13px/1 var(--f-body);background:transparent;color:var(--ink);border:0;border-left:1px solid var(--ink);cursor:pointer}
 .modes button:first-child{border-left:0}
+html[data-mode="fresh"] #c-chart path,html[data-mode="fresh"] #c-chart .dot,html[data-mode="fresh"] #c-chart .lab,html[data-mode="fresh"] #c-chart .nowdot,html[data-mode="fresh"] #c-chart .xd,html[data-mode="fresh"] #c-chart .tip,html[data-mode="fresh"] #c-chart .tick[text-anchor="end"]{display:none}
+.cams li.none{display:block}
 .modes button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .modes button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
-html[data-mode="surf"] [data-mode-only]:not([data-mode-only~="surf"]),html[data-mode="inshore"] [data-mode-only]:not([data-mode-only~="inshore"]),html[data-mode="offshore"] [data-mode-only]:not([data-mode-only~="offshore"]){display:none!important}
+html[data-mode="surf"] [data-mode-only]:not([data-mode-only~="surf"]),html[data-mode="inshore"] [data-mode-only]:not([data-mode-only~="inshore"]),html[data-mode="offshore"] [data-mode-only]:not([data-mode-only~="offshore"]),html[data-mode="fresh"] [data-mode-only]:not([data-mode-only~="fresh"]){display:none!important}
 .prose-1{font-size:13.5px;max-width:64ch}
 .rules td:first-child{font-weight:600;white-space:nowrap}
 .mapord{margin-top:12px;list-style:none;padding:0}
@@ -1426,7 +1515,8 @@ var MODE="surf",MPH_KT=1/1.15078,MODE_SETS={};
 /* runs once at start-up, after every table above and below has been built */
 function modeSetup(){
   MODE_SETS={surf:{spots:SPOTS,species:SPECIES,base:BASE,bottom:BOTTOM}};
-  ["inshore","offshore"].forEach(function(m){var d=MD[m];if(d&&Array.isArray(d.spots)&&Array.isArray(d.species))MODE_SETS[m]={spots:d.spots,species:d.species,base:d.base||{},bottom:d.bottom||{}};});
+  Object.keys(CAMS).forEach(function(k){if(!CAMS[k].modes)CAMS[k].modes=["surf","inshore","offshore"];});
+  ["inshore","offshore","fresh"].forEach(function(m){var d=MD[m];if(d&&Array.isArray(d.spots)&&Array.isArray(d.species))MODE_SETS[m]={spots:d.spots,species:d.species,base:d.base||{},bottom:d.bottom||{}};});
   PART.cork=function(x,y){return '<path d="M'+(x-7)+" "+(y-12)+"h14l-4 24h-6z\" class=\"fl\"/>";};
   PART.treble=function(x,y){return '<path d="M'+x+" "+y+"v9a4.5 4.5 0 0 1-9 0v-2M"+x+" "+(y+9)+"a4.5 4.5 0 0 0 9 0v-2\" class=\"hk\"/>";};
   if(MD.rigs)Object.keys(MD.rigs).forEach(function(id){RIGS[id]=MD.rigs[id];});
@@ -1471,7 +1561,7 @@ function initModes(){
   document.querySelectorAll(".modes button").forEach(function(b){b.addEventListener("click",function(){var v=b.getAttribute("data-mode");if(v!==MODE)setMode(v);});});
   setMode(m,true);
 }
-function planDay(k,now){return MODE==="inshore"?planInshore(k,now):MODE==="offshore"?planOffshore(k,now):planDaySurf(k,now);}
+function planDay(k,now){return MODE==="inshore"||MODE==="fresh"?planInshore(k,now):MODE==="offshore"?planOffshore(k,now):planDaySurf(k,now);}
 
 /* scoring pieces for the other modes */
 function windPtsIn(mph,exp){if(mph<=5)return 8;if(mph<=10)return 6;if(mph<=15)return exp?-3:2;if(mph<=20)return exp?-12:-5;return mph<=25?-20:-28;}
@@ -1508,30 +1598,30 @@ function spotFit(sp,species){var aff=(BOTTOM[sp.bottom]||{aff:{}}).aff,top=speci
 function alertsWarn(idx,now,warn){if(idx===0&&FEED&&Array.isArray(FEED.alerts)&&feedAgeH(now)<6)FEED.alerts.slice(0,3).forEach(function(a){warn.push("In force now: "+String(a)+". Read it at weather.gov before you go.");});}
 
 function planInshore(k,now){
-  var ck="in|"+k+"|"+(FEED?FEED.updatedAt:"")+"|"+Math.floor(now/(10*MIN));if(CACHE.has(ck))return CACHE.get(ck);
+  var fr=MODE==="fresh",ck=MODE+"|"+k+"|"+(FEED?FEED.updatedAt:"")+"|"+Math.floor(now/(10*MIN));if(CACHE.has(ck))return CACHE.get(ck);
   if(CACHE.size>80)CACHE.clear();
-  var s=sun(k),fc=dayFc(k,now),mo=ymd(k)[1]-1,wt={f:(MD.inshore.climo||CLIMO)[mo],src:"typical"},sp0=seasonPlan(k,now,wt.f),idx=sp0.idx;
+  var s=sun(k),fc=dayFc(k,now),mo=ymd(k)[1]-1,wt={f:(MD[MODE].climo||CLIMO)[mo],src:"typical"},sp0=seasonPlan(k,now,wt.f),idx=sp0.idx;
   var rainP=fc&&isNum(fc.rainPct)&&fc.rainPct>=70?-6:0,storms=stormLevel(fc);
   var wAm=fc&&fc.am&&isNum(fc.am.mph)?fc.am:null,wPm=fc&&fc.pm&&isNum(fc.pm.mph)?fc.pm:wAm;if(!wAm)wAm=wPm;
   var cap=null,warn=[],wmax=Math.max(wAm?wAm.mph:0,wPm?wPm.mph:0);
   if(storms==="high"){cap=45;warn.push("Lightning risk is high. Get off the water when storms build.");}else if(storms==="moderate"||storms==="possible")warn.push("Thunderstorms are possible. Watch the sky and the radar.");
-  if(wmax>25)cap=20;else if(wmax>18)warn.push("Strong wind: open water will be rough. Fish a sheltered shoreline or a bridge.");
+  if(wmax>25)cap=20;else if(wmax>18)warn.push("Strong wind: open water will be rough. "+(fr?"Fish a sheltered bank, a canal or a small pond.":"Fish a sheltered shoreline or a bridge."));
   alertsWarn(idx,now,warn);
   var tt0=spanTimes(k,now,idx,s),times=tt0.times;
   var common=times.map(function(t){return lightPts(t,s)+sp0.tempP+sp0.repP+sp0.presP+rainP;});
   var spots=SPOTS.map(function(sp){
     var extra=Math.round((spotFit(sp,sp0.species)-.45)*12);if(sp0.my.spots[sp.id])extra+=6;if(sp0.rep.towns.indexOf(sp.town)>=0)extra+=3;
-    var sc=times.map(function(t,i){var w=t<s.noon?wAm:wPm,v=clamp(Math.round(30+common[i]+(w?windPtsIn(w.mph,sp.exposed):0)+tidePtsIn(tideAt(t),sp.tide)+extra),0,100);return cap!=null?Math.min(v,cap):v;});
+    var sc=times.map(function(t,i){var w=t<s.noon?wAm:wPm,v=clamp(Math.round(30+common[i]+(w?windPtsIn(w.mph,sp.exposed):0)+tidePtsIn(tideAt(t),fr?"none":sp.tide)+extra),0,100);return cap!=null?Math.min(v,cap):v;});
     var w=findWindows(times,sc);
     return {spot:sp,scores:sc,windows:w,score:w.length?Math.round(w[0].peak):Math.round(mean(sc))};
   }).sort(function(a,b){return b.score-a.score||a.spot.n-b.spot.n;});
-  var plan={mode:"inshore",k:k,idx:idx,sun:s,fc:fc,times:times,spots:spots,best:spots[0],score:spots[0].score,conf:wAm?"full":"tide",past:tt0.past,species:sp0.species,water:wt,clarity:{call:"unknown",why:""},warn:warn,wAm:wAm,wPm:wPm,surf:null,pres:sp0.pres,bite:sp0.bite,hint:"",rep:sp0.rep,rip:"",storms:storms,my:sp0.my,pts:{temp:sp0.tempP,clar:0,rep:sp0.repP,pres:sp0.presP}};
+  var plan={mode:MODE,k:k,idx:idx,sun:s,fc:fc,times:times,spots:spots,best:spots[0],score:spots[0].score,conf:wAm?"full":"tide",past:tt0.past,species:sp0.species,water:wt,clarity:{call:"unknown",why:""},warn:warn,wAm:wAm,wPm:wPm,surf:null,pres:sp0.pres,bite:sp0.bite,hint:"",rep:sp0.rep,rip:"",storms:storms,my:sp0.my,pts:{temp:sp0.tempP,clar:0,rep:sp0.repP,pres:sp0.presP}};
   var bits=[],b0=spots[0],w0=b0.windows[0];
   if(wAm)bits.push("Wind "+String(wAm.dir||"")+" "+Math.round(wAm.mph)+" mph in the morning"+(wPm&&(Math.round(wPm.mph)!==Math.round(wAm.mph)||wPm.dir!==wAm.dir)?", "+String(wPm.dir||"")+" "+Math.round(wPm.mph)+" in the afternoon":""));
-  if(fc&&fc.icw)bits.push(cap1(String(fc.icw))+" on the "+(MD.inshore.icwWord||"Lagoon").toLowerCase());
-  var st=tideAt(w0?(w0.a+w0.b)/2:s.rise+HOUR);if(b0.spot.tide!=="none"&&st)bits.push(tideText(st)+" at the inlet");
-  plan.line=bits.length?bits.join(". ")+".":"No wind forecast for this day yet, so the rating uses light, the season and the inlet tide.";
-  plan.confText="Scored for "+b0.spot.short+" at the middle of the best window. "+(wAm?"":"No wind forecast this far out, so wind is left out. ")+"The lagoon has no water-temperature reading here, so the rating uses the typical temperature for the month.";
+  if(fc&&fc.icw&&!fr)bits.push(cap1(String(fc.icw))+" on the "+(MD.inshore.icwWord||"Lagoon").toLowerCase());
+  var st=tideAt(w0?(w0.a+w0.b)/2:s.rise+HOUR);if(!fr&&b0.spot.tide!=="none"&&st)bits.push(tideText(st)+" at the inlet");
+  plan.line=bits.length?bits.join(". ")+".":(fr?"No wind forecast for this day yet, so the rating uses light and the season.":"No wind forecast for this day yet, so the rating uses light, the season and the inlet tide.");
+  plan.confText="Scored for "+b0.spot.short+" at the middle of the best window. "+(wAm?"":"No wind forecast this far out, so wind is left out. ")+(fr?"These waters have":"The lagoon has")+" no water-temperature reading here, so the rating uses the typical temperature for the month.";
   CACHE.set(ck,plan);return plan;
 }
 
@@ -1589,10 +1679,11 @@ function factorsIn(plan){
   var out=[],b=plan.best,s=plan.sun,mid=midOf(plan),st=tideAt(mid);
   out.push({k:"Light",v:sgn(lightPts(mid,s),6,-1),t:lightText(mid,s)});
   var wnd=mid<s.noon?plan.wAm:plan.wPm;
-  if(wnd)out.push({k:"Wind",v:sgn(windPtsIn(wnd.mph,b.spot.exposed),5,-4),t:windTextM(wnd,plan.fc&&plan.fc.gustMph)+(b.spot.exposed?"":", on a sheltered shore")});else out.push({k:"Wind",v:0,na:true,t:"No forecast for this day yet"});
-  if(b.spot.tide!=="none"&&st)out.push({k:"Tide",v:sgn(tidePtsIn(st,b.spot.tide),14,6),t:tideText(st)+" at the inlet"});
+  if(wnd)out.push({k:"Wind",v:sgn(windPtsIn(wnd.mph,b.spot.exposed),5,-4),t:windTextM(wnd,plan.fc&&plan.fc.gustMph)+(b.spot.exposed?"":", on sheltered water")});else out.push({k:"Wind",v:0,na:true,t:"No forecast for this day yet"});
+  if(plan.mode==="fresh"){}
+  else if(b.spot.tide!=="none"&&st)out.push({k:"Tide",v:sgn(tidePtsIn(st,b.spot.tide),14,6),t:tideText(st)+" at the inlet"});
   else out.push({k:"Tide",v:0,t:"Barely moves out in the lagoon. Wind sets the water level"});
-  if(plan.fc&&plan.fc.icw){var ic=String(plan.fc.icw);out.push({k:"Lagoon",v:/smooth/i.test(ic)?1:/light chop/i.test(ic)?0:-1,t:cap1(ic)+" on the intracoastal waters"});}
+  if(plan.mode!=="fresh"&&plan.fc&&plan.fc.icw){var ic=String(plan.fc.icw);out.push({k:"Lagoon",v:/smooth/i.test(ic)?1:/light chop/i.test(ic)?0:-1,t:cap1(ic)+" on the intracoastal waters"});}
   out.push({k:"Water",v:sgn(plan.pts.temp,4,-3),t:"About "+Math.round(plan.water.f)+"°F, typical for the month"});
   return commonFactors(plan,out);
 }
@@ -1626,12 +1717,13 @@ function renderNowMode(){
   var h="",tile=function(name,val,small){h+='<div class="tile"><dt>'+esc(name)+"</dt><dd>"+val+(small?"<small>"+esc(small)+"</small>":"")+"</dd></div>";};
   var g=dirDeg(o.windDir),mar=fc&&fc.marine||null;
   var windNow=isNum(o.windMph)?(g!=null?'<svg viewBox="0 0 12 12" class="wa" aria-hidden="true" style="transform:rotate('+(g+180)+'deg)"><path d="M6 0l4 6H7v6H5V6H2z"/></svg>':"")+esc(String(o.windDir||""))+" "+Math.round(o.windMph)+" mph":"No reading";
-  if(MODE==="inshore"){
+  if(MODE==="inshore"||MODE==="fresh"){
+    var frT=MODE==="fresh";
     tile("Wind",windNow,(isNum(o.gustMph)?"gusts "+Math.round(o.gustMph)+" · ":"")+String(o.windFrom||""));
-    tile(MD.inshore.icwWord||"Lagoon",fc&&fc.icw?esc(cap1(String(fc.icw))):"Not given","marine forecast, intracoastal waters");
+    if(frT)tile("Water","About "+(MD.fresh.climo||CLIMO)[ymd(keyOf(now))[1]-1]+"°F","typical for the month, not a reading");else tile(MD.inshore.icwWord||"Lagoon",fc&&fc.icw?esc(cap1(String(fc.icw))):"Not given","marine forecast, intracoastal waters");
     tile("Air",isNum(o.airF)?Math.round(o.airF)+"°F":"No reading",String(o.sky||""));
     var pc=o.pressureChange6h;tile("Pressure",isNum(o.pressureMb)?Math.round(o.pressureMb)+" mb":"No reading",isNum(pc)?(pc<=-1.5?"falling":pc>=1.5?"rising":"steady")+", "+(pc>0?"+":"")+pc.toFixed(1)+" in 6 h":"");
-    var st=tideAt(now);tile("Inlet tide",st?(st.rising?"Rising":"Falling"):"Not known",st?"next "+(st.next.hi?"high ":"low ")+fmtTime(st.next.t)+", ocean times":"");
+    var st=tideAt(now);if(frT)tile("Rain",fc&&isNum(fc.rainPct)?fc.rainPct+"%":"Not given","chance today");else tile("Inlet tide",st?(st.rising?"Rising":"Falling"):"Not known",st?"next "+(st.next.hi?"high ":"low ")+fmtTime(st.next.t)+", ocean times":"");
     tile("Storms",fc&&fc.storms?esc(String(fc.storms)):"Not given",fc&&isNum(fc.rainPct)?fc.rainPct+"% chance of rain":"");
   }else{
     tile("Wind",mar&&mar.near&&mar.near.kt?esc(zoneWind(mar.near)):windNow,mar&&mar.near&&mar.near.kt?"marine forecast, inside 20 nm":"at the coast");
@@ -1686,8 +1778,11 @@ function drawMapOff(host,plan){
   var ord='<ol class="mapord" aria-label="Areas in order of today\'s rating">'+plan.spots.map(function(o){var w=o.windows[0];return '<li><a href="#spot-'+o.spot.id+'" data-spot="'+o.spot.id+'"><span class="n '+tone(o.score)+'">'+o.spot.n+"</span><b>"+esc(o.spot.short)+"</b><span>"+esc(label(o.score)+(w&&!plan.past?", "+fmtRange(w.a,w.b):""))+"</span></a></li>";}).join("")+"</ol>";
   host.innerHTML='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="How far out each offshore area is from '+esc(lanes.map(function(L){return L[1];}).join(" and from "))+', with today\'s Gulf Stream distance, each area marked with its rating">'+g+"</svg>"+ord;
 }
+function drawMapFresh(host,plan){
+  host.innerHTML='<ol class="mapord" aria-label="Waters in order of today\'s rating">'+plan.spots.map(function(o){var w=o.windows[0];return '<li><a href="#spot-'+o.spot.id+'" data-spot="'+o.spot.id+'"><span class="n '+tone(o.score)+'">'+o.spot.n+"</span><b>"+esc(o.spot.short)+"</b><span>"+esc(label(o.score)+(w&&!plan.past?", "+fmtRange(w.a,w.b):""))+"</span></a></li>";}).join("")+"</ol>";
+}
 function renderSpotsMode(plan){
-  if(MODE==="offshore")drawMapOff($("#s-map"),plan);else drawMapIn($("#s-map"),plan);
+  if(MODE==="offshore")drawMapOff($("#s-map"),plan);else if(MODE==="fresh")drawMapFresh($("#s-map"),plan);else drawMapIn($("#s-map"),plan);
   $("#s-list").innerHTML=plan.spots.map(function(o,i){
     var sp=o.spot,w=o.windows[0],ca=caughtAt(sp),aff=(BOTTOM[sp.bottom]||{aff:{}}).aff;
     var fish=plan.species.filter(function(x){return x.p>=.3;}).map(function(x){return {x:x,v:x.p*(aff[x.sp.id]||.5)};}).filter(function(q){return q.v>=.2;}).sort(function(a,b){return b.v-a.v;}).slice(0,4).map(function(q){return fishLc(q.x.sp.name);});
@@ -1703,6 +1798,7 @@ function shortIcw(t){t=String(t||"").toLowerCase();return /^smooth/.test(t)?"Smo
 function fcTableMode(days){
   var D='<span aria-label="not forecast yet">&ndash;</span>',wt=function(w){return w&&isNum(w.mph)?esc(String(w.dir||""))+" "+Math.round(w.mph):"";};
   if(MODE==="inshore")return "<thead><tr><th>Day</th><th>Wind AM</th><th>Wind PM</th><th>"+(MD.inshore.icwWord||"Lagoon")+"</th><th>Rain</th><th>Storms</th></tr></thead><tbody>"+days.map(function(d){return "<tr><td>"+esc(wd(d.date)+" "+ymd(d.date)[2])+"</td><td>"+(wt(d.am)||D)+"</td><td>"+(wt(d.pm)||D)+"</td><td>"+(d.icw?esc(shortIcw(d.icw)):D)+"</td><td>"+(isNum(d.rainPct)?d.rainPct+"%":D)+"</td><td>"+(d.storms?esc(String(d.storms)):D)+"</td></tr>";}).join("")+"</tbody>";
+  if(MODE==="fresh")return "<thead><tr><th>Day</th><th>Wind AM</th><th>Wind PM</th><th>Rain</th><th>Storms</th></tr></thead><tbody>"+days.map(function(d){return "<tr><td>"+esc(wd(d.date)+" "+ymd(d.date)[2])+"</td><td>"+(wt(d.am)||D)+"</td><td>"+(wt(d.pm)||D)+"</td><td>"+(isNum(d.rainPct)?d.rainPct+"%":D)+"</td><td>"+(d.storms?esc(String(d.storms)):D)+"</td></tr>";}).join("")+"</tbody>";
   return "<thead><tr><th>Day</th><th>Wind</th><th>Seas, 0 to 20 nm</th><th>Seas, 20 to 60 nm</th><th>Wave period</th></tr></thead><tbody>"+days.map(function(d){var m=d.marine||{},n=m.near,f=m.off;return "<tr><td>"+esc(wd(d.date)+" "+ymd(d.date)[2])+"</td><td>"+(n&&n.kt?esc(zoneWind(n)):D)+"</td><td>"+(n&&n.seas?esc(zoneSeas(n)):D)+(n&&n.sca?" <b>SCA</b>":"")+"</td><td>"+(f&&f.seas?esc(zoneSeas(f)):D)+(f&&f.sca?" <b>SCA</b>":"")+"</td><td>"+(n&&n.sec?n.sec+" s":D)+"</td></tr>";}).join("")+"</tbody>";
 }
 
@@ -1719,6 +1815,7 @@ function weekCond(k){
   var fc=dayFc(k,state.now);if(!fc)return "Not forecast yet";
   if(MODE==="offshore"){var m=fc.marine,n=m&&m.near;if(!n)return "No marine forecast yet";return (n.seas?"Seas "+zoneSeas(n):"")+(n.kt?", "+zoneWind(n).replace(/, gusts.*$/,""):"")+(n.sca?". Small craft advisory":"");}
   var w=windShort(fc.am)+(fc.pm&&windShort(fc.pm)!==windShort(fc.am)?" to "+windShort(fc.pm):"")+(fc.am||fc.pm?" mph":"");
+  if(MODE==="fresh")return w||"Not forecast yet";
   if(MODE==="inshore")return w+(fc.icw?", "+shortIcw(fc.icw).toLowerCase():"");
   return (isNum(fc.surfFt)?fc.surfFt+" ft surf, ":"")+w+(fc.rip==="High"?". High rip risk":"");
 }
@@ -2088,7 +2185,7 @@ function tideText(st){var low=st.rising?st.fromPrev:st.toNext;if(low<.75)return 
 function lightText(t,s){return t<=s.rise+90*MIN?"First light and sunrise, "+fmtTime(s.rise):t>=s.set-100*MIN?"Runs into sunset, "+fmtTime(s.set):t<=s.rise+180*MIN?"Morning":t>=s.set-180*MIN?"Late afternoon":"Midday sun";}
 function windText(w,gust){var kd=windKind(w.dir);return String(w.dir)+" "+Math.round(w.mph)+" mph, "+(w.mph<=5?"light":kd==="offshore"?"off the land":kd==="onshore"?"onshore":"along the beach")+(isNum(gust)&&gust>w.mph+4?", gusts "+Math.round(gust):"");}
 function factors(plan){
-  if(plan.mode==="inshore")return factorsIn(plan);if(plan.mode==="offshore")return factorsOff(plan);
+  if(plan.mode==="inshore"||plan.mode==="fresh")return factorsIn(plan);if(plan.mode==="offshore")return factorsOff(plan);
   var out=[],b=plan.best,w=b.windows[0],s=plan.sun,mid=w?Math.round((w.a+w.b)/2/(10*MIN))*10*MIN:s.rise+HOUR,st=tideAt(mid);
   if(st){var tp=tidePts(st,b.spot.bottom,plan.hint),match=plan.hint&&((plan.hint==="outgoing"&&!st.rising)||(plan.hint==="incoming"&&st.rising));out.push({k:"Tide",v:sgn(tp,8,0),t:tideText(st)+(match?". Local reports favor this tide":"")});}
   out.push({k:"Light",v:sgn(lightPts(mid,s),6,-1),t:lightText(mid,s)});
@@ -2319,7 +2416,7 @@ function renderTackle(plan){
   $("#k-day").textContent=plan.idx===0?"today":wdLong(k);
   $("#k-rods").innerHTML=rods.map(function(r,i){return '<li><span class="r">'+(i+1)+"</span><div><b>"+esc(r.sp.name)+" on a "+esc(RIGS[r.sp.rig].short.toLowerCase())+"</b><span>"+esc(r.sp.bait)+'</span><span class="c">'+esc(r.sp.cast)+"</span>"+logLine(r.sp.id)+"</div></li>";}).join("")||'<li><span class="r">1</span><div><b>Pompano rig with shrimp</b><span>Nothing is in peak season, so fish small baits in the first trough and see what bites.</span></div></li>';
   var w=plan.best.windows[0],wm=w?(w.a+w.b)/2:plan.sun.rise,wn=wm<plan.sun.noon?plan.wAm:plan.wPm;
-  $("#k-sinker").textContent=MODE==="inshore"?"Weight: 1/8 to 1/4 oz jig heads on the flats, and 1/2 to 2 oz at the inlets when the tide runs hard.":MODE==="offshore"?"Weight: 4 to 8 oz on the reefs, more in a strong current. Keep a descending device rigged for the fish you release.":sinkerText(plan.surf,wn?wn.mph:null)+(plan.clarity.call==="dirty"?" Dirty water: use bright floats and more scent.":plan.clarity.call==="clean"?" Clean water: plain or pale floats, and longer leaders.":"");
+  $("#k-sinker").textContent=MODE==="fresh"?"Weight: 1/8 to 3/8 oz bullet weights for bass, a split shot or two under a float for specks and bream.":MODE==="inshore"?"Weight: 1/8 to 1/4 oz jig heads on the flats, and 1/2 to 2 oz at the inlets when the tide runs hard.":MODE==="offshore"?"Weight: 4 to 8 oz on the reefs, more in a strong current. Keep a descending device rigged for the fish you release.":sinkerText(plan.surf,wn?wn.mph:null)+(plan.clarity.call==="dirty"?" Dirty water: use bright floats and more scent.":plan.clarity.call==="clean"?" Clean water: plain or pale floats, and longer leaders.":"");
   var hints=modeFeed("hints")&&feedAgeH(state.now)<120?modeFeed("hints"):null,hl=[];
   if(hints){if(hints.bait)hl.push(String(hints.bait));if(hints.floats)hl.push(String(hints.floats));if(hints.where)hl.push(String(hints.where));if(hints.tide)hl.push("Reports rate the "+String(hints.tide)+" tide best.");}
   $("#k-hints-card").hidden=!hl.length;$("#k-hints").innerHTML=hl.map(function(x){return "<li>"+esc(x)+"</li>";}).join("");
@@ -2333,7 +2430,7 @@ function renderTackle(plan){
 }
 function renderCams(){
   var h=Object.keys(CAMS).filter(function(id){var m=CAMS[id].modes;return !m||m.indexOf(MODE)>=0;}).map(function(id){var c=CAMS[id];return '<li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 10.5l5-3v9l-5-3z"/></svg><div><b>'+esc(c.name)+"</b><span>"+esc(c.what)+'</span></div><a class="go" href="'+esc(c.url)+'" aria-label="'+esc("Open the "+c.name+" camera")+'">Open &#8599;</a></li>';}).join("");
-  if(!h)h='<li><div><span>No cameras are listed for this county yet.</span></div></li>';
+  if(!h)h='<li class="none"><span>'+(MODE==="fresh"?"No cameras cover these waters.":"No cameras are listed for this county yet.")+'</span></li>';
   $("#cams-today").innerHTML=h;$("#cams-spots").innerHTML=h;
 }
 function renderRigs(){
@@ -2357,8 +2454,8 @@ function renderReports(){
   $("#r-fc").innerHTML=days.length&&MODE!=="surf"?fcTableMode(days):days.length?"<thead><tr><th>Day</th><th>Wind AM</th><th>Wind PM</th><th>Surf</th><th>Rain</th><th>Rip</th></tr></thead><tbody>"+days.map(function(d){return "<tr><td>"+esc(wd(d.date)+" "+ymd(d.date)[2])+"</td><td>"+(wtxt(d.am)||DASH)+"</td><td>"+(wtxt(d.pm)||DASH)+"</td><td>"+(isNum(d.surfFt)?d.surfFt+" ft":DASH)+"</td><td>"+(isNum(d.rainPct)?d.rainPct+"%":DASH)+"</td><td>"+(d.rip?esc(String(d.rip)):DASH)+"</td></tr>";}).join("")+"</tbody>":"";
   var tx="";
   if(!days.length)tx='<p class="empty">No forecast is saved right now. Wind is in mph when it loads.</p>';
-  else{tx+=MODE==="inshore"?'<p class="fine">Wind in mph. "'+(MD.inshore.icwWord||"Lagoon")+'" is the marine forecast for the intracoastal waters. A dash means the forecast does not reach that far yet.</p>':MODE==="offshore"?'<p class="fine">Wind in knots, from the marine forecast for 0 to 20 nm. SCA marks a small craft advisory. A dash means the forecast does not reach that far yet.</p>':'<p class="fine">Wind in mph. Surf beyond the second day is estimated from the offshore sea forecast. The Weather Service gives rip current risk for today and tomorrow only. A dash means the forecast does not reach that far yet.</p>';
-    if(FEED.marine&&FEED.marine.summary)tx+="<p><b>Marine, in the Weather Service's words.</b> "+esc(FEED.marine.summary)+(Array.isArray(FEED.marine.advisories)&&FEED.marine.advisories.length?" <b>"+esc(FEED.marine.advisories.join(". "))+"</b>":" No advisories.")+"</p>";
+  else{tx+=MODE==="fresh"?'<p class="fine">Wind in mph, from the forecast for the coast. Inland lakes run a little calmer at night and breezier on sunny afternoons. A dash means the forecast does not reach that far yet.</p>':MODE==="inshore"?'<p class="fine">Wind in mph. "'+(MD.inshore.icwWord||"Lagoon")+'" is the marine forecast for the intracoastal waters. A dash means the forecast does not reach that far yet.</p>':MODE==="offshore"?'<p class="fine">Wind in knots, from the marine forecast for 0 to 20 nm. SCA marks a small craft advisory. A dash means the forecast does not reach that far yet.</p>':'<p class="fine">Wind in mph. Surf beyond the second day is estimated from the offshore sea forecast. The Weather Service gives rip current risk for today and tomorrow only. A dash means the forecast does not reach that far yet.</p>';
+    if(MODE!=="fresh"&&FEED.marine&&FEED.marine.summary)tx+="<p><b>Marine, in the Weather Service's words.</b> "+esc(FEED.marine.summary)+(Array.isArray(FEED.marine.advisories)&&FEED.marine.advisories.length?" <b>"+esc(FEED.marine.advisories.join(". "))+"</b>":" No advisories.")+"</p>";
     if(FEED.radar&&FEED.radar.summary)tx+="<p><b>Storms.</b> "+esc(FEED.radar.summary)+"</p>";
     if(Array.isArray(FEED.problems)&&FEED.problems.length)tx+='<p class="fine">Gaps in the last check: '+esc(FEED.problems.join("; "))+".</p>";}
   $("#r-text").innerHTML=tx;

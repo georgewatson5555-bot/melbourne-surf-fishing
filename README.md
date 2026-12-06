@@ -61,3 +61,7 @@ Brevard is built into `index.html`, `tides.js`, `modes.js` and `curated.json`. A
 ## Reports are never empty
 
 Each county has a `curated-<id>.json` with hand-written summaries of local reports and catches, each linked to its source. Reports are shown for five weeks. When a county has no report that recent, the Local reports and Catch report cards show a season guide for the month, labelled as a guide and not a report.
+
+## Kinds of fishing
+
+Every live county has four modes: Surf, Inshore, Offshore and Fresh. Species, rigs, scoring and the page text for inshore, offshore and freshwater live in `modes.js` and are shared. Each county pack (`county-<id>.js`) supplies only its own spots, titles, offshore inlets (`lanes`, matched by name to the Weather Service's Gulf Stream list) and a few text overrides (`dom`) for tide notes, inlet safety and regional rules. Freshwater has no tide in its rating and uses the coast's wind and rain forecast.

@@ -1,4 +1,4 @@
-/* Inshore and offshore content for Brevard Surf Fishing. The page reads window.MSF_MODES; surf mode keeps its own data in index.html.
+/* Inshore, offshore and freshwater content for Brevard Surf Fishing. The page reads window.MSF_MODES; surf mode keeps its own data in index.html.
    Rules were checked against FWC and NOAA Fisheries on 2026-12-05. Update them, and the "checked" dates in index.html, when they change. */
 window.MSF_MODES = {
   inshore: {
@@ -189,7 +189,91 @@ window.MSF_MODES = {
   },
 
   /* rigs added to the page's rig list; "modes" says which modes show them */
+  fresh: {
+    title: "Brevard Freshwater Fishing",
+    sub: "The St. Johns River, its lakes and the Stick Marsh",
+    where: "On fresh water",
+    mapTitle: "The waters",
+    mapSub: "in order of today's rating",
+    spotWord: "Spot details",
+    /* typical lake water temperature by month, F */
+    climo: [62, 64, 69, 75, 80, 84, 86, 86, 84, 78, 70, 64],
+    base: { bass: 1, crappie: .9, bluegill: .8, redear: .7, catfish: .7, sunshine: .5, shad: .5 },
+    bottom: {
+      lake: { label: "open lake with grass and pads", aff: { bass: 1, crappie: 1, bluegill: .9, redear: .9, catfish: .7, sunshine: .4, shad: .1 } },
+      river: { label: "river channel, bends and creek mouths", aff: { bass: .9, crappie: .7, bluegill: .8, redear: .6, catfish: 1, sunshine: 1, shad: 1 } },
+      marsh: { label: "flooded marsh and reservoir", aff: { bass: 1, crappie: .8, bluegill: .9, redear: .8, catfish: .6, sunshine: .2, shad: 0 } },
+      canal: { label: "canal, pond or spillway", aff: { bass: .9, crappie: .4, bluegill: .8, redear: .6, catfish: .9, sunshine: .3, shad: 0 } }
+    },
+    spots: [
+      { n: 1, id: "fw-shad", name: "St. Johns River, State Road 46 to State Road 50", short: "Upper St. Johns", town: "West of Mims and Titusville", bottom: "river", tide: "none", exposed: true, how: "boat, kayak or wading the sandbars",
+        what: "The winding upper river along the county's western edge. American shad run here from December into March, with sunshine bass, largemouth, specks and catfish in the bends.",
+        tip: "For shad, swing a small bright jig or dart on light line through the deeper outside bends. Low, clear water fishes best.",
+        access: "Ramps sit by the State Road 46 and State Road 50 bridges. Check the river level first: ramps close in floods.", fac: { r: "u", s: "u", w: "u" },
+        url: "https://myfwc.com/fishing/freshwater/sites-forecasts/", urlText: "FWC freshwater forecasts", q: "St Johns River State Road 46 bridge, Mims, FL" },
+      { n: 2, id: "fw-fox", name: "Fox Lake and South Lake", short: "Fox Lake", town: "Titusville", bottom: "lake", tide: "none", exposed: false, how: "bank, dock or small boat",
+        what: "Two connected lakes on the west side of Titusville, reached from Fox Lake Park. Largemouth bass, bluegill, shellcracker, specks and catfish.",
+        tip: "Easy bank and dock fishing for bream with worms or crickets. Work the grass edges for bass at first light.",
+        access: "Fox Lake Park is a county park with a boat ramp.", fac: { r: "u", s: "u", w: "u" },
+        q: "Fox Lake Park, Titusville, FL" },
+      { n: 3, id: "fw-poinsett", name: "Lake Poinsett", short: "Lake Poinsett", town: "West of Cocoa and Rockledge", bottom: "lake", tide: "none", exposed: true, how: "boat",
+        what: "A wide, shallow lake on the St. Johns. Largemouth bass along the grass, specks in open water through the winter, and bream and catfish.",
+        tip: "Drift or slow-troll minnows and small jigs over the deeper middle for specks. It gets rough fast in wind.",
+        access: "Ramps off State Road 520 and at the end of Lake Poinsett Road.", fac: { r: "u", s: "u", w: "u" },
+        q: "Lake Poinsett, Cocoa, FL" },
+      { n: 4, id: "fw-washington", name: "Lake Washington", short: "Lake Washington", town: "West Melbourne", bottom: "lake", tide: "none", exposed: true, how: "boat, with some bank fishing at the park",
+        what: "Melbourne's home lake, with the St. Johns flowing through it. Largemouth bass, specks, bluegill, shellcracker and catfish.",
+        tip: "Fish the river mouths at the south and north ends, where current brings bait. Specks school in the deeper middle in winter.",
+        access: "Lake Washington Park, at the end of Lake Washington Road, has the ramp.", fac: { r: "u", s: "u", w: "u" },
+        q: "Lake Washington Park, Melbourne, FL" },
+      { n: 5, id: "fw-forks", name: "Three Forks Marsh and Sawgrass Lake", short: "Three Forks Marsh", town: "West of Palm Bay", bottom: "marsh", tide: "none", exposed: true, how: "small boat, kayak or the levee bank",
+        what: "Flooded marsh at the head of the St. Johns, reached from the recreation area at the west end of Malabar Road. Largemouth bass, bream and specks in the canals and open marsh.",
+        tip: "Work a weedless frog or a Texas-rigged worm through the pads and along the levee canals.",
+        access: "The Thomas O. Lawton Recreation Area has the ramp and levee access.", fac: { r: "u", s: "u", w: "u" },
+        q: "Thomas O. Lawton Recreation Area, Palm Bay, FL" },
+      { n: 6, id: "fw-stick", name: "Stick Marsh and Farm 13", short: "Stick Marsh", town: "Fellsmere, at the county line", bottom: "marsh", tide: "none", exposed: true, how: "boat",
+        what: "A 6,500-acre reservoir of flooded timber and farm fields on the Brevard and Indian River line, famous for numbers of bass and for winter specks.",
+        tip: "Every bass goes back here. Fish plastic worms and lipless crankbaits along the old canals and submerged levees.",
+        access: "Ramp at the end of Fellsmere Grade Road, shared with Headwaters Lake next door. Run slowly: stumps are everywhere.", fac: { r: "u", s: "u", w: "u" },
+        url: "https://myfwc.com/fishing/freshwater/regulations/special/", urlText: "Special rules", q: "Stick Marsh boat ramp, Fellsmere, FL" }
+    ],
+    species: [
+      { id: "bass", name: "Largemouth bass", role: "pred", months: [.9, 1, 1, .9, .8, .6, .5, .5, .6, .8, .9, .9], temp: [50, 60, 82, 90], dirty: .8, rough: 1, flat: 1, rig: "texas",
+        bait: "A Texas-rigged plastic worm, a weedless frog over pads, a lipless crankbait, or a live wild shiner under a float.", baitShort: "a plastic worm or a live shiner",
+        cast: "Grass lines, pads, reeds, docks and canal mouths. Big females move shallow to spawn from winter into spring.", keep: "5 a day, and only one may be 16 in. or longer. Release only at the Stick Marsh, Headwaters and Kenansville lakes." },
+      { id: "crappie", name: "Speckled perch", role: "pred", months: [1, 1, .9, .6, .4, .3, .2, .2, .3, .6, .9, 1], temp: [45, 52, 70, 78], dirty: .7, rough: 1, flat: 1, rig: "bobber",
+        bait: "Live minnows or a 1/16 oz jig, drifted or slow-trolled over deeper water, then fished under a float by pads and reeds when they spawn.", baitShort: "minnows or a small jig",
+        cast: "Open water over the deeper basins in winter. Pads, reeds and brush when they move in to spawn.", keep: "25 a day. On Lake Okeechobee, under 10 in. goes back." },
+      { id: "bluegill", name: "Bluegill", role: "bottom", months: [.4, .5, .7, .9, 1, 1, .9, .8, .7, .6, .5, .4], temp: [60, 70, 88, 92], dirty: .8, rough: 1, flat: 1, rig: "bobber",
+        bait: "Crickets, worms or grass shrimp under a small float, or a tiny popping bug on a fly rod.", baitShort: "crickets or worms",
+        cast: "Sandy shallows, pads and dock shade. They bed in groups from spring through summer.", keep: "50 bream a day, all kinds together." },
+      { id: "redear", name: "Shellcracker", role: "bottom", months: [.4, .5, .8, 1, 1, .8, .6, .5, .5, .5, .4, .4], temp: [60, 68, 86, 90], dirty: .8, rough: 1, flat: 1, rig: "bobber",
+        bait: "Red worms or grass shrimp fished on or near the bottom.", baitShort: "red worms on the bottom",
+        cast: "Shell and sand bottom in a little deeper water than bluegill. They bed in spring around the full moons.", keep: "50 bream a day, all kinds together." },
+      { id: "catfish", name: "Catfish", role: "bottom", months: [.6, .6, .7, .8, .9, 1, 1, 1, .9, .8, .7, .6], temp: [55, 65, 90, 95], dirty: 1, rough: 1, flat: 1, rig: "freshbottom",
+        bait: "Cut bait, chicken liver, worms or stink bait on the bottom. They bite best in the evening and after dark.", baitShort: "cut bait on the bottom",
+        cast: "River bends, deep holes, canal mouths and below spillways.", keep: "No statewide bag limit on channel catfish outside Fish Management Areas. Check the water you fish." },
+      { id: "sunshine", name: "Sunshine and striped bass", role: "pred", months: [.9, .9, .8, .6, .4, .3, .2, .2, .3, .5, .7, .9], temp: [45, 52, 72, 80], dirty: .7, rough: 1, flat: 1, rig: "smalljig",
+        bait: "Live shad or shiners, or a small white jig or spoon worked through schooling fish.", baitShort: "live shad or a white jig",
+        cast: "River bends, bridge pilings and creek mouths with current. Watch for birds over bait in the cool months.", keep: "20 a day together, and only 6 may be 24 in. or longer." },
+      { id: "shad", name: "American shad", role: "pred", months: [1, 1, .7, .2, 0, 0, 0, 0, 0, 0, .2, .7], temp: [50, 55, 70, 75], dirty: .5, rough: 1, flat: 1, rig: "smalljig",
+        bait: "A shad dart, a tiny spoon or a small bright fly on light line. They do not take bait.", baitShort: "a shad dart or tiny spoon",
+        cast: "The outside bends and deeper runs of the upper St. Johns, December into March.", keep: "10 a day, by hook and line only." }
+    ]
+  },
   rigs: {
+    texas: { name: "Texas rig", short: "Weedless worm rig", use: "Bass in grass, pads and wood. The hook point hides in the worm, so it comes through cover without snagging.", h: 246, modes: ["fresh"],
+      segs: [[8, 196, "main"]],
+      items: [{ y: 14, k: "", t: "15 to 20 lb fluorocarbon,|or braid in heavy cover" }, { y: 120, k: "egg", dx: 10, t: "Bullet weight, 1/8 to 3/8 oz,|sliding on the line" }, { y: 198, k: "hookbait", dx: 14, t: "3/0 to 5/0 worm hook with|the point buried in the worm" }] },
+    bobber: { name: "Float rig", short: "Float rig", use: "Specks with minnows, bream with crickets or worms. Set the float so the bait hangs just above the cover.", h: 262, modes: ["fresh"],
+      segs: [[8, 58, "main"], [86, 226, "ldr"]],
+      items: [{ y: 14, k: "", t: "4 to 8 lb line" }, { y: 72, k: "cork", dx: 10, t: "Small slip float or|clip-on bobber" }, { y: 150, k: "", t: "One or two split shot,|a foot above the hook" }, { y: 228, k: "hookbait", dx: 14, t: "#4 to #8 hook with a minnow,|cricket or worm" }] },
+    freshbottom: { name: "Bottom rig", short: "Bottom rig", use: "Catfish and shellcracker on the bottom. The sliding weight lets a fish take line without feeling it.", h: 266, modes: ["fresh"],
+      segs: [[8, 120, "main"], [128, 224, "ldr"]],
+      items: [{ y: 14, k: "", t: "Main line, 10 to 20 lb" }, { y: 96, k: "egg", dx: 10, t: "Egg sinker, 1/4 to 1 oz,|sliding on the main line" }, { y: 124, k: "swivel", t: "Bead, then a swivel" }, { y: 176, k: "", t: "12 to 18 in. of leader" }, { y: 226, k: "hookbait", dx: 14, t: "1/0 to 4/0 circle hook with|cut bait, liver or worms" }] },
+    smalljig: { name: "Small jig or dart", short: "Small jig", use: "Shad, specks and sunshine bass. Cast across the current and let it swing, or count it down and work it slowly.", h: 246, modes: ["fresh"],
+      segs: [[8, 196, "main"]],
+      items: [{ y: 14, k: "", t: "4 to 8 lb line" }, { y: 198, k: "lure", dx: 10, dy: 14, t: "1/16 to 1/8 oz jig, shad dart|or tiny spoon" }] },
     popcork: { name: "Popping cork rig", short: "Popping cork", use: "Trout, redfish and snook over grass. Pop the cork so it sounds like feeding fish.", h: 262, modes: ["inshore"],
       segs: [[8, 58, "main"], [86, 226, "ldr"]],
       items: [{ y: 14, k: "", t: "10 to 15 lb braid" }, { y: 72, k: "cork", dx: 10, t: "Popping cork, clipped on|so it slides off easily" }, { y: 150, k: "", t: "18 to 30 in. of 20 to 25 lb|fluorocarbon" }, { y: 228, k: "hookbait", dx: 14, t: "1/0 circle hook with live|shrimp, or a light jig head" }] },
