@@ -47,6 +47,37 @@
    "towns": [],
    "url": "https://www.sitd.us/week-of-november-30-a-variety-of-species-caught-but-in-small-numbers",
    "mode": "surf"
+  },
+  {
+   "mode": "inshore",
+   "date": "2026-12-03",
+   "source": "Coastal Angler",
+   "title": "Sebastian Inlet to Eau Gallie Cswy. – December 2026",
+   "url": "https://coastalanglermag.com/sebastian-inlet-to-eau-gallie-cswy-december-2026/",
+   "species": [
+    "snook",
+    "flounder",
+    "trout",
+    "pompano"
+   ],
+   "towns": [
+    "Sebastian Inlet State Park",
+    "Indian River Lagoon"
+   ],
+   "summary": "Capt. Glyn Austin expects a steady snook bite while the weather holds, with fewer big snook and redfish than earlier in the fall. Flounder sit on the rocks and in the jigging area at Sebastian Inlet, and live finger mullet or mud minnows on the slower tides take the bigger ones. At first light the deeper edges of the spoil islands hold trout, flounder and ladyfish."
+  },
+  {
+   "date": "2026-12-02",
+   "source": "Coastal Angler",
+   "species": [
+    "kingfish",
+    "mackerel"
+   ],
+   "summary": "Capt. Terry Wildey's December outlook: as the ocean cools into the 70s, big kingfish work the beach, the color changes and the 60-ft reefs, best on large live baits such as threadfins and blue runners. Spanish mackerel school from the beach out to 50 or 60 feet. Triggerfish bite on the 65 to 85 ft reefs, cobia can come up behind the boat there, and the 80 to 90 ft reefs hold mangrove, mutton and lane snapper. Fronts bring dirty water and big swells.",
+   "title": "Sebastian Inshore – December 2026",
+   "towns": [],
+   "url": "https://coastalanglermag.com/sebastian-area-december-2026/",
+   "mode": "offshore"
   }
  ],
  "catches": {

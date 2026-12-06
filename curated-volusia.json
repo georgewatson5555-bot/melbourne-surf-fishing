@@ -27,6 +27,33 @@
    "towns": [],
    "url": "https://coastalanglermag.com/ponce-inlet-backwaters-forecast-december-2026/",
    "mode": "surf"
+  },
+  {
+   "date": "2026-12-02",
+   "source": "Coastal Angler",
+   "species": [
+    "black drum",
+    "snook"
+   ],
+   "summary": "Capt. Jamie Thrappas says December and January bring the biggest black drum around Ponce Inlet, feeding on the bottom near the rocks. Blue crab is his first choice, then shrimp, fiddler crabs, sand fleas or cut bait, and he likes the top of the tide as it turns to go out. Snook are worth a try on outgoing water after dark until the season closes mid-month.",
+   "title": "Ponce Inlet & Backwaters Forecast: December 2026",
+   "towns": [],
+   "url": "https://coastalanglermag.com/ponce-inlet-backwaters-forecast-december-2026/",
+   "mode": "inshore"
+  },
+  {
+   "date": "2026-11-23",
+   "source": "Capt. Nathaniel Lemmon",
+   "species": [
+    "redfish",
+    "trout",
+    "black drum"
+   ],
+   "summary": "Mosquito Lagoon and the Indian River Lagoon have fished well for weeks despite more than 20 inches of rain around New Smyrna Beach. Redfish are the main catch, with most trips landing 15 to 20 and a few more than 30, and they should school tighter in December as the water clears. Trout are mixed in, black drum schools are forming, and snook gather in shallow water in December and January.",
+   "title": "New Smyrna Beach area fishing report",
+   "towns": [],
+   "url": "https://www.floridasightfishing.com/report.htm",
+   "mode": "inshore"
   }
  ],
  "catches": {

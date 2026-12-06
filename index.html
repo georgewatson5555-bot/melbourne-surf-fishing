@@ -1358,7 +1358,7 @@ if(CO&&CO.surf){
   SPOTS=CO.surf.spots;
   Object.keys(CO.surf.bottoms||{}).forEach(function(k){BOTTOM[k]=CO.surf.bottoms[k];});
   Object.keys(CO.surf.cams||{}).forEach(function(k){CAMS[k]=CO.surf.cams[k];});
-  Object.keys(CAMS).forEach(function(k){if(!(CO.surf.cams||{})[k]&&(!CAMS[k].modes||CAMS[k].modes.indexOf("surf")>=0))CAMS[k].modes=(CAMS[k].modes||["surf","inshore","offshore"]).filter(function(m){return m!=="surf";});});
+  Object.keys(CAMS).forEach(function(k){if(!(CO.surf.cams||{})[k])delete CAMS[k];});
   SPOT_CAMS=CO.surf.spotCams||{};
 }
 /* Facilities on a spot card. fac: r restrooms, s showers, w water fountain; "y" yes, "n" no, "u" not confirmed (the park owner's page doesn't say). Checked 2026-12-06. */
@@ -1420,7 +1420,9 @@ var RIGS={
 
 
 /* ---------- fishing modes: surf, inshore and offshore (data in modes.js) ---------- */
-var MD=(CO?CO.modes:window.MSF_MODES)||{},MODE="surf",MPH_KT=1/1.15078,MODE_SETS={};
+var MD=window.MSF_MODES||{};
+if(CO){(function(){var base=window.MSF_MODES||{},o={rigs:base.rigs,rigModes:base.rigModes},cm=CO.modes||{};Object.keys(cm).forEach(function(m){if(!base[m])return;var d={},k;for(k in base[m])d[k]=base[m][k];for(k in cm[m])d[k]=cm[m][k];o[m]=d;});MD=o;})();}
+var MODE="surf",MPH_KT=1/1.15078,MODE_SETS={};
 /* runs once at start-up, after every table above and below has been built */
 function modeSetup(){
   MODE_SETS={surf:{spots:SPOTS,species:SPECIES,base:BASE,bottom:BOTTOM}};
@@ -1478,6 +1480,8 @@ function seasPts(b){return b==null?0:b<=2?18:b<=3?10:b<=4?-2:b<=5?-16:b<=6?-28:-
 function windPtsOff(kt){return kt==null?0:kt<=10?6:kt<=15?1:kt<=20?-10:kt<=25?-22:-32;}
 function eastWind(dir){var g=dirDeg(dir);return g!=null&&g>=30&&g<=150;}
 function hourWind(t){if(!FEED||!Array.isArray(FEED.hours))return null;var best=null,bd=Infinity;FEED.hours.forEach(function(h){var d=Math.abs(h.t-t);if(d<bd){bd=d;best=h;}});return best&&bd<=90*MIN?best:null;}
+function offLanes(){return (MD.offshore&&MD.offshore.lanes)||[["canaveral","Port Canaveral",32,"off the Cape"],["sebastian","Sebastian Inlet",26,"off Sebastian"]];}
+function streamBits(){return offLanes().map(function(L){var n=streamNm(L[1]);return n==null?"":n+" nm "+(L[3]||"off "+L[1]);}).filter(Boolean);}
 function streamNm(from){var g=FEED&&FEED.gulfStream;if(!g||!Array.isArray(g.list))return null;var r=g.list.filter(function(x){return x.from===from;})[0];return r?r.nm:null;}
 function rangeTxt(r,u){if(!r)return "";return r[0]===0?r[1]+" "+u+" or less":(r[0]===r[1]?r[0]:r[0]+" to "+r[1])+" "+u;}
 function zoneSeas(z){return z&&z.seas?rangeTxt(z.seas,"ft")+(z.occ?", at times "+z.occ:""):"";}
@@ -1511,7 +1515,7 @@ function planInshore(k,now){
   var wAm=fc&&fc.am&&isNum(fc.am.mph)?fc.am:null,wPm=fc&&fc.pm&&isNum(fc.pm.mph)?fc.pm:wAm;if(!wAm)wAm=wPm;
   var cap=null,warn=[],wmax=Math.max(wAm?wAm.mph:0,wPm?wPm.mph:0);
   if(storms==="high"){cap=45;warn.push("Lightning risk is high. Get off the water when storms build.");}else if(storms==="moderate"||storms==="possible")warn.push("Thunderstorms are possible. Watch the sky and the radar.");
-  if(wmax>25)cap=20;else if(wmax>18)warn.push("Strong wind: the open lagoon will be rough. Fish a sheltered shoreline or a bridge.");
+  if(wmax>25)cap=20;else if(wmax>18)warn.push("Strong wind: open water will be rough. Fish a sheltered shoreline or a bridge.");
   alertsWarn(idx,now,warn);
   var tt0=spanTimes(k,now,idx,s),times=tt0.times;
   var common=times.map(function(t){return lightPts(t,s)+sp0.tempP+sp0.repP+sp0.presP+rainP;});
@@ -1524,7 +1528,7 @@ function planInshore(k,now){
   var plan={mode:"inshore",k:k,idx:idx,sun:s,fc:fc,times:times,spots:spots,best:spots[0],score:spots[0].score,conf:wAm?"full":"tide",past:tt0.past,species:sp0.species,water:wt,clarity:{call:"unknown",why:""},warn:warn,wAm:wAm,wPm:wPm,surf:null,pres:sp0.pres,bite:sp0.bite,hint:"",rep:sp0.rep,rip:"",storms:storms,my:sp0.my,pts:{temp:sp0.tempP,clar:0,rep:sp0.repP,pres:sp0.presP}};
   var bits=[],b0=spots[0],w0=b0.windows[0];
   if(wAm)bits.push("Wind "+String(wAm.dir||"")+" "+Math.round(wAm.mph)+" mph in the morning"+(wPm&&(Math.round(wPm.mph)!==Math.round(wAm.mph)||wPm.dir!==wAm.dir)?", "+String(wPm.dir||"")+" "+Math.round(wPm.mph)+" in the afternoon":""));
-  if(fc&&fc.icw)bits.push(cap1(String(fc.icw))+" on the lagoon");
+  if(fc&&fc.icw)bits.push(cap1(String(fc.icw))+" on the "+(MD.inshore.icwWord||"Lagoon").toLowerCase());
   var st=tideAt(w0?(w0.a+w0.b)/2:s.rise+HOUR);if(b0.spot.tide!=="none"&&st)bits.push(tideText(st)+" at the inlet");
   plan.line=bits.length?bits.join(". ")+".":"No wind forecast for this day yet, so the rating uses light, the season and the inlet tide.";
   plan.confText="Scored for "+b0.spot.short+" at the middle of the best window. "+(wAm?"":"No wind forecast this far out, so wind is left out. ")+"The lagoon has no water-temperature reading here, so the rating uses the typical temperature for the month.";
@@ -1555,7 +1559,7 @@ function planOffshore(k,now){
     var extra=Math.round((spotFit(sp,sp0.species)-.45)*12);if(sp0.my.spots[sp.id])extra+=6;if(sp0.rep.towns.indexOf(sp.town)>=0)extra+=3;
     var sc=times.map(function(t){
       var hw=hourWind(t),kt=hw&&isNum(hw.mph)?Math.round(hw.mph*MPH_KT):ktDay;if(kt!=null&&ktDay!=null)kt=Math.max(kt,ktDay-5);
-      var inl=0;if(sp.inlet==="sebastian"){var st=tideAt(t);if(st&&!st.rising&&eastWind(hw?hw.dir:(z&&z.dir))&&(kt||0)>=13)inl=-10;}
+      var inl=0;if(sp.inlet==="sebastian"||sp.bar){var st=tideAt(t);if(st&&!st.rising&&eastWind(hw?hw.dir:(z&&z.dir))&&(kt||0)>=13)inl=-10;}
       var v=clamp(Math.round(34+Math.round(lightPts(t,s)/2)+sP+windPtsOff(z?kt:null)+sp0.tempP+sp0.repP+Math.round(sp0.presP/2)+extra+inl),0,100);
       if(cap!=null)v=Math.min(v,cap);return zc!=null?Math.min(v,zc):v;});
     var w=findWindows(times,sc);
@@ -1565,7 +1569,7 @@ function planOffshore(k,now){
   var bits=[];
   if(near&&near.seas)bits.push("Seas "+zoneSeas(near)+" inside 20 nm"+(off&&off.seas?", "+zoneSeas(off)+" farther out":""));
   if(near&&near.kt)bits.push("Wind "+zoneWind(near));
-  var nc=streamNm("Port Canaveral"),ns=streamNm("Sebastian Inlet");if(nc!=null||ns!=null)bits.push("Gulf Stream "+(nc!=null?nc+" nm off the Cape":"")+(nc!=null&&ns!=null?", ":"")+(ns!=null?ns+" nm off Sebastian":""));
+  var sb=streamBits();if(sb.length)bits.push("Gulf Stream "+sb.join(", "));
   plan.line=mar?bits.join(". ")+".":"No marine forecast for this day yet, so the rating uses light and the season only.";
   plan.confText="Scored for "+spots[0].spot.short+" at the middle of the best window, from the marine forecast for "+(spots[0].spot.bottom==="stream"?"both zones, since the run out crosses the inside one":"0 to 20 nautical miles")+". Seas and wind change fast, so read the latest forecast before you leave the dock.";
   CACHE.set(ck,plan);return plan;
@@ -1624,7 +1628,7 @@ function renderNowMode(){
   var windNow=isNum(o.windMph)?(g!=null?'<svg viewBox="0 0 12 12" class="wa" aria-hidden="true" style="transform:rotate('+(g+180)+'deg)"><path d="M6 0l4 6H7v6H5V6H2z"/></svg>':"")+esc(String(o.windDir||""))+" "+Math.round(o.windMph)+" mph":"No reading";
   if(MODE==="inshore"){
     tile("Wind",windNow,(isNum(o.gustMph)?"gusts "+Math.round(o.gustMph)+" · ":"")+String(o.windFrom||""));
-    tile("Lagoon",fc&&fc.icw?esc(cap1(String(fc.icw))):"Not given","marine forecast, intracoastal waters");
+    tile(MD.inshore.icwWord||"Lagoon",fc&&fc.icw?esc(cap1(String(fc.icw))):"Not given","marine forecast, intracoastal waters");
     tile("Air",isNum(o.airF)?Math.round(o.airF)+"°F":"No reading",String(o.sky||""));
     var pc=o.pressureChange6h;tile("Pressure",isNum(o.pressureMb)?Math.round(o.pressureMb)+" mb":"No reading",isNum(pc)?(pc<=-1.5?"falling":pc>=1.5?"rising":"steady")+", "+(pc>0?"+":"")+pc.toFixed(1)+" in 6 h":"");
     var st=tideAt(now);tile("Inlet tide",st?(st.rising?"Rising":"Falling"):"Not known",st?"next "+(st.next.hi?"high ":"low ")+fmtTime(st.next.t)+", ocean times":"");
@@ -1633,8 +1637,8 @@ function renderNowMode(){
     tile("Wind",mar&&mar.near&&mar.near.kt?esc(zoneWind(mar.near)):windNow,mar&&mar.near&&mar.near.kt?"marine forecast, inside 20 nm":"at the coast");
     tile("Seas, 0 to 20 nm",mar&&mar.near&&mar.near.seas?esc(zoneSeas(mar.near)):"Not given",mar&&mar.near&&mar.near.period?mar.near.period:"");
     tile("Seas, 20 to 60 nm",mar&&mar.off&&mar.off.seas?esc(zoneSeas(mar.off)):"Not given",mar&&mar.off&&mar.off.period?mar.off.period:"");
-    var nc=streamNm("Port Canaveral"),ns=streamNm("Sebastian Inlet");
-    tile("Gulf Stream",nc!=null?nc+" nm":ns!=null?ns+" nm":"Not given",(nc!=null?"east of Port Canaveral":"")+(ns!=null?(nc!=null?", ":"")+ns+" nm off Sebastian":""));
+    var sb=streamBits(),L0=offLanes()[0],n0=streamNm(L0[1]);
+    tile("Gulf Stream",n0!=null?n0+" nm":sb.length?sb[0].replace(/ nm .*/," nm"):"Not given",n0!=null?["east of "+L0[1]].concat(sb.slice(1)).join(", "):sb.join(", "));
     var nz=mar&&mar.near,fz=mar&&mar.off,sl=stormLevel(fc);
     tile("Advisory",nz&&nz.sca?"Small craft advisory":fz&&fz.sca?"Advisory past 20 nm":(nz&&nz.scec)||(fz&&fz.scec)?"Use caution":mar?"None":"Not given",nz&&nz.sca?"stay in port":fz&&fz.sca?"stay inside 20 nm":"marine forecast, today");
     tile("Storms",sl?esc(cap1(sl)):mar||fc?"None":"Not given",fc&&isNum(fc.rainPct)?fc.rainPct+"% chance of rain at the coast":"");
@@ -1654,33 +1658,33 @@ function drawMapIn(host,plan){
   plan.spots.forEach(function(x){by[x.spot.id]=x;});
   var xm=Math.round(W*.30),xl=xm+30,xb=xl+12,yOf=function(i){return top+gap*i;},iOf=function(id){for(var i=0;i<n;i++)if(SPOTS[i].id===id)return i;return -1;};
   g+='<rect width="'+xm+'" height="'+H+'" fill="var(--land)"/><rect x="'+xm+'" width="'+(xl-xm)+'" height="'+H+'" fill="var(--water)"/><rect x="'+xl+'" width="'+(xb-xl)+'" height="'+H+'" fill="var(--land)"/><rect x="'+xb+'" width="'+(W-xb)+'" height="'+H+'" fill="var(--water)" opacity=".5"/>';
-  ["jettypark","sebinside"].forEach(function(id){var i=iOf(id);if(i>=0)g+='<rect x="'+(xl-1)+'" y="'+(yOf(i)+12)+'" width="'+(xb-xl+2)+'" height="9" fill="var(--water)"/>';});
+  (MD.inshore.mapCuts||["jettypark","sebinside"]).forEach(function(id){var i=iOf(id);if(i>=0)g+='<rect x="'+(xl-1)+'" y="'+(yOf(i)+12)+'" width="'+(xb-xl+2)+'" height="9" fill="var(--water)"/>';});
   SPOTS.forEach(function(sp,i){if(sp.bottom==="bridge"){var y=yOf(i)+16;g+='<line x1="'+(xm-8)+'" x2="'+(xb+3)+'" y1="'+y+'" y2="'+y+'" class="road"/>';}});
   g+='<line x1="'+xm+'" x2="'+xm+'" y1="0" y2="'+H+'" class="shore"/><line x1="'+xl+'" x2="'+xl+'" y1="0" y2="'+H+'" class="shore"/><line x1="'+xb+'" x2="'+xb+'" y1="0" y2="'+H+'" class="shore"/>';
-  [["mosquito","OAK HILL"],["banana","COCOA"],["eaugallie","EAU GALLIE"],["melbcswy","MELBOURNE"],["longpoint","GRANT"],["sebinside","SEBASTIAN"],["wabasso","WABASSO"]].forEach(function(l){var i=iOf(l[0]);if(i>=0)g+='<text x="'+(xm-8)+'" y="'+(yOf(i)+4)+'" class="town" text-anchor="end">'+l[1]+"</text>";});
+  (MD.inshore.mapTowns||[["mosquito","OAK HILL"],["banana","COCOA"],["eaugallie","EAU GALLIE"],["melbcswy","MELBOURNE"],["longpoint","GRANT"],["sebinside","SEBASTIAN"],["wabasso","WABASSO"]]).forEach(function(l){var i=iOf(l[0]);if(i>=0)g+='<text x="'+(xm-8)+'" y="'+(yOf(i)+4)+'" class="town" text-anchor="end">'+l[1]+"</text>";});
   g+='<text x="'+(W-8)+'" y="'+(H-8)+'" class="sea" text-anchor="end">ATLANTIC OCEAN</text><path d="M12 34v-20m-4 6l4-6 4 6" fill="none" stroke="var(--ink2)" stroke-width="1.2"/><text x="12" y="10" class="way" text-anchor="middle">N</text>';
   SPOTS.forEach(function(sp,i){var y=yOf(i);g+=mapLink(sp,by[sp.id],plan,xm+15,y,xb+10,y-2);});
-  host.innerHTML='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="Strip map of the inshore spots from Mosquito Lagoon in the north to Wabasso in the south, each marked with its rating">'+g+"</svg>";
+  host.innerHTML='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc(MD.inshore.mapAria||"Strip map of the inshore spots from Mosquito Lagoon in the north to Wabasso in the south, each marked with its rating")+'">'+g+"</svg>";
 }
 function drawMapOff(host,plan){
-  var W=Math.max(280,hostW(host,mainW()-62)),lanes=[["canaveral","Port Canaveral"],["sebastian","Sebastian Inlet"]],LH=132,H=lanes.length*LH+8,g="",by={};
+  var W=Math.max(280,hostW(host,mainW()-62)),lanes=offLanes(),LH=132,H=lanes.length*LH+8,g="",by={};
   plan.spots.forEach(function(x){by[x.spot.id]=x;});
-  var x0=40,x1=W-10,maxNm=42,xOf=function(nm){return x0+(x1-x0)*Math.min(nm,maxNm)/maxNm;},roomy=(x1-x0)/maxNm*11>=150;
+  var x0=40,x1=W-10,maxNm=42,xOf=function(nm){return x0+(x1-x0)*Math.min(nm,maxNm)/maxNm;},roomy=(x1-x0)/42*11>=150;
   lanes.forEach(function(L,li){
-    var y0=4+li*LH,hh=LH-30,ym=y0+50,live=streamNm(L[1]),nm=live!=null?live:(L[0]==="canaveral"?32:26),gx=xOf(nm);
+    maxNm=L[4]||MD.offshore.maxNm||42;var y0=4+li*LH,hh=LH-30,ym=y0+50,live=streamNm(L[1]),nm=live!=null?live:L[2],gx=xOf(nm);
     g+='<rect x="0" y="'+y0+'" width="'+x0+'" height="'+hh+'" fill="var(--land)"/><rect x="'+x0+'" y="'+y0+'" width="'+(x1-x0)+'" height="'+hh+'" fill="var(--water)"/>';
     g+='<rect x="'+gx+'" y="'+y0+'" width="'+(x1-gx)+'" height="'+hh+'" fill="var(--tide)" opacity=".22"/><line x1="'+gx+'" x2="'+gx+'" y1="'+y0+'" y2="'+(y0+hh)+'" class="trough"/>';
     g+='<text x="'+(x0+6)+'" y="'+(y0+14)+'" class="town">'+esc(L[1].toUpperCase())+'</text><text x="'+(x1-4)+'" y="'+(y0+14)+'" class="way" text-anchor="end">Gulf Stream, '+nm+" nm"+(live!=null?"":", typical")+"</text>";
-    [0,10,20,30,40].forEach(function(d){var x=xOf(d);g+='<line x1="'+x+'" x2="'+x+'" y1="'+(y0+hh)+'" y2="'+(y0+hh+4)+'" class="road"/><text x="'+x+'" y="'+(y0+hh+15)+'" class="way" text-anchor="middle">'+d+(d===40?" nm":"")+"</text>";});
+    (maxNm<=30?[0,5,10,15,20,25,30]:[0,10,20,30,40,50]).filter(function(d){return d<=maxNm;}).forEach(function(d){var x=xOf(d);g+='<line x1="'+x+'" x2="'+x+'" y1="'+(y0+hh)+'" y2="'+(y0+hh+4)+'" class="road"/><text x="'+x+'" y="'+(y0+hh+15)+'" class="way" text-anchor="middle">'+d+(d+(maxNm<=30?5:10)>maxNm?" nm":"")+"</text>";});
     SPOTS.filter(function(sp){return sp.inlet===L[0];}).forEach(function(sp){
       var x=xOf(sp.bottom==="stream"?Math.min(nm+4,maxNm-3):sp.nm),o=by[sp.id],w=o.windows[0],tx=clamp(x,x0+34,x1-34);
-      var name=cap1(sp.short.replace(/^(Canaveral|Sebastian)\s+/i,"")),sub=label(o.score)+(roomy&&w&&!plan.past?", "+fmtRange(w.a,w.b):"");
+      var name=cap1(sp.short.replace(new RegExp("^("+(MD.offshore.strip||"Canaveral|Sebastian")+")\\s+","i"),"")),sub=label(o.score)+(roomy&&w&&!plan.past?", "+fmtRange(w.a,w.b):"");
       g+='<a href="#spot-'+sp.id+'" data-spot="'+sp.id+'"><circle cx="'+f1(x)+'" cy="'+ym+'" r="10" class="'+tone(o.score)+' ring"/><text x="'+f1(x)+'" y="'+(ym+4)+'" class="num">'+sp.n+'</text>'
         +'<text x="'+f1(tx)+'" y="'+(ym+27)+'" class="nm" text-anchor="middle"'+(W<480?' style="font-size:11px"':"")+'>'+esc(name)+'</text><text x="'+f1(tx)+'" y="'+(ym+40)+'" class="rt" text-anchor="middle">'+esc(sub)+"</text></a>";
     });
   });
   var ord='<ol class="mapord" aria-label="Areas in order of today\'s rating">'+plan.spots.map(function(o){var w=o.windows[0];return '<li><a href="#spot-'+o.spot.id+'" data-spot="'+o.spot.id+'"><span class="n '+tone(o.score)+'">'+o.spot.n+"</span><b>"+esc(o.spot.short)+"</b><span>"+esc(label(o.score)+(w&&!plan.past?", "+fmtRange(w.a,w.b):""))+"</span></a></li>";}).join("")+"</ol>";
-  host.innerHTML='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="How far out each offshore area is from Port Canaveral and from Sebastian Inlet, with today\'s Gulf Stream distance, each area marked with its rating">'+g+"</svg>"+ord;
+  host.innerHTML='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="How far out each offshore area is from '+esc(lanes.map(function(L){return L[1];}).join(" and from "))+', with today\'s Gulf Stream distance, each area marked with its rating">'+g+"</svg>"+ord;
 }
 function renderSpotsMode(plan){
   if(MODE==="offshore")drawMapOff($("#s-map"),plan);else drawMapIn($("#s-map"),plan);
@@ -1698,7 +1702,7 @@ function renderSpotsMode(plan){
 function shortIcw(t){t=String(t||"").toLowerCase();return /^smooth/.test(t)?"Smooth":/mostly smooth/.test(t)?"Mostly smooth":/light chop/.test(t)?"Light chop":/moderate chop/.test(t)?"Moderate chop":/choppy/.test(t)?"Choppy":/rough/.test(t)?"Rough":cap1(t);}
 function fcTableMode(days){
   var D='<span aria-label="not forecast yet">&ndash;</span>',wt=function(w){return w&&isNum(w.mph)?esc(String(w.dir||""))+" "+Math.round(w.mph):"";};
-  if(MODE==="inshore")return "<thead><tr><th>Day</th><th>Wind AM</th><th>Wind PM</th><th>Lagoon</th><th>Rain</th><th>Storms</th></tr></thead><tbody>"+days.map(function(d){return "<tr><td>"+esc(wd(d.date)+" "+ymd(d.date)[2])+"</td><td>"+(wt(d.am)||D)+"</td><td>"+(wt(d.pm)||D)+"</td><td>"+(d.icw?esc(shortIcw(d.icw)):D)+"</td><td>"+(isNum(d.rainPct)?d.rainPct+"%":D)+"</td><td>"+(d.storms?esc(String(d.storms)):D)+"</td></tr>";}).join("")+"</tbody>";
+  if(MODE==="inshore")return "<thead><tr><th>Day</th><th>Wind AM</th><th>Wind PM</th><th>"+(MD.inshore.icwWord||"Lagoon")+"</th><th>Rain</th><th>Storms</th></tr></thead><tbody>"+days.map(function(d){return "<tr><td>"+esc(wd(d.date)+" "+ymd(d.date)[2])+"</td><td>"+(wt(d.am)||D)+"</td><td>"+(wt(d.pm)||D)+"</td><td>"+(d.icw?esc(shortIcw(d.icw)):D)+"</td><td>"+(isNum(d.rainPct)?d.rainPct+"%":D)+"</td><td>"+(d.storms?esc(String(d.storms)):D)+"</td></tr>";}).join("")+"</tbody>";
   return "<thead><tr><th>Day</th><th>Wind</th><th>Seas, 0 to 20 nm</th><th>Seas, 20 to 60 nm</th><th>Wave period</th></tr></thead><tbody>"+days.map(function(d){var m=d.marine||{},n=m.near,f=m.off;return "<tr><td>"+esc(wd(d.date)+" "+ymd(d.date)[2])+"</td><td>"+(n&&n.kt?esc(zoneWind(n)):D)+"</td><td>"+(n&&n.seas?esc(zoneSeas(n)):D)+(n&&n.sca?" <b>SCA</b>":"")+"</td><td>"+(f&&f.seas?esc(zoneSeas(f)):D)+(f&&f.sca?" <b>SCA</b>":"")+"</td><td>"+(n&&n.sec?n.sec+" s":D)+"</td></tr>";}).join("")+"</tbody>";
 }
 
@@ -2353,7 +2357,7 @@ function renderReports(){
   $("#r-fc").innerHTML=days.length&&MODE!=="surf"?fcTableMode(days):days.length?"<thead><tr><th>Day</th><th>Wind AM</th><th>Wind PM</th><th>Surf</th><th>Rain</th><th>Rip</th></tr></thead><tbody>"+days.map(function(d){return "<tr><td>"+esc(wd(d.date)+" "+ymd(d.date)[2])+"</td><td>"+(wtxt(d.am)||DASH)+"</td><td>"+(wtxt(d.pm)||DASH)+"</td><td>"+(isNum(d.surfFt)?d.surfFt+" ft":DASH)+"</td><td>"+(isNum(d.rainPct)?d.rainPct+"%":DASH)+"</td><td>"+(d.rip?esc(String(d.rip)):DASH)+"</td></tr>";}).join("")+"</tbody>":"";
   var tx="";
   if(!days.length)tx='<p class="empty">No forecast is saved right now. Wind is in mph when it loads.</p>';
-  else{tx+=MODE==="inshore"?'<p class="fine">Wind in mph. "Lagoon" is the marine forecast for the intracoastal waters. A dash means the forecast does not reach that far yet.</p>':MODE==="offshore"?'<p class="fine">Wind in knots, from the marine forecast for 0 to 20 nm. SCA marks a small craft advisory. A dash means the forecast does not reach that far yet.</p>':'<p class="fine">Wind in mph. Surf beyond the second day is estimated from the offshore sea forecast. The Weather Service gives rip current risk for today and tomorrow only. A dash means the forecast does not reach that far yet.</p>';
+  else{tx+=MODE==="inshore"?'<p class="fine">Wind in mph. "'+(MD.inshore.icwWord||"Lagoon")+'" is the marine forecast for the intracoastal waters. A dash means the forecast does not reach that far yet.</p>':MODE==="offshore"?'<p class="fine">Wind in knots, from the marine forecast for 0 to 20 nm. SCA marks a small craft advisory. A dash means the forecast does not reach that far yet.</p>':'<p class="fine">Wind in mph. Surf beyond the second day is estimated from the offshore sea forecast. The Weather Service gives rip current risk for today and tomorrow only. A dash means the forecast does not reach that far yet.</p>';
     if(FEED.marine&&FEED.marine.summary)tx+="<p><b>Marine, in the Weather Service's words.</b> "+esc(FEED.marine.summary)+(Array.isArray(FEED.marine.advisories)&&FEED.marine.advisories.length?" <b>"+esc(FEED.marine.advisories.join(". "))+"</b>":" No advisories.")+"</p>";
     if(FEED.radar&&FEED.radar.summary)tx+="<p><b>Storms.</b> "+esc(FEED.radar.summary)+"</p>";
     if(Array.isArray(FEED.problems)&&FEED.problems.length)tx+='<p class="fine">Gaps in the last check: '+esc(FEED.problems.join("; "))+".</p>";}
