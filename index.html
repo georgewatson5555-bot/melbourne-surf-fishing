@@ -951,7 +951,7 @@ button,input,select{font:inherit;color:inherit}
   <section class="card" data-slot="about">
     <h2>About the numbers</h2>
     <div class="prose">
-      <p data-mode-only="fresh"><b>Rating, freshwater.</b> Every 10 minutes of fishable light gets points for light, wind (sheltered water loses less), the season, the usual water temperature for the month, the pressure trend, rain, what local reports say and your own catch log. There is no tide in it. The wind and rain come from the forecast for the coast, so treat the rating as a guide for waters well inland. The best two hours set the day's rating.</p>
+      <p data-mode-only="fresh"><b>Rating, freshwater.</b> Every 10 minutes of fishable light gets points for light, wind (sheltered water loses less), the season, the usual water temperature for the month, the pressure trend, rain, what local reports say and your own catch log. There is no tide in it. The wind and rain come from a Weather Service forecast square inland, near the county's main lakes, not from the beach. Waters far from that point can differ a little. The best two hours set the day's rating.</p>
       <p data-mode-only="inshore"><b>Rating, inshore.</b> Every 10 minutes of fishable light gets points for light, wind (sheltered shores lose less), the tide at the spots the inlets reach, the season, the usual water temperature for the month, the pressure trend, what local reports say and your own catch log. Away from the inlets the lagoon's tide is too small to count, so wind matters more. The best two hours set the day's rating.</p>
 <p data-mode-only="offshore"><b>Rating, offshore.</b> Mostly an answer to whether it is a good day to run out: seas and wind from the marine forecast for 0 to 20 nm, and for 20 to 60 nm at the Gulf Stream spots, storms, light, the season and what local reports say. A small craft advisory, or seas of 6 ft or more, caps the day at Skip. At Sebastian Inlet an outgoing tide against an east wind costs points.</p>
 <p data-mode-only="surf"><b>Rating.</b> Every 10 minutes of fishable light gets points for tide stage, light, wind, surf, water temperature, clarity, pressure trend, what local reports say and your own catch log. The best two hours set the day's rating, and each beach is scored for its own bottom. Treat it as a guide built from local advice. Some days the fish ignore it.</p>
@@ -1569,7 +1569,7 @@ function tidePtsIn(st,kind){if(kind==="none"||!st)return 12;var m=Math.min(st.to
 function seasPts(b){return b==null?0:b<=2?18:b<=3?10:b<=4?-2:b<=5?-16:b<=6?-28:-40;}
 function windPtsOff(kt){return kt==null?0:kt<=10?6:kt<=15?1:kt<=20?-10:kt<=25?-22:-32;}
 function eastWind(dir){var g=dirDeg(dir);return g!=null&&g>=30&&g<=150;}
-function hourWind(t){if(!FEED||!Array.isArray(FEED.hours))return null;var best=null,bd=Infinity;FEED.hours.forEach(function(h){var d=Math.abs(h.t-t);if(d<bd){bd=d;best=h;}});return best&&bd<=90*MIN?best:null;}
+function hourWind(t){if(!FEED||!Array.isArray(FEED.hours))return null;var best=null,bd=Infinity;(MODE==="fresh"&&FEED.inland&&Array.isArray(FEED.inland.hours)?FEED.inland.hours:FEED.hours).forEach(function(h){var d=Math.abs(h.t-t);if(d<bd){bd=d;best=h;}});return best&&bd<=90*MIN?best:null;}
 function offLanes(){return (MD.offshore&&MD.offshore.lanes)||[["canaveral","Port Canaveral",32,"off the Cape"],["sebastian","Sebastian Inlet",26,"off Sebastian"]];}
 function streamBits(){return offLanes().map(function(L){var n=streamNm(L[1]);return n==null?"":n+" nm "+(L[3]||"off "+L[1]);}).filter(Boolean);}
 function streamNm(from){var g=FEED&&FEED.gulfStream;if(!g||!Array.isArray(g.list))return null;var r=g.list.filter(function(x){return x.from===from;})[0];return r?r.nm:null;}
@@ -1621,7 +1621,7 @@ function planInshore(k,now){
   if(fc&&fc.icw&&!fr)bits.push(cap1(String(fc.icw))+" on the "+(MD.inshore.icwWord||"Lagoon").toLowerCase());
   var st=tideAt(w0?(w0.a+w0.b)/2:s.rise+HOUR);if(!fr&&b0.spot.tide!=="none"&&st)bits.push(tideText(st)+" at the inlet");
   plan.line=bits.length?bits.join(". ")+".":(fr?"No wind forecast for this day yet, so the rating uses light and the season.":"No wind forecast for this day yet, so the rating uses light, the season and the inlet tide.");
-  plan.confText="Scored for "+b0.spot.short+" at the middle of the best window. "+(wAm?"":"No wind forecast this far out, so wind is left out. ")+(fr?"These waters have":"The lagoon has")+" no water-temperature reading here, so the rating uses the typical temperature for the month.";
+  plan.confText="Scored for "+b0.spot.short+" at the middle of the best window. "+(wAm?"":"No wind forecast this far out, so wind is left out. ")+(fr&&inlandName()?"Wind and rain are the forecast for "+inlandName()+". ":"")+(fr?"These waters have":"The lagoon has")+" no water-temperature reading here, so the rating uses the typical temperature for the month.";
   CACHE.set(ck,plan);return plan;
 }
 
@@ -1718,8 +1718,8 @@ function renderNowMode(){
   var g=dirDeg(o.windDir),mar=fc&&fc.marine||null;
   var windNow=isNum(o.windMph)?(g!=null?'<svg viewBox="0 0 12 12" class="wa" aria-hidden="true" style="transform:rotate('+(g+180)+'deg)"><path d="M6 0l4 6H7v6H5V6H2z"/></svg>':"")+esc(String(o.windDir||""))+" "+Math.round(o.windMph)+" mph":"No reading";
   if(MODE==="inshore"||MODE==="fresh"){
-    var frT=MODE==="fresh";
-    tile("Wind",windNow,(isNum(o.gustMph)?"gusts "+Math.round(o.gustMph)+" · ":"")+String(o.windFrom||""));
+    var frT=MODE==="fresh",inN=frT&&FEED.inland&&FEED.inland.now;
+    if(inN)tile("Wind",esc(String(inN.dir||""))+" "+inN.mph+" mph","forecast for this hour, "+inlandName());else tile("Wind",windNow,(isNum(o.gustMph)?"gusts "+Math.round(o.gustMph)+" · ":"")+String(o.windFrom||""));
     if(frT)tile("Water","About "+(MD.fresh.climo||CLIMO)[ymd(keyOf(now))[1]-1]+"°F","typical for the month, not a reading");else tile(MD.inshore.icwWord||"Lagoon",fc&&fc.icw?esc(cap1(String(fc.icw))):"Not given","marine forecast, intracoastal waters");
     tile("Air",isNum(o.airF)?Math.round(o.airF)+"°F":"No reading",String(o.sky||""));
     var pc=o.pressureChange6h;tile("Pressure",isNum(o.pressureMb)?Math.round(o.pressureMb)+" mb":"No reading",isNum(pc)?(pc<=-1.5?"falling":pc>=1.5?"rising":"steady")+", "+(pc>0?"+":"")+pc.toFixed(1)+" in 6 h":"");
@@ -1832,7 +1832,7 @@ function renderWeek(){
 }
 function arrowSvg(x,y,dir){var g=dirDeg(dir);if(g==null)return "";return '<path d="M0 -5l3.6 6H.9v4H-.9v-4H-3.6z" class="arr" transform="translate('+f1(x)+" "+f1(y)+") rotate("+(g+180)+')"/>';}
 function renderH48(){
-  var card=$("#h48-card"),host=$("#h48"),now=state.now,hs=FEED&&Array.isArray(FEED.hours)?FEED.hours:[];
+  var card=$("#h48-card"),host=$("#h48"),now=state.now,hs=FEED&&Array.isArray(FEED.hours)?(MODE==="fresh"&&FEED.inland&&Array.isArray(FEED.inland.hours)?FEED.inland.hours:FEED.hours):[];
   var t0=Math.floor(now/HOUR)*HOUR,t1=t0+48*HOUR,rows=hs.filter(function(h){return h&&isNum(h.t)&&h.t>=t0&&h.t<=t1;}).sort(function(a,b){return a.t-b.t;});
   if(rows.length<12||feedAgeH(now)>12){card.hidden=true;host.innerHTML="";return;}
   card.hidden=false;
@@ -2040,7 +2040,10 @@ function renderProParts(){renderMonth();renderInsights();renderPins();}
 var FEED=null,FEED_STATE="loading",BAKED=false;
 function feedAgeH(now){if(!FEED||!FEED.updatedAt)return Infinity;var t=Date.parse(FEED.updatedAt);return isFinite(t)?(now-t)/HOUR:Infinity;}
 function obsAgeH(now){if(!FEED||!FEED.obs)return Infinity;var t=Date.parse(FEED.obs.at||FEED.updatedAt);return isFinite(t)?(now-t)/HOUR:Infinity;}
-function dayFc(k,now){if(!FEED||!Array.isArray(FEED.days)||feedAgeH(now)>96)return null;for(var i=0;i<FEED.days.length;i++){var d=FEED.days[i];if(d&&d.date===k)return d;}return null;}
+function dayFc(k,now){if(!FEED||!Array.isArray(FEED.days)||feedAgeH(now)>96)return null;for(var i=0;i<FEED.days.length;i++){var d=FEED.days[i];if(d&&d.date===k)return MODE==="fresh"?inlandDay(d):d;}return null;}
+/* fresh water takes its wind and rain from the inland forecast square when it loaded */
+function inlandDay(d){var I=FEED.inland&&FEED.inland.days&&FEED.inland.days[d.date];if(!I)return d;var o={},k;for(k in d)o[k]=d[k];o.am=I.am;o.pm=I.pm;if(I.rainPct!=null)o.rainPct=I.rainPct;o.gustMph=null;o.inland=true;return o;}
+function inlandName(){return FEED&&FEED.inland&&FEED.inland.name?String(FEED.inland.name):"";}
 function parseTempText(s){var m=/(lower|low|mid|middle|upper|high)?\s*(\d{2})s?\b/i.exec(String(s||""));if(!m)return null;var b=+m[2],w=(m[1]||"").toLowerCase();if(!/s\b/i.test(m[0]))return b;return w.indexOf("lo")===0?b+1.5:w.indexOf("up")===0||w.indexOf("hi")===0?b+8:b+5;}
 function waterTemp(k,now){
   if(FEED&&FEED.obs&&isNum(FEED.obs.waterF)){var at=Date.parse(FEED.obs.waterAt||FEED.obs.at||FEED.updatedAt);if(isFinite(at)&&Math.abs(noonUTC(k)-at)/HOUR<130)return {f:FEED.obs.waterF,src:"buoy"};}
@@ -2457,7 +2460,7 @@ function renderReports(){
   $("#r-fc").innerHTML=days.length&&MODE!=="surf"?fcTableMode(days):days.length?"<thead><tr><th>Day</th><th>Wind AM</th><th>Wind PM</th><th>Surf</th><th>Rain</th><th>Rip</th></tr></thead><tbody>"+days.map(function(d){return "<tr><td>"+esc(wd(d.date)+" "+ymd(d.date)[2])+"</td><td>"+(wtxt(d.am)||DASH)+"</td><td>"+(wtxt(d.pm)||DASH)+"</td><td>"+(isNum(d.surfFt)?d.surfFt+" ft":DASH)+"</td><td>"+(isNum(d.rainPct)?d.rainPct+"%":DASH)+"</td><td>"+(d.rip?esc(String(d.rip)):DASH)+"</td></tr>";}).join("")+"</tbody>":"";
   var tx="";
   if(!days.length)tx='<p class="empty">No forecast is saved right now. Wind is in mph when it loads.</p>';
-  else{tx+=MODE==="fresh"?'<p class="fine">Wind in mph, from the forecast for the coast. Inland lakes run a little calmer at night and breezier on sunny afternoons. A dash means the forecast does not reach that far yet.</p>':MODE==="inshore"?'<p class="fine">Wind in mph. "'+(MD.inshore.icwWord||"Lagoon")+'" is the marine forecast for the intracoastal waters. A dash means the forecast does not reach that far yet.</p>':MODE==="offshore"?'<p class="fine">Wind in knots, from the marine forecast for 0 to 20 nm. SCA marks a small craft advisory. A dash means the forecast does not reach that far yet.</p>':'<p class="fine">Wind in mph. Surf beyond the second day is estimated from the offshore sea forecast. The Weather Service gives rip current risk for today and tomorrow only. A dash means the forecast does not reach that far yet.</p>';
+  else{tx+=MODE==="fresh"?'<p class="fine">Wind in mph and rain'+(inlandName()?", from the Weather Service forecast for "+esc(inlandName())+", inland where the lakes are":", from the forecast for the coast")+'. A dash means the forecast does not reach that far yet.</p>':MODE==="inshore"?'<p class="fine">Wind in mph. "'+(MD.inshore.icwWord||"Lagoon")+'" is the marine forecast for the intracoastal waters. A dash means the forecast does not reach that far yet.</p>':MODE==="offshore"?'<p class="fine">Wind in knots, from the marine forecast for 0 to 20 nm. SCA marks a small craft advisory. A dash means the forecast does not reach that far yet.</p>':'<p class="fine">Wind in mph. Surf beyond the second day is estimated from the offshore sea forecast. The Weather Service gives rip current risk for today and tomorrow only. A dash means the forecast does not reach that far yet.</p>';
     if(MODE!=="fresh"&&FEED.marine&&FEED.marine.summary)tx+="<p><b>Marine, in the Weather Service's words.</b> "+esc(FEED.marine.summary)+(Array.isArray(FEED.marine.advisories)&&FEED.marine.advisories.length?" <b>"+esc(FEED.marine.advisories.join(". "))+"</b>":" No advisories.")+"</p>";
     if(FEED.radar&&FEED.radar.summary)tx+="<p><b>Storms.</b> "+esc(FEED.radar.summary)+"</p>";
     if(Array.isArray(FEED.problems)&&FEED.problems.length)tx+='<p class="fine">Gaps in the last check: '+esc(FEED.problems.join("; "))+".</p>";}

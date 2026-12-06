@@ -11,7 +11,7 @@ if(window.claude&&typeof window.claude.use==="function")return;
 var CO=window.MSF_COUNTY||null,CL=CO&&CO.live||{};
 var CFG={grid:CL.grid||"MLB/60,51",office:CL.office||"MLB",srf:CL.srf||"Melbourne Beach",near:CL.near||"AMZ552",off:CL.off||"AMZ572",
   point:CL.point||"28.068,-80.56",coops:CL.coops||"8721604",obs:CL.obs||"",windFrom:CL.windFrom||"Trident Pier",gauge:CL.gauge||"The Port Canaveral wind gauge",
-  curated:CL.curated||"curated.json",pre:CO?"msf-"+CO.id+"-":"msf-"};
+  inland:CL.inland||"MLB/52,54",inlandName:CL.inlandName||"west Melbourne",curated:CL.curated||"curated.json",pre:CO?"msf-"+CO.id+"-":"msf-"};
 var NWS="https://api.weather.gov",GRID=NWS+"/gridpoints/"+CFG.grid;   /* the forecast grid square over the county's beaches */
 var COOPS="https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station="+CFG.coops+"&units=english&time_zone=lst_ldt&format=json&application=MelbourneSurfFishing&";  /* Trident Pier, Port Canaveral */
 var HOUR=36e5,K_FEED=CFG.pre+"feed-v1",FRESH=15*60*1000,EVERY=30*60*1000,ID="local";
@@ -268,6 +268,20 @@ function build(p){
   });
   if(Object.keys(modes).length)feed.modes=modes;
   if(mar&&mar.gulf)feed.gulfStream=mar.gulf;
+  /* freshwater: wind and rain from a forecast square inland, where the lakes are */
+  var irows=hourRows(p.inHourly);
+  if(irows.length){
+    var idays={};
+    for(var q=0;q<7;q++){
+      var ik=addDays(today,q),ih=irows.filter(function(r){return r.key===ik;});if(!ih.length)continue;
+      var iam=meanWind(ih.filter(function(r){return r.h>=6&&r.h<=11;})),ipm=meanWind(ih.filter(function(r){return r.h>=12&&r.h<=18;}));
+      if(!iam)iam=ipm;if(!ipm)ipm=iam;if(!iam)continue;
+      var ipops=ih.filter(function(r){return r.h>=6&&r.h<=18;}).map(function(r){return r.pop;}).filter(function(v){return v!=null;});
+      idays[ik]={am:iam,pm:ipm,rainPct:ipops.length?Math.round(Math.max.apply(null,ipops)/5)*5:null};
+    }
+    feed.inland={name:CFG.inlandName,days:idays,now:irows[0]&&irows[0].mph!=null?{dir:irows[0].dir||null,mph:Math.round(irows[0].mph),temp:irows[0].temp}:null,
+      hours:irows.filter(function(r){return isFinite(r.t)&&r.t>=now-HOUR&&r.t<=now+72*HOUR;}).map(function(r){return {t:r.t,mph:r.mph==null?null:Math.round(r.mph),dir:r.dir||null,pop:r.pop,temp:r.temp};})};
+  }
   feed.hours=rows.filter(function(r){return isFinite(r.t)&&r.t>=now-HOUR&&r.t<=now+72*HOUR;}).map(function(r){return {t:r.t,mph:r.mph==null?null:Math.round(r.mph),dir:r.dir||null,pop:r.pop,temp:r.temp};});
   return {feed:feed,catches:cur2&&cur2.catches&&Array.isArray(cur2.catches.items)?cur2.catches:null};
 }
@@ -287,7 +301,7 @@ function obsRows(j){
 }
 function load(){
   var want={
-    hourly:getJSON(GRID+"/forecast/hourly"),daily:getJSON(GRID+"/forecast"),
+    hourly:getJSON(GRID+"/forecast/hourly"),daily:getJSON(GRID+"/forecast"),inHourly:getJSON(NWS+"/gridpoints/"+CFG.inland+"/forecast/hourly"),
     srf:latestProduct("SRF"),cwf:latestProduct("CWF"),
     alertsA:getJSON(NWS+"/alerts/active?point="+CFG.point),alertsB:getJSON(NWS+"/alerts/active?zone="+CFG.near),
     curated:getJSON(CFG.curated+"?h="+Math.floor(Date.now()/HOUR))
