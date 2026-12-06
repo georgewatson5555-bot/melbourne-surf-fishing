@@ -21,6 +21,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Brevard Fishing">
+<script>try{var cq=new URLSearchParams(location.search).get("county")||"";if(/^[a-z][a-z-]{2,30}$/.test(cq)&&cq!=="brevard")window.MSF_CID=cq;}catch(e){}</script>
 <script>try{var q=new URLSearchParams(location.search).get("mode"),m=q||localStorage.getItem("msf-mode");document.documentElement.setAttribute("data-mode",/^(inshore|offshore)$/.test(m||"")?m:"surf");}catch(e){document.documentElement.setAttribute("data-mode","surf");}</script>
 <!-- Maintenance: live.js builds the conditions in the visitor's browser from the National Weather Service API and NOAA's tides API. The report summaries and the catch report are in curated.json. The tide table is tides.js, built for Canova Beach through 2031. -->
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&display=swap" rel="stylesheet">
@@ -63,7 +64,7 @@ button,input,select{font:inherit;color:inherit}
     <h1 id="brand-h1">Brevard Surf Fishing</h1>
   </div>
   <p class="sub" id="brand-sub">Satellite Beach to Sebastian Inlet</p>
-  <p class="sub" style="font-style:normal"><a href="florida.html">Other counties: Florida map</a></p>
+  <p class="sub" style="font-style:normal"><a href="florida.html">Florida Angler Guide: pick a county</a></p>
   <div class="modes" role="group" aria-label="Kind of fishing"><button type="button" data-mode="surf" aria-pressed="true">Surf</button><button type="button" data-mode="inshore" aria-pressed="false">Inshore</button><button type="button" data-mode="offshore" aria-pressed="false">Offshore</button></div>
   <p class="fresh" id="fresh"><i></i><span>Loading conditions</span></p>
 </header>
@@ -296,7 +297,7 @@ button,input,select{font:inherit;color:inherit}
     <form class="lookup" id="t-form"><label for="t-date">Tides for</label><input type="date" id="t-date"></form>
     <div id="t-look"></div>
   </section>
-  <p class="fine pad" data-slot="fine">Times are for Canova Beach, worked out with NOAA's method for station 8721804. The other beaches here run within a few minutes of it. Strong wind and swell can move the real water level.</p>
+  <p class="fine pad" data-slot="fine" id="t-fine">Times are for Canova Beach, worked out with NOAA's method for station 8721804. The other beaches here run within a few minutes of it. Strong wind and swell can move the real water level.</p>
 </section>
 
 <style>
@@ -708,7 +709,7 @@ button,input,select{font:inherit;color:inherit}
   <section class="card" data-slot="reps">
     <h2>Local reports</h2>
     <div id="r-list"></div>
-    <p class="links"><a href="https://spacefish.com/surf/">Spacefish surf reports &#8599;</a><a href="https://www.sitd.us/our-world-famous-fishing-report">Sebastian Inlet fishing report &#8599;</a></p>
+    <p class="links" id="r-links"><a href="https://spacefish.com/surf/">Spacefish surf reports &#8599;</a><a href="https://www.sitd.us/our-world-famous-fishing-report">Sebastian Inlet fishing report &#8599;</a></p>
   </section>
   <section class="card" id="pro-card" data-slot="pro">
     <h2>Pro <small>$5 a month</small></h2>
@@ -868,7 +869,7 @@ button,input,select{font:inherit;color:inherit}
 <p data-mode-only="offshore"><b>Rating, offshore.</b> Mostly an answer to whether it is a good day to run out: seas and wind from the marine forecast for 0 to 20 nm, and for 20 to 60 nm at the Gulf Stream spots, storms, light, the season and what local reports say. A small craft advisory, or seas of 6 ft or more, caps the day at Skip. At Sebastian Inlet an outgoing tide against an east wind costs points.</p>
 <p data-mode-only="surf"><b>Rating.</b> Every 10 minutes of fishable light gets points for tide stage, light, wind, surf, water temperature, clarity, pressure trend, what local reports say and your own catch log. The best two hours set the day's rating, and each beach is scored for its own bottom. Treat it as a guide built from local advice. Some days the fish ignore it.</p>
       <p><b>Tides.</b> Checked against NOAA's own tables on four weeks between 2026 and 2031. Every high and low landed within 3 minutes and under an inch. The table in this app ends on Dec 31, 2031.</p>
-      <p><b>Live conditions.</b> Each time you open this site it asks the National Weather Service for the Melbourne Beach hourly forecast, the surf zone forecast, the marine forecast and any active warnings, and asks NOAA's Port Canaveral gauge for the wind and pressure right now. It asks again every half hour while the site is open. The time of the last check is at the top of every screen.</p>
+      <p id="about-live"><b>Live conditions.</b> Each time you open this site it asks the National Weather Service for the Melbourne Beach hourly forecast, the surf zone forecast, the marine forecast and any active warnings, and asks NOAA's Port Canaveral gauge for the wind and pressure right now. It asks again every half hour while the site is open. The time of the last check is at the top of every screen.</p>
       <p><b>Facilities.</b> The restrooms, showers and water fountains on the surf and inshore spot cards come from the park owners' own pages: Brevard County, the cities and towns, Indian River County, Port Canaveral, Florida State Parks and the National Park Service. They were checked on Dec 6, 2026. "Not confirmed" means those pages don't say either way. Restrooms can close at night or for repairs.</p>
       <p><b>Catch report and local reports.</b> These are read from the local fishing reports by hand and written up in short, with a link to each one. Every entry carries its date, and old ones drop off. A place is only as exact as the report makes it.</p>
       <p><b>Pro.</b> Pro is unlocked with a code that is checked on your own device. Your saved spots and your log stay in this browser and are never sent anywhere. Payments are handled by Stripe; this site never sees your card.</p>
@@ -1222,7 +1223,8 @@ html[data-mode="surf"] [data-mode-only]:not([data-mode-only~="surf"]),html[data-
 
 <script type="application/json" id="baked">null</script>
 <script src="tides.js"></script>
-<script>window.goatcounter={path:function(){return "/"+(document.documentElement.getAttribute("data-mode")||"surf");}};</script>
+<script>if(window.MSF_CID)document.write('<script src="county-'+window.MSF_CID+'.js"><\/script>');</script>
+<script>window.goatcounter={path:function(){return (window.MSF_COUNTY?"/"+window.MSF_COUNTY.id:"")+"/"+(document.documentElement.getAttribute("data-mode")||"surf");}};</script>
 <script data-goatcounter="https://spacecoastbite.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="live.js"></script>
 <script src="modes.js"></script>
@@ -1350,6 +1352,15 @@ var CAMS={
 };
 var SPOT_CAMS={hightower:["sat"],pelican:["sat"],canova:["indi"],futch:["indi"],avenueb:["melb"],spessard:["melb"],coconut:["melb"],ponce:["melb"],bonsteel:["sebsurf"],sebastian:["sebjetty","sebsurf"]};
 SPOTS.forEach(function(s){if(s.q)return;s.q=s.name+", "+(s.town==="South Beaches"||s.town==="Sebastian Inlet"?"Melbourne Beach":s.town)+", FL";});
+/* Another county: its county-<id>.js file sets window.MSF_COUNTY, and its surf tables take the place of Brevard's. */
+var CO=window.MSF_COUNTY||null;
+if(CO&&CO.surf){
+  SPOTS=CO.surf.spots;
+  Object.keys(CO.surf.bottoms||{}).forEach(function(k){BOTTOM[k]=CO.surf.bottoms[k];});
+  Object.keys(CO.surf.cams||{}).forEach(function(k){CAMS[k]=CO.surf.cams[k];});
+  Object.keys(CAMS).forEach(function(k){if(!(CO.surf.cams||{})[k]&&(!CAMS[k].modes||CAMS[k].modes.indexOf("surf")>=0))CAMS[k].modes=(CAMS[k].modes||["surf","inshore","offshore"]).filter(function(m){return m!=="surf";});});
+  SPOT_CAMS=CO.surf.spotCams||{};
+}
 /* Facilities on a spot card. fac: r restrooms, s showers, w water fountain; "y" yes, "n" no, "u" not confirmed (the park owner's page doesn't say). Checked 2026-12-06. */
 var FAC_ITEMS=[["r","Restrooms"],["s","Showers"],["w","Water fountain"]];
 function facDd(sp){
@@ -1409,7 +1420,7 @@ var RIGS={
 
 
 /* ---------- fishing modes: surf, inshore and offshore (data in modes.js) ---------- */
-var MD=window.MSF_MODES||{},MODE="surf",MPH_KT=1/1.15078,MODE_SETS={};
+var MD=(CO?CO.modes:window.MSF_MODES)||{},MODE="surf",MPH_KT=1/1.15078,MODE_SETS={};
 /* runs once at start-up, after every table above and below has been built */
 function modeSetup(){
   MODE_SETS={surf:{spots:SPOTS,species:SPECIES,base:BASE,bottom:BOTTOM}};
@@ -1426,7 +1437,7 @@ function anyFish(id){var o=null;setsOf().some(function(s){o=s.species.filter(fun
 function spotMode(id){var r="";Object.keys(MODE_SETS).some(function(m){if(MODE_SETS[m].spots.some(function(x){return x.id===id;})){r=m;return true;}return false;});return r;}
 function entryMode(c){return c&&c.mode&&MODE_SETS[c.mode]?c.mode:(c&&spotMode(c.spot))||"surf";}
 function modeFeed(key){if(!FEED)return null;if(MODE==="surf")return FEED[key]==null?null:FEED[key];var m=FEED.modes&&FEED.modes[MODE];return m&&m[key]!=null?m[key]:null;}
-function modeInfo(m){return m==="surf"?{title:"Brevard Surf Fishing",sub:"Satellite Beach to Sebastian Inlet",where:"In the surf",mapTitle:"The coast",mapSub:"north at the top, not to scale"}:MD[m];}
+function modeInfo(m){return m==="surf"?{title:CO?CO.surf.title:"Brevard Surf Fishing",sub:CO?CO.surf.sub:"Satellite Beach to Sebastian Inlet",where:"In the surf",mapTitle:"The coast",mapSub:"north at the top, not to scale"}:MD[m];}
 function fillLogSelects(){
   var f=$("#lg-fish"),p=$("#lg-spot");if(!f||!p)return;
   var fv=f.value,pv=p.value;
@@ -1452,6 +1463,9 @@ function initModes(){
   modeSetup();
   var m="surf";
   try{var q=new URLSearchParams(location.search).get("mode");m=q&&MODE_SETS[q]?q:(window.localStorage.getItem("msf-mode")||"surf");}catch(e){}
+  document.querySelectorAll(".modes button").forEach(function(b){if(!MODE_SETS[b.getAttribute("data-mode")])b.hidden=true;});
+  if(Object.keys(MODE_SETS).length<2)document.querySelector(".modes").style.display="none";
+  if(CO&&CO.dom)CO.dom.forEach(function(d){var el=document.querySelector(d[0]);if(el)el.innerHTML=d[1];});
   document.querySelectorAll(".modes button").forEach(function(b){b.addEventListener("click",function(){var v=b.getAttribute("data-mode");if(v!==MODE)setMode(v);});});
   setMode(m,true);
 }
@@ -1849,7 +1863,7 @@ function setPro(on,msg){
   MONTH_KEY="";PINS_KEY="";renderProCard(msg);renderProParts();layoutView();
 }
 function initPro(){
-  try{PRO_ON=window.localStorage.getItem("msf-pro")===PRO.hash;PINS=JSON.parse(window.localStorage.getItem("msf-pins")||"[]");if(!Array.isArray(PINS))PINS=[];}catch(e){PINS=[];}
+  try{PRO_ON=window.localStorage.getItem("msf-pro")===PRO.hash;PINS=JSON.parse(window.localStorage.getItem((CO?"msf-"+CO.id+"-pins":"msf-pins"))||"[]");if(!Array.isArray(PINS))PINS=[];}catch(e){PINS=[];}
   renderProCard("");
   $("#pro-body").addEventListener("submit",function(e){
     e.preventDefault();var code=String($("#pro-code").value||"").toUpperCase().replace(/[^A-Z0-9-]/g,"");if(!code)return;
@@ -1870,7 +1884,7 @@ function initPro(){
       navigator.geolocation.getCurrentPosition(function(p){$("#pin-lat").value=p.coords.latitude.toFixed(5);$("#pin-lon").value=p.coords.longitude.toFixed(5);msg.textContent="Location filled in.";},function(){msg.textContent="Could not get your location. Type the numbers in.";},{enableHighAccuracy:true,timeout:15000});}
   });
 }
-function savePins(){try{window.localStorage.setItem("msf-pins",JSON.stringify(PINS));}catch(e){}}
+function savePins(){try{window.localStorage.setItem((CO?"msf-"+CO.id+"-pins":"msf-pins"),JSON.stringify(PINS));}catch(e){}}
 function renderMonth(){
   var host=$("#month-body");
   if(!PRO_ON){host.innerHTML=lockMsg("A calendar of the best days and times for the next 30 days.");MONTH_KEY="";return;}
@@ -2246,12 +2260,13 @@ function renderLookup(){
 function drawMap(host,plan){
   var n=SPOTS.length,W=Math.max(280,hostW(host,mainW()-62)),gap=46,top=36,H=top+gap*(n-1)+46,cx=Math.round(W*.37),by={},g="";
   plan.spots.forEach(function(x,i){by[x.spot.id]={x:x,rank:i};});
-  var yOf=function(i){return top+gap*i;},inletY=yOf(n-1)+27;
+  var ML=CO&&CO.surf?CO.surf.map:{inlet:"Sebastian Inlet",labels:[[0,23,"SATELLITE BEACH","town"],[2,-15,"Eau Gallie Cswy","way"],[2,23,"INDIALANTIC","town"],[3,23,"US 192 Cswy","way"],[5,4,"MELBOURNE BEACH","town"],[8,4,"SOUTH BEACHES","town"]],aria:"Strip map of the ten beaches from Hightower in the north to Sebastian Inlet in the south, each marked with its rating"};
+  var yOf=function(i){return top+gap*i;},inletY=ML.inlet?yOf(n-1)+27:H+40;
   g+='<rect width="'+cx+'" height="'+H+'" fill="var(--land)"/><rect x="'+cx+'" width="'+(W-cx)+'" height="'+H+'" fill="var(--water)"/>';
-  g+='<rect x="0" y="'+(inletY-5)+'" width="'+cx+'" height="10" fill="var(--water)"/><text x="'+(cx-22)+'" y="'+(inletY+19)+'" class="way" text-anchor="end">Sebastian Inlet</text>';
+  g+='<rect x="0" y="'+(inletY-5)+'" width="'+cx+'" height="10" fill="var(--water)"/><text x="'+(cx-22)+'" y="'+(inletY+19)+'" class="way" text-anchor="end">'+esc(ML.inlet||"")+"</text>";
   g+='<line x1="'+(cx-13)+'" x2="'+(cx-13)+'" y1="0" y2="'+(inletY-5)+'" class="road"/><line x1="'+(cx-13)+'" x2="'+(cx-13)+'" y1="'+(inletY+5)+'" y2="'+H+'" class="road"/><text x="'+(cx-17)+'" y="12" class="way" text-anchor="end">A1A</text>';
   g+='<line x1="'+cx+'" x2="'+cx+'" y1="0" y2="'+(inletY-5)+'" class="shore"/><line x1="'+cx+'" x2="'+cx+'" y1="'+(inletY+5)+'" y2="'+H+'" class="shore"/>';
-  [[yOf(0)+gap/2,"SATELLITE BEACH","town"],[yOf(2)-15,"Eau Gallie Cswy","way"],[yOf(2)+gap/2,"INDIALANTIC","town"],[yOf(3)+gap/2,"US 192 Cswy","way"],[yOf(5)+4,"MELBOURNE BEACH","town"],[yOf(8)+4,"SOUTH BEACHES","town"]].forEach(function(l){g+='<text x="'+(cx-22)+'" y="'+l[0]+'" class="'+l[2]+'" text-anchor="end">'+l[1]+"</text>";});
+  ML.labels.forEach(function(l){g+='<text x="'+(cx-22)+'" y="'+(yOf(l[0])+l[1])+'" class="'+l[3]+'" text-anchor="end">'+esc(l[2])+"</text>";});
   g+='<text x="'+(W-8)+'" y="14" class="sea" text-anchor="end">ATLANTIC OCEAN</text><path d="M12 34v-20m-4 6l4-6 4 6" fill="none" stroke="var(--ink2)" stroke-width="1.2"/><text x="12" y="10" class="way" text-anchor="middle">N</text>';
   SPOTS.forEach(function(sp,i){
     var y=yOf(i),o=by[sp.id],sc=o.x.score,w=o.x.windows[0],x0=cx+15;
@@ -2260,7 +2275,7 @@ function drawMap(host,plan){
     g+='<a href="#spots" data-spot="'+sp.id+'" aria-label="'+esc(sp.name+", "+label(sc))+'"><circle cx="'+cx+'" cy="'+y+'" r="11.5" class="ring '+tone(sc)+'"/><text x="'+cx+'" y="'+(y+4)+'" class="num">'+sp.n+"</text>";
     g+=(o.rank===0?'<path d="M'+(cx+31)+" "+(y-9)+'l4.5 4.5-4.5 4.5-4.5-4.5z" fill="var(--accent)"/>':"")+'<text x="'+(cx+(o.rank===0?40:28))+'" y="'+(y-1)+'" class="nm">'+esc(sp.short)+'</text><text x="'+(cx+28)+'" y="'+(y+12)+'" class="rt">'+esc(label(sc)+(w&&!plan.past?", "+fmtRange(w.a,w.b):""))+"</text></a>";
   });
-  host.innerHTML='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="Strip map of the ten beaches from Hightower in the north to Sebastian Inlet in the south, each marked with its rating">'+g+"</svg>";
+  host.innerHTML='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc(ML.aria)+'">'+g+"</svg>";
 }
 function renderSpots(plan){
   if(MODE!=="surf"){renderSpotsMode(plan);return;}

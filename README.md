@@ -51,3 +51,9 @@ Each surf spot (in `index.html`) and inshore spot (in `modes.js`) has a `fac` en
 ## The Florida county map
 
 `florida.html` is a map of all 67 counties (`florida.js` holds the outlines, from U.S. Census Bureau boundaries). Each county is live, next up, planned, or has nothing worth noting (grey with hash marks). The lists are at the top of the script in `florida.html`: add a county to `LIVE` with its address once its pages exist, or to `NONE`.
+
+## Other counties
+
+Brevard is built into `index.html`, `tides.js`, `modes.js` and `curated.json`. Any other county is a pack, `county-<id>.js`, loaded when the address has `?county=<id>`. A pack sets `window.TIDE_TABLE` (that county's tide table) and `window.MSF_COUNTY`: `live` (forecast grid square, surf forecast section, marine zones, alert point, weather station, report file), `surf` (title, spots with `fac`, bottoms, cameras, map labels), `modes` (inshore and offshore, when written) and `dom` (text to swap in). Catch logs are kept per county. Kinds of fishing a pack doesn't have are hidden. After adding a pack, list the county under `LIVE` in `florida.html`.
+
+`county-indian-river.js` (surf only so far) is the first. Its reports file is `curated-indian-river.json`.

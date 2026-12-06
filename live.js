@@ -7,9 +7,14 @@
 "use strict";
 if(window.claude&&typeof window.claude.use==="function")return;
 
-var NWS="https://api.weather.gov",GRID=NWS+"/gridpoints/MLB/60,51";   /* the grid square over Melbourne Beach */
-var COOPS="https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station=8721604&units=english&time_zone=lst_ldt&format=json&application=MelbourneSurfFishing&";  /* Trident Pier, Port Canaveral */
-var HOUR=36e5,K_FEED="msf-feed-v1",FRESH=15*60*1000,EVERY=30*60*1000,ID="local";
+/* The county. Brevard is built in; another county arrives as window.MSF_COUNTY from its county-<id>.js file. */
+var CO=window.MSF_COUNTY||null,CL=CO&&CO.live||{};
+var CFG={grid:CL.grid||"MLB/60,51",office:CL.office||"MLB",srf:CL.srf||"Melbourne Beach",near:CL.near||"AMZ552",off:CL.off||"AMZ572",
+  point:CL.point||"28.068,-80.56",coops:CL.coops||"8721604",obs:CL.obs||"",windFrom:CL.windFrom||"Trident Pier",gauge:CL.gauge||"The Port Canaveral wind gauge",
+  curated:CL.curated||"curated.json",pre:CO?"msf-"+CO.id+"-":"msf-"};
+var NWS="https://api.weather.gov",GRID=NWS+"/gridpoints/"+CFG.grid;   /* the forecast grid square over the county's beaches */
+var COOPS="https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station="+CFG.coops+"&units=english&time_zone=lst_ldt&format=json&application=MelbourneSurfFishing&";  /* Trident Pier, Port Canaveral */
+var HOUR=36e5,K_FEED=CFG.pre+"feed-v1",FRESH=15*60*1000,EVERY=30*60*1000,ID="local";
 var DIRS=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
 var WD=["SUNDAY","MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY"];
 var OFFSHORE={SSW:1,SW:1,WSW:1,W:1,WNW:1};
@@ -59,7 +64,7 @@ function getJSON(url,ms){
 }
 function soft(p){return p.then(function(v){return v;},function(){return null;});}
 function latestProduct(type){
-  return getJSON(NWS+"/products/types/"+type+"/locations/MLB").then(function(l){
+  return getJSON(NWS+"/products/types/"+type+"/locations/"+CFG.office).then(function(l){
     var g=l&&l["@graph"];if(!Array.isArray(g)||!g.length||!g[0].id)throw new Error("no product");
     return getJSON(NWS+"/products/"+encodeURIComponent(g[0].id));
   });
@@ -100,7 +105,7 @@ function level(s,allow){s=cap(String(s||"").split(/[\s.,]/)[0]);return allow.ind
 function parseSRF(prod){
   if(!prod||typeof prod.productText!=="string")return null;
   var issued=Date.parse(prod.issuanceTime),base=etKey(isFinite(issued)?issued:Date.now());
-  var sec=prod.productText.split("$$").filter(function(s){return /Melbourne Beach/i.test(s.split(/\n\./)[0]);})[0];
+  var sec=prod.productText.split("$$").filter(function(s){return s.split(/\n\./)[0].toLowerCase().indexOf(CFG.srf.toLowerCase())>=0;})[0];
   if(!sec)return null;
   var out={issued:issued,waterText:null,periods:{}},re=/\n\.([A-Z][A-Z ]*?)\.\.\.[ \t]*\n([\s\S]*?)(?=\n\.[A-Z]|\n&&|$)/g,m,n=0;
   while((m=re.exec(sec))){
@@ -116,7 +121,7 @@ function parseCWF(prod){
   var t=prod&&prod.productText;if(typeof t!=="string")return null;
   var issued=Date.parse(prod.issuanceTime),base=etKey(isFinite(issued)?issued:Date.now()),out={issued:issued,synopsis:"",days:{},n:0};
   var sy=/\.SYNOPSIS\.\.\.([\s\S]*?)(?=\n\s*\n|\n\.[A-Z]|\$\$)/.exec(t);if(sy)out.synopsis=sy[1].replace(/\s+/g," ").trim();
-  var i=t.indexOf("AMZ552");if(i<0)return out.synopsis?out:null;
+  var i=t.indexOf(CFG.near);if(i<0)return out.synopsis?out:null;
   var j=t.indexOf("$$",i),blk=t.slice(i,j<0?t.length:j),re=/\n\.([A-Z][A-Z ]*?)\.\.\.([\s\S]*?)(?=\n\.[A-Z]|$)/g,m;
   while((m=re.exec(blk))){
     var pd=periodDate(m[1],base);if(!pd||pd.night)continue;
@@ -178,7 +183,7 @@ function gulfStream(t){
 function parseMarine(prod){
   var t=prod&&prod.productText;if(typeof t!=="string")return null;
   var issued=Date.parse(prod.issuanceTime),base=etKey(isFinite(issued)?issued:Date.now());
-  var near=zoneDays(t,"AMZ552",base),off=zoneDays(t,"AMZ572",base),gs=gulfStream(t);
+  var near=zoneDays(t,CFG.near,base),off=zoneDays(t,CFG.off,base),gs=gulfStream(t);
   return near||off||gs?{near:near||{},off:off||{},gulf:gs}:null;
 }
 function alertList(a,seen){
@@ -198,14 +203,14 @@ function build(p){
   if(!srf)problems.push("The surf zone forecast did not load, so surf height and rip current risk are missing");
   if(!cwf)problems.push("The marine forecast did not load");
 
-  var obs={windFrom:"Trident Pier",at:null,windDir:null,windMph:null,gustMph:null,pressureMb:null,pressureChange6h:null,airF:null,sky:null};
+  var obs={windFrom:CFG.windFrom,at:null,windDir:null,windMph:null,gustMph:null,pressureMb:null,pressureChange6h:null,airF:null,sky:null};
   var w=p.wind&&Array.isArray(p.wind.data)?p.wind.data[0]:null;
   if(w&&w.s!==""&&isFinite(+w.s)){
     var wm=etLocalToMs(w.t);obs.at=isFinite(wm)?etISO(wm):etISO(now);
     obs.windMph=Math.round(+w.s*1.15078);obs.gustMph=w.g!==""&&isFinite(+w.g)?Math.round(+w.g*1.15078):null;
     obs.windDir=w.dr&&deg(w.dr)!=null?String(w.dr).toUpperCase():(w.d!==""&&isFinite(+w.d)?dirName(+w.d):null);
   }else{
-    problems.push("The Port Canaveral wind gauge did not answer, so the wind shown is the forecast for this hour");
+    problems.push(CFG.gauge+" did not answer, so the wind shown is the forecast for this hour");
     if(rows[0]&&rows[0].mph!=null){obs.at=etISO(now);obs.windMph=Math.round(rows[0].mph);obs.windDir=rows[0].dir||null;obs.windFrom="forecast for this hour";}
   }
   var pr=p.press&&Array.isArray(p.press.data)?p.press.data.filter(function(x){return x&&x.v!==""&&isFinite(+x.v);}):[];
@@ -266,14 +271,32 @@ function build(p){
   feed.hours=rows.filter(function(r){return isFinite(r.t)&&r.t>=now-HOUR&&r.t<=now+72*HOUR;}).map(function(r){return {t:r.t,mph:r.mph==null?null:Math.round(r.mph),dir:r.dir||null,pop:r.pop,temp:r.temp};});
   return {feed:feed,catches:cur2&&cur2.catches&&Array.isArray(cur2.catches.items)?cur2.catches:null};
 }
+/* Weather Service station observations, reshaped to look like the NOAA gauge's answers */
+function obsRows(j){
+  var out={wind:null,press:null,airt:null},f=j&&Array.isArray(j.features)?j.features.map(function(x){return x&&x.properties;}).filter(Boolean):[];
+  var val=function(q){return q&&typeof q.value==="number"&&isFinite(q.value)?q.value:null;};
+  var kt=function(q){var v=val(q);if(v==null)return "";return String(Math.round((/m_s/.test(String(q.unitCode))?v*1.94384:v/1.852)*10)/10);};
+  var w=f.filter(function(p){return val(p.windSpeed)!=null&&isFinite(Date.parse(p.timestamp));})[0];
+  if(w){var p=etParts(Date.parse(w.timestamp));out.wind={data:[{t:p.year+"-"+p.month+"-"+p.day+" "+p.hour+":"+p.minute,s:kt(w.windSpeed),g:kt(w.windGust),d:val(w.windDirection)==null?"":String(val(w.windDirection)),dr:""}]};}
+  var pr=f.filter(function(p){return val(p.barometricPressure)!=null&&isFinite(Date.parse(p.timestamp));});
+  if(pr.length){var t0=Date.parse(pr[0].timestamp),old=pr.filter(function(p){var a=(t0-Date.parse(p.timestamp))/HOUR;return a>=4.5&&a<=7.5;}).pop();
+    out.press={data:(old?[old]:[]).concat([pr[0]]).map(function(p){return {v:String(Math.round(val(p.barometricPressure)/10)/10)};})};}
+  var a=f.filter(function(p){return val(p.temperature)!=null;})[0];
+  if(a)out.airt={data:[{v:String(Math.round(val(a.temperature)*9/5+32))}]};
+  return out;
+}
 function load(){
   var want={
     hourly:getJSON(GRID+"/forecast/hourly"),daily:getJSON(GRID+"/forecast"),
     srf:latestProduct("SRF"),cwf:latestProduct("CWF"),
-    alertsA:getJSON(NWS+"/alerts/active?point=28.068,-80.56"),alertsB:getJSON(NWS+"/alerts/active?zone=AMZ552"),
-    wind:getJSON(COOPS+"date=latest&product=wind"),press:getJSON(COOPS+"range=6&product=air_pressure"),airt:getJSON(COOPS+"date=latest&product=air_temperature"),
-    curated:getJSON("curated.json?h="+Math.floor(Date.now()/HOUR))
-  },names=Object.keys(want);
+    alertsA:getJSON(NWS+"/alerts/active?point="+CFG.point),alertsB:getJSON(NWS+"/alerts/active?zone="+CFG.near),
+    curated:getJSON(CFG.curated+"?h="+Math.floor(Date.now()/HOUR))
+  },names;
+  /* a county with no NOAA gauge nearby reads the wind, pressure and air temperature from a Weather Service station instead */
+  if(!CFG.obs){want.wind=getJSON(COOPS+"date=latest&product=wind");want.press=getJSON(COOPS+"range=6&product=air_pressure");want.airt=getJSON(COOPS+"date=latest&product=air_temperature");}
+  else{var ob=soft(getJSON(NWS+"/stations/"+CFG.obs+"/observations?start="+new Date(Date.now()-7.5*HOUR).toISOString().slice(0,19)+"Z")).then(obsRows);
+    want.wind=ob.then(function(o){return o.wind;});want.press=ob.then(function(o){return o.press;});want.airt=ob.then(function(o){return o.airt;});}
+  names=Object.keys(want);
   return Promise.all(names.map(function(n){return soft(want[n]);})).then(function(vals){var p={};names.forEach(function(n,i){p[n]=vals[i];});return build(p);});
 }
 
@@ -282,7 +305,7 @@ var feedDoc=null,catchDoc=null,subs={},building=null,first=null;
 function read(path){
   if(path==="feed/current")return feedDoc;
   if(path==="feed/catches")return catchDoc;
-  if(path.indexOf("data/users/"+ID+"/")===0)return lsGet("msf-"+path.split("/").pop());
+  if(path.indexOf("data/users/"+ID+"/")===0)return lsGet(CFG.pre+path.split("/").pop());
   return null;
 }
 function snap(path){var v=read(path);return {id:path.split("/").pop(),exists:v!=null,data:function(){return v==null?undefined:JSON.parse(JSON.stringify(v));}};}
@@ -312,7 +335,7 @@ function ref(path){
     get:function(){return isFeed?ready().then(function(){return snap(path);}):Promise.resolve(snap(path));},
     set:function(v){
       if(!mine)return Promise.reject({code:"permission-denied"});
-      try{lsSet("msf-"+path.split("/").pop(),v);}catch(e){return Promise.reject({code:"unavailable"});}
+      try{lsSet(CFG.pre+path.split("/").pop(),v);}catch(e){return Promise.reject({code:"unavailable"});}
       setTimeout(function(){emit(path);},0);return Promise.resolve();
     },
     onSnapshot:function(cb){
