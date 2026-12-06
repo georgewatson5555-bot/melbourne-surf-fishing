@@ -1,6 +1,7 @@
-/* Accounts for the fishing site: log in or create an account (email and password), and Pro on the account.
-   Logins run on Supabase (supabase.com). The site keeps only the login session in this browser; the email,
-   password and Pro end date live in Supabase. Codes are checked on Supabase's side (redeem_code), so each
+/* Accounts for the fishing site: log in or create an account (email and password), Pro on the account, and the
+   angler's log kept with the account (see the end of this file).
+   Logins run on Supabase (supabase.com). The browser keeps the login session and its copy of the log; the email,
+   password, Pro end date and the account's copy of the log live in Supabase. Codes are checked on Supabase's side (redeem_code), so each
    friend code can open one account only. Loaded after pro.js by index.html and florida.html. */
 (function(){
   "use strict";
@@ -25,6 +26,7 @@
     opt=opt||{};
     var h={"apikey":A.key,"Content-Type":"application/json"};
     if(opt.token)h.Authorization="Bearer "+opt.token;
+    if(opt.headers)Object.keys(opt.headers).forEach(function(k){h[k]=opt.headers[k];});
     return fetch(A.url+path,{method:opt.method||"POST",headers:h,body:opt.body?JSON.stringify(opt.body):undefined}).then(function(r){
       return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}if(!r.ok){var err=new Error((j&&(j.msg||j.message||j.error_description||j.error))||("HTTP "+r.status));err.status=r.status;err.code=j&&(j.code||j.error_code);throw err;}return j;});
     });
@@ -132,9 +134,9 @@
         h='<p class="lockmsg"><b>Set a new password</b> for '+esc(u.email||"your account")+'.</p>'
           +'<form class="acct-form" data-act="newpw"><label for="acct-npw" class="sr">New password</label><input id="acct-npw" type="password" autocomplete="new-password" minlength="8" placeholder="New password, 8 or more characters" required><button type="submit" class="btn">Save password</button></form>';
       }else if(u){
-        h='<p class="lockmsg">Logged in as <b>'+esc(u.email||"")+'</b>. '+(pu>Date.now()?'<b>Pro until '+esc(P?P.fmt(pu):new Date(pu).toDateString())+'</b> on every device where you log in.':(pu?"This account's Pro year ended on "+esc(P?P.fmt(pu):new Date(pu).toDateString())+".":"This account doesn't have Pro yet."))+"</p>"
+        h='<p class="lockmsg">Logged in as <b>'+esc(u.email||"")+'</b>. '+(pu>Date.now()?'<b>Pro until '+esc(P?P.fmt(pu):new Date(pu).toDateString())+'</b> on every device where you log in.':(pu?"This account's Pro year ended on "+esc(P?P.fmt(pu):new Date(pu).toDateString())+".":"This account doesn't have Pro yet."))+" Your log, baits and saved spots are kept in this account.</p>"
           +codeForm("Unlock")
-          +'<div class="pro-row"><button type="button" class="btn ghost" data-act="out">Log out</button><button type="button" class="btn ghost" data-act="del">Delete my account</button></div><p class="fine">Logging out keeps Pro on your account. Log in again on any device to get it back.</p>';
+          +'<div class="pro-row"><button type="button" class="btn ghost" data-act="out">Log out</button><button type="button" class="btn ghost" data-act="del">Delete my account</button></div><p class="fine">Logging out takes your log off this device. It stays in your account with your Pro, ready on any device where you log in.</p>';
       }else{
         h='<p class="lockmsg">'+esc(note||"Pro lives on your account, so it works on every device where you log in. Codes work only with an account.")+"</p>"
           +codeForm("Use code")
@@ -142,7 +144,7 @@
           +'<label for="acct-pw" class="sr">Password</label><input id="acct-pw" type="password" autocomplete="current-password" minlength="8" placeholder="Password, 8 or more characters" required>'
           +'<div class="pro-row" style="margin-top:0"><button type="submit" class="btn">Log in</button><button type="button" class="btn ghost" data-act="up">Create account</button><button type="button" class="linkbtn" data-act="forgot">Forgot password?</button></div></form>';
       }
-      host.innerHTML=h+'<p class="pro-msg" role="status">'+esc(m||"")+"</p>"+(u||A.recovery?"":'<p class="fine">Your email and password are kept by Supabase, the service that runs the logins, only to log you in and remember your Pro. Catch logs and saved spots stay on your device.</p>');
+      host.innerHTML=h+'<p class="pro-msg" role="status">'+esc(m||"")+"</p>"+(u||A.recovery?"":'<p class="fine">Your email and password are kept by Supabase, the service that runs the logins, only to log you in and remember your Pro. Logged in, your catch log, baits and saved spots are kept in your account too, so they show on every device where you log in. Catches you log then also go into the county\'s catch report, with the spot only if you share it.</p>');
       var em2=host.querySelector("#acct-email");if(em2&&A.lastEmail&&!em2.value)em2.value=A.lastEmail;
       var cd2=host.querySelector("#acct-code");if(cd2&&codeTyped&&!cd2.value&&!/unlocked|used/i.test(m||""))cd2.value=codeTyped;
       [].forEach.call(host.querySelectorAll("button,input"),function(el){el.disabled=!!busy;});
@@ -166,7 +168,7 @@
       if(act==="up"){if(!/.+@.+\..+/.test(em.trim())){draw("Enter your email and a password of at least 8 characters, then press Create account.");return;}if(pw.length<8){draw("Use a password of at least 8 characters.");return;}
         run(A.signUp(em.trim(),pw).then(function(m){return A.user()?afterLogin("Account created. "):m;}));}
       else if(act==="forgot"){if(!/.+@.+\..+/.test(em.trim())){draw("Enter your email above, then press Forgot password.");return;}run(A.recover(em.trim()));}
-      else if(act==="out")run(A.signOut().then(function(){return "You are logged out.";}));
+      else if(act==="out")run(A.signOut().then(function(m){return typeof m==="string"&&m?m:"You are logged out. Your log is safe in your account.";}));
       else if(act==="del"){
         if(b.getAttribute("data-sure")!=="1"){b.setAttribute("data-sure","1");b.textContent="Press again: deletes the account and its Pro for good";return;}
         run(A.deleteMe());
@@ -175,4 +177,207 @@
     draw(msg);
     if(u)A.refresh().then(function(){draw(msg);if(done)done(msg);});
   };
+
+  /* ---------- The angler's log follows the account, and the local report ----------
+     The log, the baits the angler trusts and their saved spots stay in this browser as before. Logged in, they are
+     also kept in Supabase (table logs, one row per county, readable only by that account), so every device where the
+     angler logs in shows the same log. Each change carries a time (u) and deletions are remembered (msf-<county>-gone),
+     so the newest change wins and a deletion on one phone reaches the others.
+     Catches logged while logged in also go into the county's catch report (table catches), which anyone can read.
+     Nothing on them says who posted them; which catches are whose is kept apart (catch_owners) where the site can't
+     read it, and only post_catch, remove_catch and my_catches use it. The spot goes in only when the angler shares it. */
+  var K_OUT="msf-outbox",K_DIRTY="msf-dirty",K_OWNER="msf-owner",SYNC_DAY=864e5;
+  var DATA_KEY=/^msf-(?:([a-z][a-z-]*?)-)?(catches|baits|pins|gone)$/,subs=[],syncSubs=[];
+  function lsGet(k){var v=get(k);if(v==null)return null;try{return JSON.parse(v);}catch(e){return null;}}
+  function lsSet(k,v){put(k,v==null?null:JSON.stringify(v));}
+  function mkErr(code,msg,status){var e=new Error(msg||code);e.code=code;e.status=status||0;return e;}
+  function arr(a){return Array.isArray(a)?a.filter(function(x){return x&&typeof x==="object";}):[];}
+  function obj(o){return o&&typeof o==="object"&&!Array.isArray(o)?o:{};}
+  var ETDAY=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"});
+  function etDay(ms){var p={};ETDAY.formatToParts(new Date(ms)).forEach(function(x){p[x.type]=x.value;});return p.year+"-"+p.month+"-"+p.day;}
+  A.etDay=etDay;
+  A.newId=function(){var abc="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",a=new Uint32Array(20),s="";window.crypto.getRandomValues(a);for(var i=0;i<20;i++)s+=abc.charAt(a[i]%abc.length);return s;};
+  /* a request that needs the login; fails with code SIGNED_OUT when there is none */
+  function rest(path,opt){opt=opt||{};return token().then(function(t){if(!t)throw mkErr("SIGNED_OUT");opt.token=t;return call(path,opt);});}
+  /* worth trying again later: no connection, the login has to be renewed, or the service had a problem */
+  function retryable(e){return !e||!e.status||e.code==="SIGNED_OUT"||e.status===401||e.status===408||e.status===429||e.status>=500;}
+
+  /* ---- the device's copy, one set per county (Brevard's keys have no county name in them) ---- */
+  function pre(county){return county==="brevard"?"msf-":"msf-"+county+"-";}
+  A.localGet=function(county){
+    var p=pre(county),c=lsGet(p+"catches"),b=lsGet(p+"baits");
+    return {catches:arr(c&&c.items),baits:arr(b&&b.items),pins:arr(lsGet(p+"pins")),gone:obj(lsGet(p+"gone"))};
+  };
+  A.localSet=function(county,d){
+    var p=pre(county),now=new Date().toISOString();
+    lsSet(p+"catches",{v:1,items:d.catches,updatedAt:now});lsSet(p+"baits",{v:1,items:d.baits,updatedAt:now});lsSet(p+"pins",d.pins);lsSet(p+"gone",d.gone);
+  };
+  A.localCounties=function(){
+    var out={};
+    try{var s=window.localStorage;for(var i=0;i<s.length;i++){var m=DATA_KEY.exec(s.key(i)||"");if(m)out[m[1]||"brevard"]=1;}}catch(e){}
+    Object.keys(obj(lsGet(K_DIRTY))).forEach(function(c){out[c]=1;});
+    return Object.keys(out);
+  };
+  function clearLocal(){
+    try{var s=window.localStorage,ks=[];for(var i=0;i<s.length;i++){var k=s.key(i);if(DATA_KEY.test(k||""))ks.push(k);}ks.forEach(function(k){s.removeItem(k);});}catch(e){}
+    lsSet(K_DIRTY,null);
+  }
+  function kCatch(c){return c&&c.id?String(c.id):"";}
+  function kBait(b){return b?"b:"+String(b.fish||"")+"|"+String(b.fishName||"").toLowerCase()+"|"+String(b.bait||"").toLowerCase():"";}
+  function kPin(p){return p&&p.id?String(p.id):"";}
+  A.baitKey=kBait;
+  /* remember a deletion, so a copy on another device does not bring it back */
+  A.tomb=function(county,key){if(!key)return;var p=pre(county),g=obj(lsGet(p+"gone"));g[key]=Date.now();lsSet(p+"gone",g);};
+  function mergeList(a,b,gone,kf){
+    var m={},order=[];
+    var add=function(x){
+      var k=kf(x);if(!k)return;var o=m[k];
+      if(!o){m[k]=x;order.push(k);return;}
+      var w=(+x.u||0)>(+o.u||0)?x:o,l=w===x?o:x;
+      if(!w.pub&&l.pub){w=JSON.parse(JSON.stringify(w));w.pub=l.pub;if(l.rep)w.rep=l.rep;}
+      m[k]=w;
+    };
+    a.forEach(add);b.forEach(add);
+    return order.map(function(k){return m[k];}).filter(function(x){var t=gone[kf(x)];return !(t&&t>=(+x.u||0));});
+  }
+  function mergeGone(a,b){var o={},cut=Date.now()-400*SYNC_DAY;[a,b].forEach(function(g){Object.keys(obj(g)).forEach(function(k){var t=+g[k]||0;if(t>cut&&t>(o[k]||0))o[k]=t;});});return o;}
+  function mergeAll(x,y){var g=mergeGone(x.gone,y.gone);return {catches:mergeList(x.catches,y.catches,g,kCatch),baits:mergeList(x.baits,y.baits,g,kBait),pins:mergeList(x.pins,y.pins,g,kPin),gone:g};}
+  function sig(d){
+    var f=function(list,kf){return list.map(function(x){return kf(x)+"="+JSON.stringify(x);}).sort().join("\n");};
+    return [f(d.catches,kCatch),f(d.baits,kBait),f(d.pins,kPin),Object.keys(d.gone).sort().map(function(k){return k+":"+d.gone[k];}).join(",")].join("\n#\n");
+  }
+
+  /* ---- the account's copy ---- */
+  A.pullLog=function(county){
+    var u=A.user();if(!u)return Promise.reject(mkErr("SIGNED_OUT"));
+    return rest("/rest/v1/logs?select=data&county=eq."+encodeURIComponent(county)+"&user_id=eq."+encodeURIComponent(u.id),{method:"GET"}).then(function(rows){
+      var d=rows&&rows[0]&&rows[0].data;if(!d||typeof d!=="object")return null;
+      return {catches:arr(d.catches),baits:arr(d.baits),pins:arr(d.pins),gone:obj(d.gone)};
+    });
+  };
+  A.pushLog=function(county,d){
+    var u=A.user();if(!u)return Promise.reject(mkErr("SIGNED_OUT"));
+    return rest("/rest/v1/logs?on_conflict=user_id,county",{method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},body:{user_id:u.id,county:county,data:d}});
+  };
+  function dirty(county,on){var d=obj(lsGet(K_DIRTY));if(on)d[county]=Date.now();else delete d[county];lsSet(K_DIRTY,Object.keys(d).length?d:null);}
+  A.dirty=function(){return Object.keys(obj(lsGet(K_DIRTY)));};
+  A.onSync=function(cb){syncSubs.push(cb);};
+  function fire(county,res){syncSubs.slice().forEach(function(cb){try{cb(county,res);}catch(e){}});}
+  var running={},again={};
+  /* bring this device and the account together for one county */
+  A.sync=function(county){
+    var u=A.user();if(!u)return Promise.resolve(null);
+    if(running[county]){again[county]=true;return running[county];}
+    dirty(county,true);
+    var p=A.pullLog(county).then(function(remote){
+      var cur=A.user();if(!cur||cur.id!==u.id)throw mkErr("SIGNED_OUT");
+      var local=A.localGet(county),merged=mergeAll(local,remote||{catches:[],baits:[],pins:[],gone:{}}),changed=sig(merged)!==sig(local);
+      if(changed){A.localSet(county,merged);fire(county,{changed:true});}
+      var push=!remote||sig(merged)!==sig(remote);
+      return (push?A.pushLog(county,merged):Promise.resolve()).then(function(){
+        if(sig(A.localGet(county))===sig(merged))dirty(county,false);else again[county]=true;
+        return {changed:changed,pushed:push};
+      });
+    });
+    running[county]=p;
+    var done=function(){running[county]=null;if(again[county]){again[county]=false;setTimeout(function(){A.sync(county).catch(function(){});},60);}};
+    p.then(done,done);
+    return p;
+  };
+  /* every county this device has a log for; resolves to how many did not make it */
+  A.syncAll=function(){
+    var list=A.localCounties(),bad=0,i=0;
+    var next=function(){if(i>=list.length)return Promise.resolve(bad);var c=list[i++];return A.sync(c).then(next,function(){bad++;return next();});};
+    return next();
+  };
+
+  /* ---- the local report: changes wait here (msf-outbox) until they reach Supabase ---- */
+  function queue(o){
+    var u=A.user(),uid=u?u.id:lsGet(K_OWNER);if(!uid)return;
+    o.uid=uid;o.t=Date.now();
+    var q=arr(lsGet(K_OUT)).filter(function(x){return !(x.id===o.id&&x.uid===o.uid);});
+    q.push(o);lsSet(K_OUT,q.slice(-300));
+  }
+  function drop(o){lsSet(K_OUT,arr(lsGet(K_OUT)).filter(function(x){return !(x.id===o.id&&x.uid===o.uid&&x.t===o.t);}));}
+  function applyOp(o){
+    if(o.op==="del")return rest("/rest/v1/rpc/remove_catch",{body:{p_id:o.id}});
+    var d=o.data;
+    return rest("/rest/v1/rpc/post_catch",{body:{p_id:o.id,p_county:d.county,p_mode:d.mode,p_fish:d.fish,p_name:d.name,p_n:d.n,p_day:d.day,p_bait:d.bait||null,p_spot:d.where?d.spot||"other":null,p_place:d.where||null}});
+  }
+  var flushing=null;
+  A.flush=function(){
+    if(flushing)return flushing;
+    var step=function(){
+      var cur=A.user();if(!cur)return Promise.resolve();
+      var o=arr(lsGet(K_OUT)).filter(function(x){return x.uid===cur.id;})[0];if(!o)return Promise.resolve();
+      return applyOp(o).then(function(){drop(o);return step();},function(e){if(retryable(e))throw e;drop(o);return step();});
+    };
+    flushing=step().then(function(){flushing=null;},function(){flushing=null;});
+    return flushing;
+  };
+  A.queued=function(){var u=A.user();return u?arr(lsGet(K_OUT)).filter(function(x){return x.uid===u.id;}).length:0;};
+  /* data: {county, mode, fish, name, n, day, bait?, spot?, where?}; where (and spot) only when the angler shares the spot */
+  A.post=function(id,data){
+    var d={county:data.county,mode:data.mode,fish:data.fish,name:String(data.name||"fish").slice(0,60),n:data.n,day:data.day};
+    if(data.bait)d.bait=String(data.bait).slice(0,60);
+    if(data.where){d.spot=String(data.spot||"other").slice(0,40);d.where=String(data.where).slice(0,80);}
+    queue({op:"put",id:id,data:d});return A.flush();
+  };
+  A.unpost=function(id){if(!id)return Promise.resolve();queue({op:"del",id:id});return A.flush();};
+  /* the report's recent catches for one county; anyone can read them */
+  A.recent=function(county,days){
+    var since=etDay(Date.now()-(days||30)*SYNC_DAY);
+    return call("/rest/v1/catches?select=id,county,mode,fish,name,n,bait,day,spot,place&county=eq."+encodeURIComponent(county)+"&day=gte."+since+"&order=day.desc,created_at.desc&limit=80",{method:"GET"}).then(function(rows){
+      return (Array.isArray(rows)?rows:[]).map(function(r){return {id:r.id,county:r.county,mode:r.mode,fish:r.fish,name:r.name,n:+r.n||1,bait:r.bait||"",day:r.day,spot:r.spot||"",where:r.place||""};});
+    });
+  };
+  /* the logged-in angler's own catches in the report, from any device */
+  A.myCatches=function(){
+    return rest("/rest/v1/rpc/my_catches",{body:{}}).then(function(rows){
+      return (Array.isArray(rows)?rows:[]).map(function(r){return {id:r.id,county:r.county,mode:r.mode,fish:r.fish,name:r.name,n:+r.n||1,bait:r.bait||"",day:r.day,spot:r.spot||"",where:r.place||""};});
+    });
+  };
+
+  /* ---- who is logged in on this device ---- */
+  A.on=function(cb){subs.push(cb);};
+  var lastId=(A.user()||{}).id||"";
+  function check(){
+    var u=A.user(),id=u&&u.id||"";if(id===lastId)return;
+    lastId=id;
+    if(id){
+      /* the log on this device belongs to whoever last logged in here; another account's log is cleared, not mixed in */
+      var o=lsGet(K_OWNER);if(o&&o!==id)clearLocal();
+      lsSet(K_OWNER,id);
+      A.syncAll().then(function(){return A.flush();}).catch(function(){});
+    }
+    subs.slice().forEach(function(cb){try{cb(u);}catch(e){}});
+  }
+  A.check=check;
+  window.addEventListener("storage",function(e){if(e.key===KS)check();});
+  ["signIn","signUp","refresh","setPassword"].forEach(function(n){
+    var f=A[n];A[n]=function(){return Promise.resolve(f.apply(A,arguments)).then(function(v){check();return v;},function(e){check();throw e;});};
+  });
+  /* logging out takes the log off this device once it is safely in the account; if it could not be saved, it stays */
+  var signOut0=A.signOut;
+  A.signOut=function(){
+    if(!A.user())return signOut0.apply(A,arguments).then(function(v){check();return v;});
+    var uid=A.user().id,args=arguments;
+    var save=Promise.race([A.syncAll().then(function(bad){return A.flush().then(function(){return bad+A.queued();});}),new Promise(function(r){setTimeout(function(){r(1);},8000);})]);
+    return save.catch(function(){return 1;}).then(function(bad){
+      if(!bad){clearLocal();lsSet(K_OWNER,null);}
+      return signOut0.apply(A,args).then(function(v){check();return bad?"You are logged out. Some of your log hadn't reached your account yet, so it stays on this device until you log in again.":v;});
+    });
+  };
+  var deleteMe0=A.deleteMe;
+  A.deleteMe=function(){
+    var u=A.user(),uid=u&&u.id;
+    return deleteMe0.apply(A,arguments).then(function(v){
+      clearLocal();lsSet(K_OWNER,null);lsSet(K_OUT,arr(lsGet(K_OUT)).filter(function(x){return x.uid!==uid;}));check();return v;
+    });
+  };
+  /* catch up when a page opens */
+  if(A.user()){
+    var o0=lsGet(K_OWNER);if(!o0)lsSet(K_OWNER,A.user().id);
+    setTimeout(function(){A.flush();},1500);
+  }
 })();
