@@ -20,6 +20,7 @@ It is a hobby site. It is not an official forecast and is not connected to NOAA,
 | `modes.js` | The inshore and offshore spots, fish, rigs and season tables. Surf's are in `index.html`. |
 | `tides.js` | Every high and low tide for Canova Beach (NOAA station 8721804) through 2031-12-31. Rebuild it before then. |
 | `live.js` | Builds the live conditions in the visitor's browser. See below. |
+| `spots-ll.js` | Where each regular spot is (latitude, longitude), looked up from OpenStreetMap data. Used to put an angler's own saved spots on the spot map and to find the nearest regular spot. |
 | `curated.json` | Hand-written summaries of local fishing reports, plus the catch report. `updatedAt` is when the reports were last read. |
 | `manifest.webmanifest` and the `.png` and `.svg` icons | Let a phone add the site to its home screen, and give browser tabs and shared links a picture. |
 
@@ -72,7 +73,7 @@ The site opens on `florida.html`: `index.html` sends any visit with no `?county=
 
 ## Pro and accounts
 
-Pro is a year pass that lives on a person's account: one payment or a code, then 365 days on every device where they log in. It covers the live radar on the map, the month ahead, log insights and saved spots. Nothing is unlocked or locked per device, and a code can only be used while logged in: someone who enters a code while logged out is asked to create an account or log in first, and the code is used as soon as they are in.
+Pro is a year pass that lives on a person's account: one payment or a code, then 365 days on every device where they log in. It covers the live radar on the map, the month ahead, log insights and saved spots. A saved spot shows in the spot list like the others, with the county's live tide, wind, waves, rip currents, water temperature and rain, a rating borrowed from the nearest regular spot (one with the same kind of bottom when the angler's note names one), and N/A for bottom, access, parking, restrooms, showers and water unless the note says. It also shows as a pin on the spot map, placed by latitude between the regular spots (offshore: by distance from the nearest inlet). Nothing is unlocked or locked per device, and a code can only be used while logged in: someone who enters a code while logged out is asked to create an account or log in first, and the code is used as soon as they are in.
 
 - `pro.js` holds the price and the Stripe payment link (`pay`, empty until there is one; the "Get Pro" buttons appear when it is set). It clears the old per-device keys (`msf-pro`, `msf-pro-until`).
 - `account.js` runs the logins (email and password) on Supabase, project `spacecoastbite` (`https://qseitwxgquhtkpmordzo.supabase.co`), with its publishable key, which is meant to be in web pages. It keeps the login session in `msf-acct` and the account's last known Pro end in `msf-acct-pro`. The account box (log in, create account, forgot password, a code, log out, delete my account) is drawn by `MSF_ACCT.box` in the Pro card and in the map's Pro box.

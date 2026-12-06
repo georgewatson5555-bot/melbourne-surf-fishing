@@ -324,6 +324,11 @@ button,input,select{font:inherit;color:inherit}
 .spot header{display:flex;align-items:flex-start;gap:10px;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid var(--rule)}
 .spot .n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--on-status)}
 .spot .n.good{background:var(--good)}.spot .n.fair{background:var(--fair)}.spot .n.slow{background:var(--slow)}.spot .n.poor{background:var(--poor)}
+.spot .n.pin,.mapord .n.pin{background:var(--accent);color:#fff}
+.spot.mine{border-color:var(--accent)}
+.spot .na{color:var(--ink2)}
+.map .pinmk{fill:var(--accent);stroke:var(--surface);stroke-width:1.5}
+.map .pinnm{fill:var(--accent)}
 .spot h3{font:800 21px/1.05 var(--f-display);letter-spacing:.03em;text-transform:uppercase;text-wrap:balance}
 .spot .meta{font-size:12.5px;font-style:italic;color:var(--ink2);margin-top:2px}
 .spot .rate{margin-left:auto;text-align:right;font-size:12.5px;font-weight:600;white-space:nowrap}
@@ -963,6 +968,7 @@ button,input,select{font:inherit;color:inherit}
       <p><b>Tides.</b> Checked against NOAA's own tables on four weeks between 2026 and 2031. Every high and low landed within 3 minutes and under an inch. The table in this app ends on Dec 31, 2031.</p>
       <p id="about-live"><b>Live conditions.</b> Each time you open this site it asks the National Weather Service for the Melbourne Beach hourly forecast, the surf zone forecast, the marine forecast and any active warnings, and asks NOAA's Port Canaveral gauge for the wind and pressure right now. It asks again every half hour while the site is open. The time of the last check is at the top of every screen.</p>
       <p><b>Facilities.</b> The restrooms, showers and water fountains on the spot cards come from the park owners' own pages (counties, cities, Florida State Parks, the National Park Service and FWC) and, where those say nothing, from tourism listings. They were checked on Dec 6, 2026. "Not confirmed" means those pages don't say either way. Restrooms can close at night or for repairs.</p>
+      <p><b>Your own spots.</b> With Pro, a spot you save shows in the spot list with the day's tide, wind, waves, rip currents, water temperature and rain, and as a pin on the spot map. Anything the site can't know about it, like the bottom or parking, says N/A unless your note says it. Its rating is borrowed from the nearest spot on the page. The regular spots are placed using map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
       <p><b>Catch report and local reports.</b> These are read from the local fishing reports by hand and written up in short, with a link to each one. Every entry carries its date, and old ones drop off. A place is only as exact as the report makes it. Catches that anglers log on this site while logged in show there too, as a local catch unless the angler shares the spot.</p>
       <p><b>Pro and accounts.</b> Pro is a year pass that lives on your account: one payment or a code, then a year on every device where you log in. A code works only while you are logged in. Logins run on Supabase, which keeps your email and password only to log you in and remember your Pro. You can delete your account from the Pro card. Payments are handled by Stripe; this site never sees your card.</p>
       <p><b>Visit counts.</b> The site counts how many times it is opened, and in which mode, with GoatCounter. It uses no cookies and does not record who you are.</p>
@@ -1324,6 +1330,7 @@ html[data-mode="surf"] [data-mode-only]:not([data-mode-only~="surf"]),html[data-
 <script>if(window.MSF_CID)document.write('<script src="county-'+window.MSF_CID+'.js"><\/script>');</script>
 <script>window.goatcounter={no_onload:!!window.MSF_GO,path:function(){return (window.MSF_COUNTY?"/"+window.MSF_COUNTY.id:"")+"/"+(document.documentElement.getAttribute("data-mode")||"surf");}};</script>
 <script data-goatcounter="https://spacecoastbite.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="spots-ll.js"></script>
 <script src="live.js"></script>
 <script src="modes.js"></script>
 <script src="pro.js"></script>
@@ -1771,6 +1778,7 @@ function drawMapIn(host,plan){
   (MD.inshore.mapTowns||[["mosquito","OAK HILL"],["banana","COCOA"],["eaugallie","EAU GALLIE"],["melbcswy","MELBOURNE"],["longpoint","GRANT"],["sebinside","SEBASTIAN"],["wabasso","WABASSO"]]).forEach(function(l){var i=iOf(l[0]);if(i>=0)g+='<text x="'+(xm-8)+'" y="'+(yOf(i)+4)+'" class="town" text-anchor="end">'+l[1]+"</text>";});
   g+='<text x="'+(W-8)+'" y="'+(H-8)+'" class="sea" text-anchor="end">ATLANTIC OCEAN</text><path d="M12 34v-20m-4 6l4-6 4 6" fill="none" stroke="var(--ink2)" stroke-width="1.2"/><text x="12" y="10" class="way" text-anchor="middle">N</text>';
   SPOTS.forEach(function(sp,i){var y=yOf(i);g+=mapLink(sp,by[sp.id],plan,xm+15,y,xb+10,y-2);});
+  g+=pinMarksV(yOf,H,xm-10,xm-21,(MD.inshore.mapTowns||[["mosquito"],["banana"],["eaugallie"],["melbcswy"],["longpoint"],["sebinside"],["wabasso"]]).map(function(l){var i=iOf(l[0]);return i<0?-99:yOf(i)+4;}));
   host.innerHTML='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc(MD.inshore.mapAria||"Strip map of the inshore spots from Mosquito Lagoon in the north to Wabasso in the south, each marked with its rating")+'">'+g+"</svg>";
 }
 function drawMapOff(host,plan){
@@ -1789,12 +1797,13 @@ function drawMapOff(host,plan){
       g+='<a href="#spot-'+sp.id+'" data-spot="'+sp.id+'"><circle cx="'+f1(x)+'" cy="'+ym+'" r="10" class="'+tone(o.score)+' ring"/><text x="'+f1(x)+'" y="'+(ym+4)+'" class="num">'+sp.n+'</text>'
         +'<text x="'+f1(tx)+'" y="'+(ym+27)+'" class="nm" text-anchor="middle"'+(W<480?' style="font-size:11px"':"")+'>'+esc(name)+'</text><text x="'+f1(tx)+'" y="'+(ym+40)+'" class="rt" text-anchor="middle">'+esc(sub)+"</text></a>";
     });
+    g+=pinMarksOff(L,y0,xOf,x0,x1);
   });
-  var ord='<ol class="mapord" aria-label="Areas in order of today\'s rating">'+plan.spots.map(function(o){var w=o.windows[0];return '<li><a href="#spot-'+o.spot.id+'" data-spot="'+o.spot.id+'"><span class="n '+tone(o.score)+'">'+o.spot.n+"</span><b>"+esc(o.spot.short)+"</b><span>"+esc(label(o.score)+(w&&!plan.past?", "+fmtRange(w.a,w.b):""))+"</span></a></li>";}).join("")+"</ol>";
+  var ord='<ol class="mapord" aria-label="Areas in order of today\'s rating">'+plan.spots.map(function(o){var w=o.windows[0];return '<li><a href="#spot-'+o.spot.id+'" data-spot="'+o.spot.id+'"><span class="n '+tone(o.score)+'">'+o.spot.n+"</span><b>"+esc(o.spot.short)+"</b><span>"+esc(label(o.score)+(w&&!plan.past?", "+fmtRange(w.a,w.b):""))+"</span></a></li>";}).join("")+pinList(plan)+"</ol>";
   host.innerHTML='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="How far out each offshore area is from '+esc(lanes.map(function(L){return L[1];}).join(" and from "))+', with today\'s Gulf Stream distance, each area marked with its rating">'+g+"</svg>"+ord;
 }
 function drawMapFresh(host,plan){
-  host.innerHTML='<ol class="mapord" aria-label="Waters in order of today\'s rating">'+plan.spots.map(function(o){var w=o.windows[0];return '<li><a href="#spot-'+o.spot.id+'" data-spot="'+o.spot.id+'"><span class="n '+tone(o.score)+'">'+o.spot.n+"</span><b>"+esc(o.spot.short)+"</b><span>"+esc(label(o.score)+(w&&!plan.past?", "+fmtRange(w.a,w.b):""))+"</span></a></li>";}).join("")+"</ol>";
+  host.innerHTML='<ol class="mapord" aria-label="Waters in order of today\'s rating">'+plan.spots.map(function(o){var w=o.windows[0];return '<li><a href="#spot-'+o.spot.id+'" data-spot="'+o.spot.id+'"><span class="n '+tone(o.score)+'">'+o.spot.n+"</span><b>"+esc(o.spot.short)+"</b><span>"+esc(label(o.score)+(w&&!plan.past?", "+fmtRange(w.a,w.b):""))+"</span></a></li>";}).join("")+pinList(plan)+"</ol>";
 }
 /* squeeze any map label that would run off the edge of a narrow map */
 function fitMapText(host){try{var svg=host&&host.querySelector("svg");if(!svg)return;var W=svg.viewBox.baseVal.width;[].forEach.call(svg.querySelectorAll("text"),function(t){if(t.hasAttribute("textLength"))return;var b=t.getBBox();if(!b.width)return;var over=b.x<2?2-b.x:b.x+b.width>W-2?b.x+b.width-(W-2):0;if(over>0&&b.width-over>20){t.setAttribute("textLength",(b.width-over).toFixed(1));t.setAttribute("lengthAdjust","spacingAndGlyphs");}});}catch(e){}}
@@ -1810,7 +1819,7 @@ function renderSpotsMode(plan){
       +'<p class="best">'+(w&&!plan.past?esc("Best here "+(plan.idx===0?"today":wd(plan.k))+": "+fmtRange(w.a,w.b)):"No good window left today")+"</p><p>"+esc(sp.what)+"</p>"
       +"<dl>"+(far?"<dt>How far</dt><dd>"+esc(far)+"</dd>":"<dt>Fish from</dt><dd>"+esc(cap1(sp.how||""))+"</dd>")+"<dt>Fish now</dt><dd>"+esc(fish.length?fish.join(", "):"nothing in peak season")+"</dd>"+(ca.length?"<dt>Caught</dt><dd>"+ca.map(function(x){return '<span class="ca">'+esc(x)+"</span>";}).join("")+"</dd>":"")+"<dt>Tip</dt><dd>"+esc(sp.tip)+"</dd><dt>Access</dt><dd>"+esc(sp.access)+"</dd>"+facDd(sp)+"</dl>"
       +'<p class="links"><a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(sp.q)+'">'+(MODE==="offshore"?"Directions to the launch":"Directions")+" &#8599;</a>"+(SPOT_CAMS[sp.id]||[]).filter(function(c){return CAMS[c];}).map(function(c){return '<a href="'+esc(CAMS[c].url)+'">Camera: '+esc(CAMS[c].name)+" &#8599;</a>";}).join("")+(sp.url?'<a href="'+esc(sp.url)+'">'+esc(sp.urlText)+" &#8599;</a>":"")+'<a href="#log" data-logspot="'+sp.id+'">Log a catch here</a></p></article>';
-  }).join("");
+  }).join("")+pinCards(plan);
 }
 function shortIcw(t){t=String(t||"").toLowerCase();return /^smooth/.test(t)?"Smooth":/mostly smooth/.test(t)?"Mostly smooth":/light chop/.test(t)?"Light chop":/moderate chop/.test(t)?"Moderate chop":/choppy/.test(t)?"Choppy":/rough/.test(t)?"Rough":cap1(t);}
 function fcTableMode(days){
@@ -1990,10 +1999,10 @@ function initPro(){
     if(!n){msg.textContent="Give the spot a name.";return;}
     if(!(la>=-90&&la<=90&&lo>=-180&&lo<=180)){msg.textContent="Enter the latitude and longitude, or use your location.";return;}
     PINS.unshift({id:"p"+Date.now().toString(36),name:n.slice(0,60),lat:Math.round(la*1e5)/1e5,lon:Math.round(lo*1e5)/1e5,note:$("#pin-note").value.trim().slice(0,200),mode:MODE,u:Date.now()});
-    if(PINS.length>200)PINS.length=200;savePins();renderPins("Saved.");
+    if(PINS.length>200)PINS.length=200;savePins();renderPins("Saved. It is on the spot map and in the list above.");render();
   });
   $("#pins-body").addEventListener("click",function(e){
-    var d=e.target.closest("[data-pin-del]");if(d){var id=d.getAttribute("data-pin-del");if(ACCT)ACCT.tomb(CID,id);PINS=PINS.filter(function(p){return p.id!==id;});savePins();renderPins("Removed.");return;}
+    var d=e.target.closest("[data-pin-del]");if(d){var id=d.getAttribute("data-pin-del");if(ACCT)ACCT.tomb(CID,id);PINS=PINS.filter(function(p){return p.id!==id;});savePins();renderPins("Removed.");render();return;}
     if(e.target.id==="pin-here"){var msg=$("#pin-msg");if(!navigator.geolocation){msg.textContent="This device cannot share its location.";return;}msg.textContent="Finding you...";
       navigator.geolocation.getCurrentPosition(function(p){$("#pin-lat").value=p.coords.latitude.toFixed(5);$("#pin-lon").value=p.coords.longitude.toFixed(5);msg.textContent="Location filled in.";},function(){msg.textContent="Could not get your location. Type the numbers in.";},{enableHighAccuracy:true,timeout:15000});}
   });
@@ -2038,7 +2047,7 @@ function renderInsights(){
 function renderPins(msg){
   var host=$("#pins-body"),pk=MODE+"|"+PRO_ON+"|"+PINS.length+"|"+acctOn();
   if(msg==null&&pk===PINS_KEY)return;PINS_KEY=pk;
-  if(!PRO_ON){host.innerHTML=lockMsg("Save your own spots with GPS and notes, kept with your log.");return;}
+  if(!PRO_ON){host.innerHTML=lockMsg("Save your own spots with GPS and notes, kept with your log. They show on the spot map and in the list with the day's conditions.");return;}
   var mine=PINS.filter(function(p){return (p.mode||"surf")===MODE;});
   host.innerHTML=(mine.length?'<ul class="pins">'+mine.map(function(p){return "<li><div><b>"+esc(p.name)+"</b><span>"+esc(p.lat+", "+p.lon)+(p.note?" · "+esc(p.note):"")+'</span></div><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(p.lat+","+p.lon)+'">Directions &#8599;</a><button type="button" class="del" data-pin-del="'+esc(p.id)+'">Remove</button></div></li>';}).join("")+"</ul>":'<p class="lockmsg">No spots saved in this mode yet.</p>')
     +'<form class="pinform" id="pin-form"><div class="wide"><label for="pin-name">Name</label><input id="pin-name" type="text" maxlength="60"></div><div><label for="pin-lat">Latitude</label><input id="pin-lat" type="text" inputmode="decimal" placeholder="28.06812"></div><div><label for="pin-lon">Longitude</label><input id="pin-lon" type="text" inputmode="decimal" placeholder="-80.55431"></div><div class="wide"><label for="pin-note">Note</label><input id="pin-note" type="text" maxlength="200" placeholder="what worked, depth, landmarks"></div>'
@@ -2452,7 +2461,122 @@ function drawMap(host,plan){
     g+='<a href="#spots" data-spot="'+sp.id+'" aria-label="'+esc(sp.name+", "+label(sc))+'"><circle cx="'+cx+'" cy="'+y+'" r="11.5" class="ring '+tone(sc)+'"/><text x="'+cx+'" y="'+(y+4)+'" class="num">'+sp.n+"</text>";
     g+=(o.rank===0?'<path d="M'+(cx+31)+" "+(y-9)+'l4.5 4.5-4.5 4.5-4.5-4.5z" fill="var(--accent)"/>':"")+'<text x="'+(cx+(o.rank===0?40:28))+'" y="'+(y-1)+'" class="nm">'+esc(sp.short)+'</text><text x="'+(cx+28)+'" y="'+(y+12)+'" class="rt">'+esc(label(sc)+(w&&!plan.past?", "+fmtRange(w.a,w.b):""))+"</text></a>";
   });
+  g+=pinMarksV(yOf,H,cx-19,cx-30,ML.labels.map(function(l){return yOf(l[0])+l[1];}).concat(INL.map(function(q,k){return q[0]<0?iy[k]-9:iy[k]+19;})));
   host.innerHTML='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc(ML.aria)+'">'+g+"</svg>";
+}
+/* ---------- the angler's own spots (Pro): a card like the other spots, and a pin on the spot map ----------
+   The live conditions are the county's, the same ones the other spots use. What the site can't know about the spot
+   (bottom, access, parking, restrooms, showers, water) is N/A unless the angler's note says it. The rating is
+   borrowed from the nearest regular spot, with the same kind of bottom when the note names one. Pins sit on the map
+   by latitude between the regular spots, whose coordinates are in spots-ll.js; offshore, by distance from the
+   nearest inlet. */
+var LL=window.MSF_LL||{};
+function myPins(){return PRO_ON?PINS.filter(function(p){return p&&(p.mode||"surf")===MODE&&isFinite(+p.lat)&&isFinite(+p.lon);}):[];}
+function llOf(id){var c=LL[CID],m=c&&c[MODE];return m&&m[id]||null;}
+function distMi(a,b){var r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.pow(Math.sin(dl/2),2)+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.pow(Math.sin(dn/2),2);return 7917.6*Math.asin(Math.min(1,Math.sqrt(x)));}
+var NOTE_KEYS={
+  bottom:/\b(sand|sandy|rock|rocks|rocky|reef|reefs|coquina|shells?|grass|grassy|seagrass|mud|muddy|oysters?|ledges?|bar|trough|hard bottom|structure)\b/i,
+  access:/\b(walk|walkway|path|crossover|boardwalk|access|trail|stairs|steps|ramp|launch|kayak|wade|wading)\b/i,
+  parking:/\b(parking|parked|lot|spaces|pull[- ]?off)\b/i,
+  restrooms:/\b(rest ?rooms?|bath ?rooms?|toilets?|porta[- ]?(johns?|potty|potties)|outhouses?)\b/i,
+  showers:/\bshowers?\b/i,
+  water:/\b(water fountains?|fountains?|drinking water|spigots?|water taps?)\b/i
+};
+/* the part of the angler's note about one thing, or "". A part of the note belongs to the thing it names first:
+   "bathrooms at the lot across A1A" is about restrooms, not parking. */
+function noteSays(note,key){
+  if(!note||!NOTE_KEYS[key])return "";
+  var parts=String(note).split(/[.;!\n]+|,\s+/);
+  for(var i=0;i<parts.length;i++){var t=parts[i].trim(),first=null,at=1e9;if(!t)continue;
+    Object.keys(NOTE_KEYS).forEach(function(k){var m=NOTE_KEYS[k].exec(t);if(m&&m.index<at){at=m.index;first=k;}});
+    if(first===key)return cap1(t);}
+  return "";
+}
+function bottomWords(sp){var b=BOTTOM[sp.bottom];return String((b&&b.label)||sp.bottom||"").toLowerCase()+" "+String(sp.bottom||"");}
+/* offshore: the lane of the nearest inlet, and how far out the spot is from that inlet */
+function pinLane(p){var pos=[+p.lat,+p.lon],best=null;offLanes().forEach(function(L){var ll=LL.inlets&&LL.inlets[L[0]];if(!ll)return;var d=distMi(pos,ll);if(!best||d<best.d)best={L:L,d:d};});return best?{L:best.L,nm:best.d*.868976}:null;}
+function pinProxy(p,plan){
+  if(MODE==="offshore"){
+    var ln=pinLane(p);if(!ln)return null;var bo=null;
+    plan.spots.forEach(function(o){var sp=o.spot;if(sp.inlet!==ln.L[0])return;var nm=sp.bottom==="stream"?(streamNm(sp.streamFrom)||ln.L[2]):sp.nm;if(nm==null)return;var d=Math.abs(nm-ln.nm);if(!bo||d<bo.d)bo={o:o,d:d};});
+    return bo?{o:bo.o,d:ln.nm,lane:ln,bottom:false}:null;
+  }
+  var pos=[+p.lat,+p.lon],words=noteSays(p.note,"bottom").toLowerCase().match(/sand|rock|reef|coquina|shell|grass|mud|oyster|ledge|bar|trough|inlet|jetty|bridge|dock|channel|flat/g)||[],best=null,match=null;
+  plan.spots.forEach(function(o){var ll=llOf(o.spot.id);if(!ll)return;var d=distMi(pos,ll),bw=bottomWords(o.spot);
+    if(!best||d<best.d)best={o:o,d:d};
+    if(words.length&&words.some(function(w){return bw.indexOf(w)>=0;})&&(!match||d<match.d))match={o:o,d:d};});
+  return match?{o:match.o,d:match.d,bottom:true}:best?{o:best.o,d:best.d,bottom:false}:null;
+}
+function pinCaught(p){
+  var nm=String(p.name||"").toLowerCase(),cut=addDays(keyOf(state.now),-30),f={},n=0,last="";
+  LOG.forEach(function(c){if(entryMode(c)!==MODE||c.date<cut||c.spot!=="other"||String(c.place||"").toLowerCase()!==nm)return;var k=fishLabel(c);f[k]=(f[k]||0)+c.n;n+=c.n;if(c.date>last)last=c.date;});
+  return n?"You: "+fishList(f)+", last on "+md(last):"";
+}
+/* the county's live conditions for the day, as the other spots get them */
+function pinConds(plan){
+  var k=plan.k,fc=plan.fc||{},out=[],mar=fc.marine||{},near=mar.near,off=mar.off;
+  if(MODE==="fresh")out.push(["Tide","N/A in fresh water"]);
+  else{var ex=extremes(dayStart(k),dayStart(addDays(k,1))),st=plan.idx===0?tideAt(Date.now()):null;
+    out.push(["Tide",(st?tideText(st)+". ":"")+ex.map(function(e){return (e.hi?"High ":"Low ")+fmtTime(e.t);}).join(", ")+(MODE==="inshore"?". That is the ocean tide; inside the lagoon it is smaller and later":"")]);}
+  if(MODE==="offshore"&&near&&near.kt)out.push(["Wind",zoneWind(near)]);
+  else{var a=plan.wAm,b=plan.wPm,ws=[];if(a)ws.push("Morning "+windTextM(a,fc.gustMph));if(b&&b!==a)ws.push((a?"afternoon ":"Afternoon ")+windTextM(b,null));out.push(["Wind",ws.length?ws.join("; "):"No forecast for this day yet"]);}
+  if(MODE==="surf")out.push(["Waves",plan.surf!=null?"About "+plan.surf+" ft of surf":"No surf forecast for this day yet"]);
+  else if(MODE==="offshore")out.push(["Waves",near&&near.seas?zoneSeas(near)+" inside 20 nm"+(off&&off.seas?", "+zoneSeas(off)+" from 20 to 60 nm":"")+(near.period?", waves "+String(near.period).toLowerCase():""):"No marine forecast for this day yet"]);
+  else if(MODE==="inshore")out.push(["Waves",fc.icw?cap1(String(fc.icw))+" on the intracoastal waters":"N/A"]);
+  else out.push(["Waves","N/A"]);
+  out.push(["Rip currents",MODE==="surf"?(plan.rip?cap1(String(plan.rip))+" risk"+(String(plan.rip).toLowerCase()==="high"?". Do not wade deep to cast":""):"Not in the forecast for this day"):"N/A"]);
+  out.push(["Water",plan.water&&isNum(plan.water.f)?"About "+Math.round(plan.water.f)+"°F"+(plan.water.src==="typical"?", typical for the month":plan.water.src==="forecast"?", from the surf forecast":plan.water.src==="buoy"?", buoy reading":""):"N/A"]);
+  var rs=[];if(isNum(fc.rainPct))rs.push(fc.rainPct+"% chance of rain");var stx={high:"high chance of storms",moderate:"moderate chance of storms",low:"low chance of storms",possible:"storms mentioned in the marine forecast"}[plan.storms];if(stx)rs.push(stx);
+  out.push(["Rain",rs.length?cap1(rs.join(", ")):"No forecast for this day yet"]);
+  return out;
+}
+function pinCards(plan){
+  var ps=myPins();if(!ps.length)return "";
+  return ps.map(function(p){
+    var px=pinProxy(p,plan),o=px&&px.o,w=o&&o.windows[0],note=String(p.note||"").trim(),ca=pinCaught(p);
+    var dist=px?(MODE==="offshore"?"about "+Math.round(px.d)+" nm out of "+px.lane.L[1]:(px.d<10?px.d.toFixed(1):String(Math.round(px.d)))+" mi away"):"";
+    var like=o?"Rated like "+o.spot.short+", the nearest "+(px.bottom?"spot with that kind of bottom":"spot")+" ("+dist+")."+(px.bottom||MODE==="offshore"?"":" Name the bottom in your note, like sand or rock, for a closer match."):"Not rated: there is no spot on this page near enough to compare it with.";
+    var dd=function(lbl,t){var na=!t||/^N\/A/.test(t);return "<dt>"+esc(lbl)+"</dt><dd"+(na?' class="na"':"")+">"+esc(t||"N/A")+"</dd>";};
+    return '<article class="card spot mine" id="spot-pin-'+esc(p.id)+'"><header><span class="n pin" aria-hidden="true">&#9733;</span><div><h3>'+esc(p.name)+'</h3><p class="meta">'+esc("Your spot · "+(+p.lat).toFixed(5)+", "+(+p.lon).toFixed(5))+'</p></div><p class="rate">'+(o?pips(o.score,plan.conf==="tide")+"<br>"+label(o.score):'<span class="na">Not rated</span>')+"</p></header>"
+      +(o?'<p class="best">'+(w&&!plan.past?esc("Best "+(plan.idx===0?"today":wd(plan.k))+": "+fmtRange(w.a,w.b)):"No good window left today")+"</p>":"")
+      +"<p>"+(note?esc(note):'<span class="na">No note yet. Add one to the spot to say what the bottom, parking or restrooms are like.</span>')+"</p>"
+      +'<p class="fine">'+esc(like)+"</p>"
+      +"<dl>"+pinConds(plan).map(function(r){return dd(r[0],r[1]);}).join("")+(ca?dd("Caught",ca):"")
+      +dd("Bottom",noteSays(note,"bottom"))+dd("Access",noteSays(note,"access"))+dd("Parking",noteSays(note,"parking"))+dd("Restrooms",noteSays(note,"restrooms"))+dd("Showers",noteSays(note,"showers"))+dd("Water fountain",noteSays(note,"water"))+"</dl>"
+      +'<p class="links"><a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent((+p.lat)+","+(+p.lon))+'">Directions &#8599;</a><a href="#log" data-logpin="'+esc(p.id)+'">Log a catch here</a></p></article>';
+  }).join("");
+}
+/* a pin's height on the north-to-south strip maps, between the regular spots by latitude */
+function pinY(p,yOf,H){
+  var run=[];SPOTS.forEach(function(sp,i){var ll=llOf(sp.id);if(ll&&(!run.length||ll[0]<run[run.length-1][1]))run.push([i,ll[0]]);});
+  if(run.length<2)return null;
+  var L=+p.lat,y=null,j,gp=yOf(1)-yOf(0);
+  for(j=0;j<run.length-1;j++){var a=run[j],b=run[j+1];if(L<=a[1]&&L>=b[1]){y=yOf(a[0])+(a[1]-L)/(a[1]-b[1])*(yOf(b[0])-yOf(a[0]));break;}}
+  if(y==null){var north=L>run[0][1],a2=north?run[0]:run[run.length-2],b2=north?run[1]:run[run.length-1],per=(yOf(b2[0])-yOf(a2[0]))/(a2[1]-b2[1]);
+    y=north?yOf(a2[0])-Math.min(gp*.6,(L-a2[1])*per):yOf(b2[0])+Math.min(gp*.6,(b2[1]-L)*per);}
+  return clamp(y,26,H-10);
+}
+function pinMark(x,y,lx,ly,lbl,id,anchor){
+  /* a clear box under the pin and its name, so a thumb on either one opens the spot */
+  var tw=Math.min(18,lbl.length)*7.2,bx0=anchor==="end"?lx-tw:Math.min(lx,x-8),bx1=anchor==="end"?Math.max(x+8,lx):Math.max(x+8,lx+tw),by0=Math.min(y-13,ly-12),by1=Math.max(y+9,ly+4);
+  return '<a href="#spots" data-spot="pin-'+esc(id)+'" aria-label="'+esc("Your spot: "+lbl)+'"><rect x="'+f1(bx0)+'" y="'+f1(by0)+'" width="'+f1(bx1-bx0)+'" height="'+f1(by1-by0)+'" fill="transparent"/><path d="M'+f1(x)+" "+f1(y+8)+'c-4-5.5-7-8.5-7-12a7 7 0 1 1 14 0c0 3.5-3 6.5-7 12z" class="pinmk"/><circle cx="'+f1(x)+'" cy="'+f1(y-4.5)+'" r="2.6" fill="var(--surface)"/>'
+    +'<text x="'+f1(lx)+'" y="'+f1(ly)+'" class="nm pinnm"'+(anchor?' text-anchor="'+anchor+'"':"")+">"+esc(lbl.length>18?lbl.slice(0,17)+"…":lbl)+"</text></a>";
+}
+/* avoid: the heights of the map's own labels on that side, which a pin's name must not sit on */
+function pinMarksV(yOf,H,x,lx,avoid){
+  var used=(avoid||[]).concat([12,28]);
+  return myPins().map(function(p){var y=pinY(p,yOf,H);if(y==null)return "";
+    var c=[y+1,y+14,y-12,y+27,y-25],ly=y+1;
+    for(var i=0;i<c.length;i++){if(c[i]<10||c[i]>H-4)continue;if(used.every(function(u){return Math.abs(u-c[i])>=12;})){ly=c[i];break;}}
+    used.push(ly);return pinMark(x,y,lx,ly,p.name,p.id,"end");}).join("");
+}
+function pinMarksOff(L,y0,xOf,x0,x1){
+  return myPins().map(function(p){var ln=pinLane(p);if(!ln||ln.L[0]!==L[0])return "";var x=clamp(xOf(ln.nm),x0+8,x1-8),right=x<(x0+x1)/2;
+    return pinMark(x,y0+31,right?x+10:x-10,y0+32,p.name+", "+Math.round(ln.nm)+" nm",p.id,right?"":"end");}).join("");
+}
+function pinList(plan){
+  return myPins().map(function(p){var px=pinProxy(p,plan),o=px&&px.o,w=o&&o.windows[0];
+    return '<li><a href="#spot-pin-'+esc(p.id)+'" data-spot="pin-'+esc(p.id)+'"><span class="n pin" aria-hidden="true">&#9733;</span><b>'+esc(p.name)+"</b><span>"+esc(o?"Your spot, "+label(o.score)+(w&&!plan.past?", "+fmtRange(w.a,w.b):""):"Your spot")+"</span></a></li>";}).join("");
 }
 function renderSpots(plan){
   if(MODE!=="surf"){renderSpotsMode(plan);return;}
@@ -2463,7 +2587,7 @@ function renderSpots(plan){
       +'<p class="best">'+(w&&!plan.past?esc("Best here "+(plan.idx===0?"today":wd(plan.k))+": "+fmtRange(w.a,w.b)):"No good window left today")+"</p><p>"+esc(sp.what)+"</p>"
       +"<dl><dt>Fish now</dt><dd>"+esc(fish.length?fish.join(", "):"nothing in peak season")+"</dd>"+(ca.length?"<dt>Caught</dt><dd>"+ca.map(function(x){return '<span class="ca">'+esc(x)+"</span>";}).join("")+"</dd>":"")+"<dt>Tip</dt><dd>"+esc(sp.tip)+"</dd><dt>Access</dt><dd>"+esc(sp.addr+". "+sp.access+(sp.park?" "+sp.park:""))+"</dd>"+facDd(sp)+"</dl>"
       +'<p class="links"><a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(sp.q)+'">Directions &#8599;</a>'+(SPOT_CAMS[sp.id]||[]).map(function(c){return '<a href="'+esc(CAMS[c].url)+'">Camera: '+esc(CAMS[c].name)+" &#8599;</a>";}).join("")+(sp.url?'<a href="'+esc(sp.url)+'">'+esc(sp.urlText)+" &#8599;</a>":"")+'<a href="#log" data-logspot="'+sp.id+'">Log a catch here</a></p></article>';
-  }).join("");
+  }).join("")+pinCards(plan);
 }
 var PART={
   swivel:function(x,y){return '<circle cx="'+x+'" cy="'+(y-3.5)+'" r="3.2" class="mt"/><circle cx="'+x+'" cy="'+(y+3.5)+'" r="3.2" class="mt"/>';},
@@ -2910,6 +3034,8 @@ $("#tc").addEventListener("click",function(e){var r=e.target.closest("[data-k]")
 document.addEventListener("click",function(e){
   var g=e.target.closest("[data-go]");
   if(g){e.preventDefault();var go=g.getAttribute("data-go").split(":");location.hash="#"+go[0];setTimeout(function(){var t=go[1]?document.getElementById(go[1]):null;if(t)t.scrollIntoView({block:"start"});},80);return;}
+  var lp=e.target.closest("[data-logpin]");
+  if(lp){e.preventDefault();var pp=PINS.filter(function(x){return x.id===lp.getAttribute("data-logpin");})[0];if(pp){$("#lg-spot").value="other";$("#lg-spot-other-wrap").hidden=false;$("#lg-spot-other").value=pp.name;}location.hash="#log";setTimeout(function(){var f=$("#lg-form").closest(".card");if(f)f.scrollIntoView({block:"start"});},80);return;}
   var ls=e.target.closest("[data-logspot]");
   if(ls){e.preventDefault();$("#lg-spot").value=ls.getAttribute("data-logspot");$("#lg-spot-other-wrap").hidden=true;location.hash="#log";setTimeout(function(){var f=$("#lg-form").closest(".card");if(f)f.scrollIntoView({block:"start"});},80);return;}
   var a=e.target.closest("[data-spot]");if(a){e.preventDefault();var c=document.getElementById("spot-"+a.getAttribute("data-spot"));if(c)c.scrollIntoView({block:"start"});return;}
