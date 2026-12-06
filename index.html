@@ -1568,7 +1568,7 @@ var MD=window.MSF_MODES||{};
 if(CO){(function(){var base=window.MSF_MODES||{},o={rigs:base.rigs,rigModes:base.rigModes},cm=CO.modes||{};Object.keys(cm).forEach(function(m){if(!base[m])return;var d={},k;for(k in base[m])d[k]=base[m][k];for(k in cm[m])d[k]=cm[m][k];if(Array.isArray(d.drop)&&Array.isArray(d.species))d.species=d.species.filter(function(x){return d.drop.indexOf(x.id)<0;});o[m]=d;});MD=o;})();}
 /* a county's own rules for each fish (keep, by mode), surf fish it doesn't have (surf.drop), and its own surf weights and water temperatures */
 if(CO&&CO.months){(function(){var mo=CO.months;Object.keys(mo).forEach(function(m){var list=m==="surf"?SPECIES:MD[m]&&MD[m].species;if(!Array.isArray(list))return;list.forEach(function(x){var v=mo[m][x.id];if(Array.isArray(v)&&v.length===12)x.months=v;});});})();}
-if(CO){(function(){var su=CO.surf||{};if(Array.isArray(su.drop))SPECIES=SPECIES.filter(function(x){return su.drop.indexOf(x.id)<0;});if(su.base)Object.keys(su.base).forEach(function(k){BASE[k]=su.base[k];});if(Array.isArray(su.climo)&&su.climo.length===12)CLIMO=su.climo;var kp=CO.keep||{};Object.keys(kp).forEach(function(m){var list=m==="surf"?SPECIES:MD[m]&&MD[m].species;if(!Array.isArray(list))return;list.forEach(function(x){if(kp[m][x.id]!=null)x.keep=kp[m][x.id];});});})();}
+if(CO){(function(){var su=CO.surf||{};if(Array.isArray(su.drop))SPECIES=SPECIES.filter(function(x){return su.drop.indexOf(x.id)<0;});if(su.base)Object.keys(su.base).forEach(function(k){BASE[k]=su.base[k];});if(Array.isArray(su.climo)&&su.climo.length===12)CLIMO=su.climo;var kp=CO.keep||{};Object.keys(kp).forEach(function(m){var list=m==="surf"?SPECIES:MD[m]&&MD[m].species;if(!Array.isArray(list))return;list.forEach(function(x){if(kp[m][x.id]!=null){x.keep=kp[m][x.id];x.keepOwn=true;}});});})();}
 var MODE="surf",MPH_KT=1/1.15078,MODE_SETS={};
 /* runs once at start-up, after every table above and below has been built */
 function modeSetup(){
@@ -2521,8 +2521,25 @@ function sinkerText(surf,wind){
   if(s>=2||w>10)return "Sinker: a 3 to 4 oz pyramid. Switch to a sputnik if it rolls.";
   return "Sinker: a 2 to 3 oz pyramid is plenty in this calm surf.";
 }
+/* the closed seasons written in a county's rule: "Closed Dec 15 to Jan 31 and Jun 1 to Aug 31.", "Closed Dec 1 to the end of February ...", "Closed in February." */
+function shutRanges(t){
+  var m=/\bClosed ([^.]*)\./i.exec(t||""),MO={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12},out=[];if(!m)return out;
+  m[1].split(/\s+and\s+/).forEach(function(part){
+    var q=/^(?:in\s+|from\s+)?([A-Za-z]{3})[a-z]*\.?(?:\s+(\d{1,2}))?(?:\s+(?:to|through|-|\u2013)\s+(?:the end of\s+([A-Za-z]{3})[a-z]*|([A-Za-z]{3})[a-z]*\.?(?:\s+(\d{1,2}))?))?/i.exec(part.trim());
+    if(!q||!MO[q[1].toLowerCase()])return;var a=MO[q[1].toLowerCase()],e;
+    if(q[3])e=MO[q[3].toLowerCase()]*100+31;else if(q[4]&&MO[q[4].toLowerCase()])e=MO[q[4].toLowerCase()]*100+(q[5]?+q[5]:31);else e=a*100+(q[2]?+q[2]:31);
+    out.push([a*100+(q[2]?+q[2]:1),e]);
+  });
+  return out;
+}
 function keepText(sp,k){
   var a=ymd(k),v=a[1]*100+a[2];
+  /* the county's own rule for this fish (its FWC region), when its pack gives one */
+  if(sp.keepOwn&&sp.id!=="redsnapper"&&sp.id!=="gag"){
+    if(/^\s*(release|catch and release)/i.test(sp.keep))return {open:false,t:sp.keep};
+    var shut=shutRanges(sp.keep).some(function(r){return r[0]<=r[1]?v>=r[0]&&v<=r[1]:v>=r[0]||v<=r[1];});
+    return {open:!shut,t:sp.keep};
+  }
   if(sp.id==="trout"){var tc=v>=1101;return {open:!tc,t:tc?"Closed in the Indian River Lagoon region until Jan 1. When open: 15 to 19 in. slot, 2 a day, nothing over the slot.":"15 to 19 in. slot, 2 a day, nothing over the slot. Closed Nov 1 to Dec 31."};}
   if(sp.id==="tarpon")return {open:false,t:sp.keep};
   if(sp.id==="redsnapper"){var rs=a[0]===2026&&v>=1201&&v<=1231;return {open:rs,t:rs?"Open Dec 1 to 31, 2026: 1 a day, no size limit. Declare the trip in FWC's Atlantic Red Snapper Reporting System first, carry the declaration and the EFP, and fish one circle hook with natural bait.":"Closed. Florida's 2026 seasons ran Oct 9 to 22 and Dec 1 to 31. Watch MyFWC.com for the next one."};}
@@ -2530,7 +2547,7 @@ function keepText(sp,k){
   if(sp.id==="amberjack"){var aj=a[1]===4;return {open:!aj,t:aj?"Closed in April. When open: 28 in. to the fork, 1 a day.":sp.keep};}
   if(sp.id==="snook"){var open=(v>=201&&v<=531)||(v>=901&&v<=1214);return {open:open,t:open?"Through "+(v<=531?"May 31":"Dec 14")+". 28 to 32 in. slot, 1 a day, with the snook permit.":"Closed until "+(v>=1215||v<201?"Feb 1":"Sep 1")+". When open: 28 to 32 in. slot, 1 a day, with the snook permit."};}
   if(sp.id==="flounder"){var closed=v>=1015&&v<=1130;return {open:!closed,t:closed?"Closed until Dec 1. When open: 14 in. minimum, 5 a day.":"14 in. minimum, 5 a day. Closed Oct 15 to Nov 30."};}
-  if(sp.id==="redfish")return {open:false,t:"Brevard is in the Indian River Lagoon redfish region, where every redfish goes back."};
+  if(sp.id==="redfish")return {open:false,t:(CO?CO.name:"Brevard")+" is in the Indian River Lagoon redfish region, where every redfish goes back."};
   return {open:true,t:sp.keep};
 }
 
