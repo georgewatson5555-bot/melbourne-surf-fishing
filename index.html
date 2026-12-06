@@ -957,7 +957,7 @@ button,input,select{font:inherit;color:inherit}
 <p data-mode-only="surf"><b>Rating.</b> Every 10 minutes of fishable light gets points for tide stage, light, wind, surf, water temperature, clarity, pressure trend, what local reports say and your own catch log. The best two hours set the day's rating, and each beach is scored for its own bottom. Treat it as a guide built from local advice. Some days the fish ignore it.</p>
       <p><b>Tides.</b> Checked against NOAA's own tables on four weeks between 2026 and 2031. Every high and low landed within 3 minutes and under an inch. The table in this app ends on Dec 31, 2031.</p>
       <p id="about-live"><b>Live conditions.</b> Each time you open this site it asks the National Weather Service for the Melbourne Beach hourly forecast, the surf zone forecast, the marine forecast and any active warnings, and asks NOAA's Port Canaveral gauge for the wind and pressure right now. It asks again every half hour while the site is open. The time of the last check is at the top of every screen.</p>
-      <p><b>Facilities.</b> The restrooms, showers and water fountains on the surf and inshore spot cards come from the park owners' own pages: Brevard County, the cities and towns, Indian River County, Port Canaveral, Florida State Parks and the National Park Service. They were checked on Dec 6, 2026. "Not confirmed" means those pages don't say either way. Restrooms can close at night or for repairs.</p>
+      <p><b>Facilities.</b> The restrooms, showers and water fountains on the spot cards come from the park owners' own pages (counties, cities, Florida State Parks, the National Park Service and FWC) and, where those say nothing, from tourism listings. They were checked on Dec 6, 2026. "Not confirmed" means those pages don't say either way. Restrooms can close at night or for repairs.</p>
       <p><b>Catch report and local reports.</b> These are read from the local fishing reports by hand and written up in short, with a link to each one. Every entry carries its date, and old ones drop off. A place is only as exact as the report makes it.</p>
       <p><b>Pro.</b> Pro is unlocked with a code that is checked on your own device. Your saved spots and your log stay in this browser and are never sent anywhere. Payments are handled by Stripe; this site never sees your card.</p>
       <p><b>Visit counts.</b> The site counts how many times it is opened, and in which mode, with GoatCounter. It uses no cookies and does not record who you are.</p>
@@ -969,13 +969,13 @@ button,input,select{font:inherit;color:inherit}
       <a href="https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=8721804">NOAA tide predictions, Canova Beach &#8599;</a>
       <a href="https://www.weather.gov/mlb/marine-legacy">NWS Melbourne marine forecasts &#8599;</a>
       <a href="https://www.weather.gov/mlb/">National Weather Service Melbourne &#8599;</a>
-      <a href="https://tidesandcurrents.noaa.gov/stationhome.html?id=8721604">NOAA gauge, Port Canaveral &#8599;</a>
-      <a href="https://coastalanglermag.com/space-coast-surf-fishing-forecast-december-2026/">Coastal Angler, Space Coast surf forecast &#8599;</a>
-      <a href="https://spacecoastliving.com/?p=52929">Space Coast Living, reading Brevard's beaches &#8599;</a>
-      <a href="https://www.satellitebeach.gov/departments/recreation-department/parks-facilities/beach-parks-and-accesses/">Satellite Beach parks and parking &#8599;</a>
-      <a href="https://www.brevardfl.gov/ParksAndRecreation/ParkDirectory">Brevard County park directory &#8599;</a>
-      <a href="https://www.visitflorida.com/en-us/florida-beaches/cocoa-beach-area-beaches.html">Visit Florida, Brevard beach parks &#8599;</a>
-      <a href="https://www.floridastateparks.org/park/Sebastian-Inlet">Sebastian Inlet State Park &#8599;</a>
+      <a data-brevard href="https://tidesandcurrents.noaa.gov/stationhome.html?id=8721604">NOAA gauge, Port Canaveral &#8599;</a>
+      <a data-brevard href="https://coastalanglermag.com/space-coast-surf-fishing-forecast-december-2026/">Coastal Angler, Space Coast surf forecast &#8599;</a>
+      <a data-brevard href="https://spacecoastliving.com/?p=52929">Space Coast Living, reading Brevard's beaches &#8599;</a>
+      <a data-brevard href="https://www.satellitebeach.gov/departments/recreation-department/parks-facilities/beach-parks-and-accesses/">Satellite Beach parks and parking &#8599;</a>
+      <a data-brevard href="https://www.brevardfl.gov/ParksAndRecreation/ParkDirectory">Brevard County park directory &#8599;</a>
+      <a data-brevard href="https://www.visitflorida.com/en-us/florida-beaches/cocoa-beach-area-beaches.html">Visit Florida, Brevard beach parks &#8599;</a>
+      <a data-brevard href="https://www.floridastateparks.org/park/Sebastian-Inlet">Sebastian Inlet State Park &#8599;</a>
     </p>
   </section>
 </section>
@@ -1267,6 +1267,7 @@ details.nums .tt{margin-top:6px}
 .modes button:first-child{border-left:0}
 html[data-mode="fresh"] #c-chart path,html[data-mode="fresh"] #c-chart .dot,html[data-mode="fresh"] #c-chart .lab,html[data-mode="fresh"] #c-chart .nowdot,html[data-mode="fresh"] #c-chart .xd,html[data-mode="fresh"] #c-chart .tip,html[data-mode="fresh"] #c-chart .tick[text-anchor="end"]{display:none}
 .cams li.none{display:block}
+[data-brevard][hidden]{display:none!important}
 .modes button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .modes button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
 html[data-mode="surf"] [data-mode-only]:not([data-mode-only~="surf"]),html[data-mode="inshore"] [data-mode-only]:not([data-mode-only~="inshore"]),html[data-mode="offshore"] [data-mode-only]:not([data-mode-only~="offshore"]),html[data-mode="fresh"] [data-mode-only]:not([data-mode-only~="fresh"]){display:none!important}
@@ -1557,6 +1558,7 @@ function initModes(){
   try{var q=new URLSearchParams(location.search).get("mode");m=q&&MODE_SETS[q]?q:(window.localStorage.getItem("msf-mode")||"surf");}catch(e){}
   document.querySelectorAll(".modes button").forEach(function(b){if(!MODE_SETS[b.getAttribute("data-mode")])b.hidden=true;});
   if(Object.keys(MODE_SETS).length<2)document.querySelector(".modes").style.display="none";
+  if(CO)[].forEach.call(document.querySelectorAll("[data-brevard]"),function(el){el.hidden=true;});
   if(CO&&CO.dom)CO.dom.forEach(function(d){var el=document.querySelector(d[0]);if(el)el.innerHTML=d[1];});
   document.querySelectorAll(".modes button").forEach(function(b){b.addEventListener("click",function(){var v=b.getAttribute("data-mode");if(v!==MODE)setMode(v);});});
   setMode(m,true);

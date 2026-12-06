@@ -224,7 +224,7 @@ window.MSF_MODES = {
       { n: 4, id: "fw-washington", name: "Lake Washington", short: "Lake Washington", town: "West Melbourne", bottom: "lake", tide: "none", exposed: true, how: "boat, or the fishing pier at the park",
         what: "Melbourne's home lake, with the St. Johns flowing through it. Largemouth bass, specks, bluegill, shellcracker and catfish.",
         tip: "Specks hold in open water in winter. The north end has reeds and pads, and the east and south-east shores have fallen wood for bass.",
-        access: "Lake Washington Park, on the east shore, has a two-lane ramp, an airboat launch and a fishing pier.", fac: { r: "y", s: "u", w: "u", note: "Restrooms at Lake Washington Park." },
+        access: "Lake Washington Park, on the east shore, has a two-lane ramp, an airboat launch and a fishing pier.", fac: { r: "y", s: "n", w: "u", note: "Restrooms at Lake Washington Park. The county's list for the park shows no showers." },
         q: "Lake Washington Park, Melbourne, FL" },
       { n: 5, id: "fw-forks", name: "Three Forks Marsh and Sawgrass Lake", short: "Three Forks Marsh", town: "West of Palm Bay", bottom: "marsh", tide: "none", exposed: true, how: "small boat, kayak or the levee bank",
         what: "Flooded marsh at the head of the St. Johns, reached from the recreation area at the west end of Malabar Road. Largemouth bass, bream and specks in the canals and open marsh.",
