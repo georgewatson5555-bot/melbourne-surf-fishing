@@ -68,10 +68,10 @@ select{width:100%;padding:9px 10px;font:inherit;color:var(--ink);background:var(
 <script>
 (function(){
   /* status of each county: live (has its own pages), soon (next round), none (no spot worth noting: grey, hatched). Every other county is "plan". */
-  var LIVE={brevard:"./","indian-river":"./?county=indian-river"};
-  var SOON=["volusia","st-lucie","martin"];
+  var LIVE={brevard:"./","indian-river":"./?county=indian-river",volusia:"./?county=volusia","st-lucie":"./?county=st-lucie",martin:"./?county=martin"};
+  var SOON=["flagler","palm-beach","seminole","orange","osceola","okeechobee"];
   var NONE=[];
-  var PART=["indian-river"];   /* live, but not every kind of fishing yet */
+  var PART=["indian-river","volusia","st-lucie","martin"];   /* live, but not every kind of fishing yet */
   var TEXT={live:["Live","Spots, tides, bait and rigs are ready."],part:["Live: surf","Surf fishing is ready. Inshore, offshore and freshwater are still to come."],soon:["Next up","This county is in the next round being added."],plan:["Planned","Not added yet. Counties are added region by region."],none:["Nothing worth noting","No fishing spot worth noting was found in this county."]};
   var FL=window.MSF_FL,svg=document.getElementById("map"),pick=document.getElementById("pick"),info=document.getElementById("info"),NS="http://www.w3.org/2000/svg",by={};
   function st(id){return LIVE[id]?"live":SOON.indexOf(id)>=0?"soon":NONE.indexOf(id)>=0?"none":"plan";}

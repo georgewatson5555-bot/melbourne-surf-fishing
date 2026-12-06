@@ -2329,6 +2329,7 @@ function renderTackle(plan){
 }
 function renderCams(){
   var h=Object.keys(CAMS).filter(function(id){var m=CAMS[id].modes;return !m||m.indexOf(MODE)>=0;}).map(function(id){var c=CAMS[id];return '<li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 10.5l5-3v9l-5-3z"/></svg><div><b>'+esc(c.name)+"</b><span>"+esc(c.what)+'</span></div><a class="go" href="'+esc(c.url)+'" aria-label="'+esc("Open the "+c.name+" camera")+'">Open &#8599;</a></li>';}).join("");
+  if(!h)h='<li><div><span>No cameras are listed for this county yet.</span></div></li>';
   $("#cams-today").innerHTML=h;$("#cams-spots").innerHTML=h;
 }
 function renderRigs(){
