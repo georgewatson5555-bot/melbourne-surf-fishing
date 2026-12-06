@@ -324,6 +324,14 @@ button,input,select{font:inherit;color:inherit}
 .spot .best{font-weight:700}
 .spot dl{display:grid;grid-template-columns:58px 1fr;gap:6px 10px;margin-top:10px;font-size:13.5px}
 .spot dt{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);padding-top:3px}
+.spot dd.fac .fl{display:flex;flex-wrap:wrap;gap:2px 14px}
+.spot dd.fac [data-f]{display:inline-flex;align-items:baseline;gap:5px}
+.spot dd.fac [data-f]::before{flex:none;width:10px;text-align:center;font-weight:700}
+.spot dd.fac [data-f="y"]::before{content:"\2713";content:"\2713"/"";color:var(--good)}
+.spot dd.fac [data-f="n"],.spot dd.fac [data-f="u"]{color:var(--ink2)}
+.spot dd.fac [data-f="n"]::before{content:"\2715";content:"\2715"/""}
+.spot dd.fac [data-f="u"]::before{content:"?";content:"?"/""}
+.spot dd.fac .fnote{display:block;margin-top:4px;font-size:12.5px;color:var(--ink2)}
 </style>
 <section class="view" id="v-spots" aria-label="Spots">
   <section class="card map" data-slot="map">
@@ -860,6 +868,7 @@ button,input,select{font:inherit;color:inherit}
 <p data-mode-only="surf"><b>Rating.</b> Every 10 minutes of fishable light gets points for tide stage, light, wind, surf, water temperature, clarity, pressure trend, what local reports say and your own catch log. The best two hours set the day's rating, and each beach is scored for its own bottom. Treat it as a guide built from local advice. Some days the fish ignore it.</p>
       <p><b>Tides.</b> Checked against NOAA's own tables on four weeks between 2026 and 2031. Every high and low landed within 3 minutes and under an inch. The table in this app ends on Dec 31, 2031.</p>
       <p><b>Live conditions.</b> Each time you open this site it asks the National Weather Service for the Melbourne Beach hourly forecast, the surf zone forecast, the marine forecast and any active warnings, and asks NOAA's Port Canaveral gauge for the wind and pressure right now. It asks again every half hour while the site is open. The time of the last check is at the top of every screen.</p>
+      <p><b>Facilities.</b> The restrooms, showers and water fountains on the surf and inshore spot cards come from the park owners' own pages: Brevard County, the cities and towns, Indian River County, Port Canaveral, Florida State Parks and the National Park Service. They were checked on Dec 6, 2026. "Not confirmed" means those pages don't say either way. Restrooms can close at night or for repairs.</p>
       <p><b>Catch report and local reports.</b> These are read from the local fishing reports by hand and written up in short, with a link to each one. Every entry carries its date, and old ones drop off. A place is only as exact as the report makes it.</p>
       <p><b>Pro.</b> Pro is unlocked with a code that is checked on your own device. Your saved spots and your log stay in this browser and are never sent anywhere. Payments are handled by Stripe; this site never sees your card.</p>
       <p><b>Visit counts.</b> The site counts how many times it is opened, and in which mode, with GoatCounter. It uses no cookies and does not record who you are.</p>
@@ -875,6 +884,7 @@ button,input,select{font:inherit;color:inherit}
       <a href="https://coastalanglermag.com/space-coast-surf-fishing-forecast-december-2026/">Coastal Angler, Space Coast surf forecast &#8599;</a>
       <a href="https://spacecoastliving.com/?p=52929">Space Coast Living, reading Brevard's beaches &#8599;</a>
       <a href="https://www.satellitebeach.gov/departments/recreation-department/parks-facilities/beach-parks-and-accesses/">Satellite Beach parks and parking &#8599;</a>
+      <a href="https://www.brevardfl.gov/ParksAndRecreation/ParkDirectory">Brevard County park directory &#8599;</a>
       <a href="https://www.visitflorida.com/en-us/florida-beaches/cocoa-beach-area-beaches.html">Visit Florida, Brevard beach parks &#8599;</a>
       <a href="https://www.floridastateparks.org/park/Sebastian-Inlet">Sebastian Inlet State Park &#8599;</a>
     </p>
@@ -1287,43 +1297,43 @@ var SPOTS=[
   {n:1,id:"hightower",name:"Hightower Beach Park",short:"Hightower",town:"Satellite Beach",addr:"815 Hwy A1A",bottom:"rock",
    what:"Worm-rock reef and coquina ledges sit close to the sand. Snook, sheepshead, drum and margate hold on the rock, with pompano and whiting over the sand lanes.",
    tip:"Fish the top half of the tide, when water covers the rock. Walk it once at low tide to learn the ledges. Expect to lose a few rigs.",
-   access:"31 parking spaces, restrooms, showers, covered tables. No lifeguard.",park:SB_PARK,url:"https://www.satellitebeach.gov/departments/recreation-department/parks-facilities/beach-parks-and-accesses/",urlText:"City parking rules"},
+   access:"31 parking spaces, covered tables. No lifeguard.",fac:{r:"y",s:"y",w:"u"},park:SB_PARK,url:"https://www.satellitebeach.gov/departments/recreation-department/parks-facilities/beach-parks-and-accesses/",urlText:"City parking rules"},
   {n:2,id:"pelican",name:"Pelican Beach Park",short:"Pelican",town:"Satellite Beach",addr:"1525 Hwy A1A",bottom:"mixed",
    what:"Sand with patches of coquina and worm rock, and the biggest lot in Satellite Beach. A good second choice when Hightower is full.",
    tip:"Cast to the sand between the dark rock patches. Bring a knocker rig for the rock edges.",
-   access:"131 parking spaces, restrooms, showers, pavilions, ramped boardwalk.",park:SB_PARK,url:"https://www.satellitebeach.gov/departments/recreation-department/parks-facilities/beach-parks-and-accesses/",urlText:"City parking rules"},
+   access:"131 parking spaces, pavilions, ramped boardwalk.",fac:{r:"y",s:"y",w:"y"},park:SB_PARK,url:"https://www.satellitebeach.gov/departments/recreation-department/parks-facilities/beach-parks-and-accesses/",urlText:"City parking rules"},
   {n:3,id:"canova",name:"Canova Beach Park",short:"Canova",town:"Indialantic",addr:"3299 Hwy A1A, at Eau Gallie Blvd",bottom:"rock",
    what:"Coquina rock shows in the wash at low water. This is the beach the tide times in this app are made for.",
    tip:"Work the rock edges on a rising tide. The dog beach is next door, so walk clear of swimmers and dogs before you set up.",
-   access:"County park with a pavilion, grills, three dune crossovers, showers and restrooms.",park:""},
+   access:"County park with a pavilion, grills and three dune crossovers.",fac:{r:"y",s:"y",w:"y"},park:""},
   {n:4,id:"futch",name:"Howard E. Futch Park at Paradise Beach",short:"Paradise Beach",town:"Indialantic",addr:"2301 Hwy A1A, 1.5 miles south of Eau Gallie Blvd",bottom:"mixed",
    what:"A wide, quiet beach with easy access. Mostly sand with scattered rock, and popular with surfers.",
    tip:"Walk away from the surfers and the lifeguard stand, then look for a cut or a darker trough.",
-   access:"Five dune crossovers, large pavilions, showers and restrooms. Lifeguards in season.",park:""},
+   access:"Three dune crossovers and large pavilions. Lifeguards in season.",fac:{r:"y",s:"y",w:"u"},park:""},
   {n:5,id:"avenueb",name:"Avenue B crossover",short:"Avenue B",town:"Melbourne Beach",addr:"East end of Avenue B",bottom:"trough",
    what:"A street-end crossover in the town of Melbourne Beach. It is a local spot, not a park, so this page knows less about it than the others.",
    tip:"Log your trips here, the blanks too. A few weeks of your own notes will say more about this beach than any forecast.",
-   access:"Town crossover.",park:"The town of Melbourne Beach uses resident and guest parking stickers. Check the signs.",q:"Avenue B beach access, Melbourne Beach, FL"},
+   access:"Town crossover.",fac:{r:"n",s:"n",w:"n",note:"In town, Ocean Park at the east end of Ocean Avenue has rinse showers, and Ryckman Park on Ocean Avenue has restrooms, closed 6 PM to 7 AM."},park:"The town of Melbourne Beach uses resident and guest parking stickers. Check the signs.",q:"Avenue B beach access, Melbourne Beach, FL"},
   {n:6,id:"spessard",name:"Spessard Holland Beach Parks",short:"Spessard Holland",town:"Melbourne Beach",addr:"2525 and 2545 Hwy A1A",bottom:"trough",
    what:"The beach steepens from here south, with a deeper trough close in. Fishing is popular at the south park.",
    tip:"The wide ramp at the south park takes a fishing cart. Fish the first trough before you bomb a cast past it.",
-   access:"Free parking, boardwalk, pavilions, showers and restrooms. Lifeguards in season.",park:""},
+   access:"Free parking, boardwalk and pavilions. Lifeguards in season.",fac:{r:"y",s:"y",w:"y",note:"At both the north and the south park."},park:""},
   {n:7,id:"coconut",name:"Coconut Point Park",short:"Coconut Point",town:"Melbourne Beach",addr:"3535 Hwy A1A",bottom:"trough",
    what:"36 acres of quiet beachfront and a known surf-fishing stop.",
    tip:"Room to spread three rods. Sea turtles nest here, so keep lights off the beach at night from March through October.",
-   access:"Two dune crossovers, a small pavilion, showers and restrooms.",park:""},
+   access:"Two dune crossovers and a small pavilion.",fac:{r:"y",s:"y",w:"u"},park:""},
   {n:8,id:"ponce",name:"Juan Ponce de León Landing",short:"Ponce de León Landing",town:"Melbourne Beach",addr:"4005 Hwy A1A",bottom:"trough",
    what:"The south end of Melbourne Beach. Steeper sand, a deeper trough and fewer people.",
    tip:"Walk south from the crossover to get clear of other lines, and check the wash for sand fleas on the way.",
-   access:"County park with a parking lot.",park:""},
+   access:"County park with a parking lot.",fac:{r:"y",s:"u",w:"u"},park:""},
   {n:9,id:"bonsteel",name:"Bonsteel Park",short:"Bonsteel",town:"South Beaches",addr:"8455 Hwy A1A",bottom:"trough",
    what:"A small, quiet county park in the south beaches, known for surfing and shoreline fishing.",
    tip:"Only about 25 parking spots, so come early. Open 7 AM to dark.",
-   access:"Restrooms and a dune walkover. No lifeguard.",park:""},
+   access:"A dune walkover. No lifeguard.",fac:{r:"y",s:"u",w:"u",note:"The restroom is pit-style. The Barrier Island Center next door has restrooms and water fountains when it is open."},park:""},
   {n:10,id:"sebastian",name:"Sebastian Inlet State Park, north beach",short:"Sebastian Inlet, north beach",town:"Sebastian Inlet",addr:"9700 S Hwy A1A",bottom:"inlet",
    what:"The beach north of the jetty gets the inlet's traffic. Pompano, whiting and bluefish most of the year, with big snook and tarpon in the wash during the fall mullet run.",
    tip:"Reports often put the bite a couple of hundred yards north of the jetty. Moving water fishes best here.",
-   access:"$8 per vehicle, open 24 hours.",park:"The north jetty is due to close for rebuilding from January 2027 until about July 2028, and bridge work on A1A is planned. Check the park's notices before you drive.",url:"https://www.floridastateparks.org/park/Sebastian-Inlet",urlText:"Park notices"}
+   access:"$8 per vehicle, open 24 hours.",fac:{r:"y",s:"y",w:"u",note:"In the bathhouses near the north jetty."},park:"The north jetty is due to close for rebuilding from January 2027 until about July 2028, and bridge work on A1A is planned. Check the park's notices before you drive.",url:"https://www.floridastateparks.org/park/Sebastian-Inlet",urlText:"Park notices"}
 ];
 var CAMS={
   cocoabw:{name:"Cocoa Beach, by the pier",what:"Live video. Visit Space Coast.",url:"https://www.visitspacecoast.com/cocoa-beach-best-western-surf-cam/",modes:["surf"]},
@@ -1339,6 +1349,12 @@ var CAMS={
 };
 var SPOT_CAMS={hightower:["sat"],pelican:["sat"],canova:["indi"],futch:["indi"],avenueb:["melb"],spessard:["melb"],coconut:["melb"],ponce:["melb"],bonsteel:["sebsurf"],sebastian:["sebjetty","sebsurf"]};
 SPOTS.forEach(function(s){if(s.q)return;s.q=s.name+", "+(s.town==="South Beaches"||s.town==="Sebastian Inlet"?"Melbourne Beach":s.town)+", FL";});
+/* Facilities on a spot card. fac: r restrooms, s showers, w water fountain; "y" yes, "n" no, "u" not confirmed (the park owner's page doesn't say). Checked 2026-12-06. */
+var FAC_ITEMS=[["r","Restrooms"],["s","Showers"],["w","Water fountain"]];
+function facDd(sp){
+  var f=sp&&sp.fac;if(!f)return "";
+  return '<dt>Facilities</dt><dd class="fac"><span class="fl">'+FAC_ITEMS.map(function(it){var v=f[it[0]]==="y"||f[it[0]]==="n"?f[it[0]]:"u",t=v==="y"?it[1]:v==="n"?"No "+it[1].toLowerCase():it[1]+" not confirmed";return '<span data-f="'+v+'">'+esc(t)+"</span>";}).join("")+"</span>"+(f.note?'<span class="fnote">'+esc(f.note)+"</span>":"")+"</dd>";
+}
 /* months: Jan..Dec. temp: water temperature range in F as [none, good from, good to, none]. */
 var SPECIES=[
   {id:"pompano",name:"Pompano",role:"bottom",months:[.9,.9,1,1,.6,.25,.1,.1,.15,.5,.9,1],temp:[60,65,76,80],dirty:.35,rough:.5,flat:.85,rig:"pompano",
@@ -1660,7 +1676,7 @@ function renderSpotsMode(plan){
     var nm=sp.streamFrom?streamNm(sp.streamFrom):null,far=MODE==="offshore"?(nm!=null?"About "+nm+" nm east of "+sp.streamFrom+" in today's forecast, "+sp.depth:cap1(sp.miles)+", "+sp.depth):"";
     return '<article class="card spot" id="spot-'+sp.id+'"><header><span class="n '+tone(o.score)+'">'+sp.n+"</span><div><h3>"+esc(sp.name)+'</h3><p class="meta">'+esc(meta)+'</p></div><p class="rate">'+pips(o.score,plan.conf==="tide")+"<br>"+label(o.score)+(i===0?", best pick":"")+"</p></header>"
       +'<p class="best">'+(w&&!plan.past?esc("Best here "+(plan.idx===0?"today":wd(plan.k))+": "+fmtRange(w.a,w.b)):"No good window left today")+"</p><p>"+esc(sp.what)+"</p>"
-      +"<dl>"+(far?"<dt>How far</dt><dd>"+esc(far)+"</dd>":"<dt>Fish from</dt><dd>"+esc(cap1(sp.how||""))+"</dd>")+"<dt>Fish now</dt><dd>"+esc(fish.length?fish.join(", "):"nothing in peak season")+"</dd>"+(ca.length?"<dt>Caught</dt><dd>"+ca.map(function(x){return '<span class="ca">'+esc(x)+"</span>";}).join("")+"</dd>":"")+"<dt>Tip</dt><dd>"+esc(sp.tip)+"</dd><dt>Access</dt><dd>"+esc(sp.access)+"</dd></dl>"
+      +"<dl>"+(far?"<dt>How far</dt><dd>"+esc(far)+"</dd>":"<dt>Fish from</dt><dd>"+esc(cap1(sp.how||""))+"</dd>")+"<dt>Fish now</dt><dd>"+esc(fish.length?fish.join(", "):"nothing in peak season")+"</dd>"+(ca.length?"<dt>Caught</dt><dd>"+ca.map(function(x){return '<span class="ca">'+esc(x)+"</span>";}).join("")+"</dd>":"")+"<dt>Tip</dt><dd>"+esc(sp.tip)+"</dd><dt>Access</dt><dd>"+esc(sp.access)+"</dd>"+facDd(sp)+"</dl>"
       +'<p class="links"><a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(sp.q)+'">'+(MODE==="offshore"?"Directions to the launch":"Directions")+" &#8599;</a>"+(sp.url?'<a href="'+esc(sp.url)+'">'+esc(sp.urlText)+" &#8599;</a>":"")+'<a href="#log" data-logspot="'+sp.id+'">Log a catch here</a></p></article>';
   }).join("");
 }
@@ -2252,7 +2268,7 @@ function renderSpots(plan){
     var sp=o.spot,w=o.windows[0],ca=caughtAt(sp),fish=plan.species.filter(function(x){return x.p>=.3;}).map(function(x){return {x:x,v:x.p*(BOTTOM[sp.bottom].aff[x.sp.id]||.5)};}).sort(function(a,b){return b.v-a.v;}).slice(0,4).map(function(q){return q.x.sp.name.toLowerCase();});
     return '<article class="card spot" id="spot-'+sp.id+'"><header><span class="n '+tone(o.score)+'">'+sp.n+"</span><div><h3>"+esc(sp.name)+'</h3><p class="meta">'+esc(sp.town+", "+BOTTOM[sp.bottom].label)+'</p></div><p class="rate">'+pips(o.score,plan.conf==="tide")+"<br>"+label(o.score)+(i===0?", best pick":"")+"</p></header>"
       +'<p class="best">'+(w&&!plan.past?esc("Best here "+(plan.idx===0?"today":wd(plan.k))+": "+fmtRange(w.a,w.b)):"No good window left today")+"</p><p>"+esc(sp.what)+"</p>"
-      +"<dl><dt>Fish now</dt><dd>"+esc(fish.length?fish.join(", "):"nothing in peak season")+"</dd>"+(ca.length?"<dt>Caught</dt><dd>"+ca.map(function(x){return '<span class="ca">'+esc(x)+"</span>";}).join("")+"</dd>":"")+"<dt>Tip</dt><dd>"+esc(sp.tip)+"</dd><dt>Access</dt><dd>"+esc(sp.addr+". "+sp.access+(sp.park?" "+sp.park:""))+"</dd></dl>"
+      +"<dl><dt>Fish now</dt><dd>"+esc(fish.length?fish.join(", "):"nothing in peak season")+"</dd>"+(ca.length?"<dt>Caught</dt><dd>"+ca.map(function(x){return '<span class="ca">'+esc(x)+"</span>";}).join("")+"</dd>":"")+"<dt>Tip</dt><dd>"+esc(sp.tip)+"</dd><dt>Access</dt><dd>"+esc(sp.addr+". "+sp.access+(sp.park?" "+sp.park:""))+"</dd>"+facDd(sp)+"</dl>"
       +'<p class="links"><a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(sp.q)+'">Directions &#8599;</a>'+(SPOT_CAMS[sp.id]||[]).map(function(c){return '<a href="'+esc(CAMS[c].url)+'">Camera: '+esc(CAMS[c].name)+" &#8599;</a>";}).join("")+(sp.url?'<a href="'+esc(sp.url)+'">'+esc(sp.urlText)+" &#8599;</a>":"")+'<a href="#log" data-logspot="'+sp.id+'">Log a catch here</a></p></article>';
   }).join("");
 }

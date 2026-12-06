@@ -43,3 +43,7 @@ A visitor's catches and baits are saved in their own browser (`localStorage` key
 Edit `curated.json` and set `updatedAt` to the time the reports were read. Give each report and catch a `mode` (`surf`, `inshore` or `offshore`) so it shows in the right mode. The bite word and the bait and place hints for inshore and offshore go under `modes`. The site drops report summaries after three weeks and catch report entries after 30 days, and stops using the bite and bait hints when the file is more than a week or so old.
 
 Write every summary in your own words, keep it short, and link to the source.
+
+## Facilities on the spot cards
+
+Each surf spot (in `index.html`) and inshore spot (in `modes.js`) has a `fac` entry: `r` restrooms, `s` showers, `w` water fountain, each `"y"` (yes), `"n"` (no) or `"u"` (not confirmed: the park owner's page doesn't say), plus an optional short `note`. The card shows them on a Facilities line. Offshore spots are open water and have none. The values come from the park owners' own pages and were checked on 2026-12-06; update the date in the About text when you recheck them.
