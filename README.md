@@ -73,3 +73,5 @@ The site opens on `florida.html`: `index.html` sends any visit with no `?county=
 ## Pro
 
 Pro is a year pass: $20, paid once, then 365 days on each device where the unlock code is entered. It covers the live radar on the map, the month ahead, log insights and saved spots. `pro.js` holds the price, the Stripe payment link (`pay`, empty until there is one; the "Get Pro" buttons appear when it is set), the fingerprint of the code on sale (`code`, SHA-256 of `scb1:` plus the code) and older fingerprints (`old`) whose passes keep running. The device stores the fingerprint in `msf-pro` and the pass's end in `msf-pro-until`. To stop sharing of a code, put its fingerprint in `old`, set a new `code`, and change the code shown after payment.
+
+`gift` lists the fingerprints of free codes given to friends. Each opens the same year pass as a paid code. Deleting a line switches that code off, and every device that used it loses Pro at its next visit.

@@ -10,13 +10,23 @@
     /* SHA-256 of "scb1:" plus the unlock code on sale now. Only this code opens a new year. */
     code:"4a39bc19c16d7051524fc03f2d05b5a7d729e0c5a9e3ce90bd6200634480b5e6",
     /* Fingerprints of codes sold before. A pass opened with one of them runs on to its own end date. */
-    old:[]
+    old:[],
+    /* Free codes George gives to friends (made 2026-12-06), one per friend. Each opens the same year pass as a paid code.
+       To switch one off, delete its line: every device that used it loses Pro at its next visit. */
+    gift:[
+      "d97947cdf91ded41c4fee7eebbbcf986f7be4e0fc46e842e38a9b1e386bab442", /* friend 1 */
+      "3021147a50cc62551e2b7e8a0de51b2088481af74b3da9c74a05f1c8b4df4575", /* friend 2 */
+      "ce0eebd158c2800395f0c72b46af0f69ef4474db2d2f7479d7ee40ef3e573eae", /* friend 3 */
+      "ccc441a56b11d48d83e687840fe81da09c68f7ad0b05085d33d889d477147f75", /* friend 4 */
+      "098b432aff061e787d2dd04753c6779abe79fce450fab9fe0d82f3499f2c1666"  /* friend 5 */
+    ]
   };
   var K="msf-pro",KU="msf-pro-until",DAY=864e5;
   var FMT=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",month:"short",day:"numeric",year:"numeric"});
   function get(k){try{return window.localStorage.getItem(k);}catch(e){return null;}}
   function put(k,v){try{if(v==null)window.localStorage.removeItem(k);else window.localStorage.setItem(k,v);}catch(e){}}
-  function known(h){return !!h&&(h===P.code||P.old.indexOf(h)>=0);}
+  function opens(h){return !!h&&(h===P.code||P.gift.indexOf(h)>=0);}
+  function known(h){return opens(h)||(!!h&&P.old.indexOf(h)>=0);}
   /* The end of this device's pass in milliseconds, or 0 when there is none. */
   P.until=function(){
     var h=get(K);if(!known(h))return 0;
@@ -42,7 +52,7 @@
     code=String(code||"").toUpperCase().replace(/[^A-Z0-9-]/g,"");
     if(!code)return Promise.resolve(0);
     return sha("scb1:"+code).then(function(h){
-      if(h!==P.code)return 0;
+      if(!opens(h))return 0;
       var now=Date.now(),cur=P.until(),same=get(K)===h;
       if(same&&cur>now)return cur;
       var u=(!same&&cur>now?cur:now)+P.days*DAY;
