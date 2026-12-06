@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Florida fishing by county</title>
+<meta name="description" content="Pick a Florida county to see its fishing spots, tides, bait and rigs. Brevard is live; more counties are being added region by region.">
+<meta name="theme-color" content="#0D2B3E">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+:root{color-scheme:light;--bg:#EEF3F5;--surface:#FFFFFF;--water:#D5EAF4;--ink:#0D2B3E;--ink2:#48616F;--rule:#C5D3DA;--accent:#B4166E;--good:#177A55;--soon:#1668A8;--plan:#DCE5EA;--none:#B9C4CA}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#08161F;--surface:#10232F;--water:#123345;--ink:#E7EFF3;--ink2:#9FB5C0;--rule:#27414F;--accent:#EE5FA3;--good:#4CC48C;--soon:#4FA3DD;--plan:#1B3240;--none:#3A4D58}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 "Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font:800 30px/1.05 "Big Shoulders Display","HelveticaNeue-CondensedBold",Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;margin:0}
+.sub{font-size:13px;color:var(--ink2);margin:4px 0 14px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{display:grid;gap:14px}
+@media (min-width:860px){.wrap{grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);align-items:start}}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:14px}
+.card h2{font:800 19px/1.1 "Big Shoulders Display","HelveticaNeue-CondensedBold",Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin:0 0 8px}
+svg{display:block;width:100%;height:auto;background:var(--water);border-radius:3px}
+.co{stroke:var(--surface);stroke-width:.7;cursor:pointer;outline:none}
+.co.live{fill:var(--good)}.co.soon{fill:var(--soon)}.co.plan{fill:var(--plan)}.co.none{fill:url(#hatch)}
+.co:hover,.co:focus-visible,.co.sel{stroke:var(--accent);stroke-width:2}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--ink2)}
+.key i{display:inline-block;width:14px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:6px;border:1px solid var(--rule)}
+label{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin-bottom:4px}
+select{width:100%;padding:9px 10px;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--ink);border-radius:3px}
+#info{margin-top:14px}
+#info h3{font:800 24px/1.05 "Big Shoulders Display","HelveticaNeue-CondensedBold",Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;margin:0 0 4px}
+#info p{margin:6px 0}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:3px;border:1px solid currentColor}
+.tag.live{color:var(--good)}.tag.soon{color:var(--soon)}.tag.plan,.tag.none{color:var(--ink2)}
+.btn{display:inline-block;margin-top:6px;padding:9px 14px;border:1px solid var(--ink);border-radius:3px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}
+.fine{font-size:12px;color:var(--ink2)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Florida fishing by county</h1>
+  <p class="sub">Pick a county on the map or from the list. <a href="./">Back to Brevard</a></p>
+  <div class="wrap">
+    <section class="card" aria-label="Map of Florida counties">
+      <svg id="map" role="group" aria-label="Florida counties. Each county is a button.">
+        <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--none)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--ink2)" stroke-width="1.6"/></pattern></defs>
+      </svg>
+      <ul class="key" id="key"></ul>
+    </section>
+    <section class="card">
+      <h2>County</h2>
+      <label for="pick">Choose a county</label>
+      <select id="pick"></select>
+      <div id="info" aria-live="polite"></div>
+      <p class="fine">Counties are being added region by region, each with its own spots, tides, fish, bait and rigs, checked the way Brevard's were. A county with no fishing spot worth noting will show grey with hash marks.</p>
+    </section>
+  </div>
+</main>
+<script src="florida.js"></script>
+<script>
+(function(){
+  /* status of each county: live (has its own pages), soon (next round), none (no spot worth noting: grey, hatched). Every other county is "plan". */
+  var LIVE={brevard:"./"};
+  var SOON=["volusia","indian-river","st-lucie","martin"];
+  var NONE=[];
+  var TEXT={live:["Live","Spots, tides, bait and rigs are ready."],soon:["Next up","This county is in the next round being added."],plan:["Planned","Not added yet. Counties are added region by region."],none:["Nothing worth noting","No fishing spot worth noting was found in this county."]};
+  var FL=window.MSF_FL,svg=document.getElementById("map"),pick=document.getElementById("pick"),info=document.getElementById("info"),NS="http://www.w3.org/2000/svg",by={};
+  function st(id){return LIVE[id]?"live":SOON.indexOf(id)>=0?"soon":NONE.indexOf(id)>=0?"none":"plan";}
+  svg.setAttribute("viewBox","0 0 "+FL.w+" "+FL.h);
+  FL.counties.forEach(function(c){
+    var p=document.createElementNS(NS,"path"),s=st(c.id);
+    p.setAttribute("d",c.d);p.setAttribute("class","co "+s);p.setAttribute("tabindex","0");p.setAttribute("role","button");
+    p.setAttribute("aria-label",c.name+" County: "+TEXT[s][0]);
+    var t=document.createElementNS(NS,"title");t.textContent=c.name+" County: "+TEXT[s][0];p.appendChild(t);
+    p.addEventListener("click",function(){show(c.id);});
+    p.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();show(c.id);}});
+    by[c.id]={c:c,p:p,s:s};
+    var o=document.createElement("option");o.value=c.id;o.textContent=c.name+(s==="live"?" (live)":s==="soon"?" (next up)":"");pick.appendChild(o);
+  });
+  /* draw live and next-up counties last so their outlines sit on top */
+  ["plan","none","soon","live"].forEach(function(s){FL.counties.forEach(function(c){if(by[c.id].s===s)svg.appendChild(by[c.id].p);});});
+  var used={};FL.counties.forEach(function(c){used[by[c.id].s]=1;});used.none=1;
+  document.getElementById("key").innerHTML=["live","soon","plan","none"].filter(function(s){return used[s];}).map(function(s){
+    var bg=s==="live"?"var(--good)":s==="soon"?"var(--soon)":s==="plan"?"var(--plan)":"repeating-linear-gradient(45deg,var(--none) 0 3px,var(--ink2) 3px 4.5px)";
+    return '<li><i style="background:'+bg+'"></i>'+TEXT[s][0]+"</li>";}).join("");
+  function show(id){
+    var o=by[id];if(!o)return;
+    Object.keys(by).forEach(function(k){by[k].p.classList.toggle("sel",k===id);});
+    pick.value=id;
+    info.innerHTML="<h3>"+o.c.name+' County</h3><p><span class="tag '+o.s+'">'+TEXT[o.s][0]+"</span></p><p>"+TEXT[o.s][1]+"</p>"+(LIVE[id]?'<a class="btn" href="'+LIVE[id]+'">Open '+o.c.name+" County</a>":"");
+  }
+  pick.addEventListener("change",function(){show(pick.value);});
+  show("brevard");
+})();
+</script>
+</body>
+</html>

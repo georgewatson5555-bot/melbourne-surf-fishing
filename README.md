@@ -47,3 +47,7 @@ Write every summary in your own words, keep it short, and link to the source.
 ## Facilities on the spot cards
 
 Each surf spot (in `index.html`) and inshore spot (in `modes.js`) has a `fac` entry: `r` restrooms, `s` showers, `w` water fountain, each `"y"` (yes), `"n"` (no) or `"u"` (not confirmed: the park owner's page doesn't say), plus an optional short `note`. The card shows them on a Facilities line. Offshore spots are open water and have none. The values come from the park owners' own pages and were checked on 2026-12-06; update the date in the About text when you recheck them.
+
+## The Florida county map
+
+`florida.html` is a map of all 67 counties (`florida.js` holds the outlines, from U.S. Census Bureau boundaries). Each county is live, next up, planned, or has nothing worth noting (grey with hash marks). The lists are at the top of the script in `florida.html`: add a county to `LIVE` with its address once its pages exist, or to `NONE`.
