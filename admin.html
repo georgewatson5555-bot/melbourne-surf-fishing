@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Site admin: Florida Angler Guide</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0D2B3E">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light;--bg:#EEF3F5;--surface:#FFFFFF;--ink:#0D2B3E;--ink2:#48616F;--rule:#C5D3DA;--accent:#B4166E;--good:#177A55;--bad:#A8321E}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#08161F;--surface:#10232F;--ink:#E7EFF3;--ink2:#9FB5C0;--rule:#27414F;--accent:#EE5FA3;--good:#4CC48C;--bad:#F08A72}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:26px;margin:0 0 4px}
+.sub{font-size:13px;color:var(--ink2);margin:0 0 14px}
+a{color:inherit}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:14px;margin:0 0 14px}
+.card h2{font-size:18px;margin:0 0 8px}
+.card p{margin:6px 0}
+label{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);margin:8px 0 3px}
+input{width:100%;min-width:0;padding:9px 10px;border:1px solid var(--rule);border-radius:3px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:10px}
+.row>div{flex:1 1 200px}
+.btn{display:inline-block;padding:9px 13px;border:1px solid var(--ink);border-radius:3px;background:var(--ink);color:var(--bg);font:600 14px/1.2 inherit;font-family:inherit;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.msg{font-size:13.5px;min-height:1.2em;margin:8px 0 0}
+.msg.bad{color:var(--bad)}.msg.good{color:var(--good)}
+.fine{font-size:12.5px;color:var(--ink2)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
+td.code{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
+td button{background:none;border:0;padding:0;color:var(--ink2);text-decoration:underline;cursor:pointer;font:inherit;font-size:12.5px;margin-right:10px}
+.st{font-weight:600}.st.used{color:var(--good)}.st.sent{color:var(--accent)}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--rule);border-radius:3px;padding:10px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;margin:8px 0 0}
+.counts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;margin:0 0 8px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Site admin</h1>
+  <p class="sub">Florida Angler Guide · <a href="florida.html">the site</a> · <a href="account.html?back=admin.html">your account</a></p>
+
+  <section class="card" id="gate"><p>Checking your sign-in.</p></section>
+
+  <div id="adm" hidden>
+    <section class="card">
+      <h2>Send a Pro code to a buyer</h2>
+      <p>When Stripe tells you about a sale, type the buyer's email here. This picks the next unsent code and writes the email for you.</p>
+      <form id="f-send" class="row"><div><label for="buyer">Buyer's email</label><input id="buyer" type="email" autocomplete="off" autocapitalize="off" spellcheck="false"></div><button class="btn" type="submit">Get the next code</button></form>
+      <div id="send-out"></div>
+      <p class="msg" id="m-send" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <h2>Codes</h2>
+      <div class="counts" id="counts"></div>
+      <form id="f-make" class="row"><div style="flex:0 1 120px"><label for="n-make">How many</label><input id="n-make" type="number" min="1" max="50" value="10" inputmode="numeric"></div><div><label for="note-make">Note, for you only</label><input id="note-make" type="text" maxlength="80" placeholder="optional"></div><button class="btn ghost" type="submit">Make codes</button></form>
+      <div class="row"><button class="btn ghost" type="button" id="b-mine">Give my own account a Pro year</button></div>
+      <p class="msg" id="m-codes" role="status" aria-live="polite"></p>
+      <div class="scroll"><table><thead><tr><th>Code</th><th>Made</th><th>Where it is</th><th></th></tr></thead><tbody id="codes"></tbody></table></div>
+      <p class="fine">Each code works once, on one account, and adds a year of Pro. Taking a code back ends the Pro year it gave and stops the code from working again; use it for a refund.</p>
+    </section>
+
+    <section class="card">
+      <h2>Latest catches in the local reports</h2>
+      <p class="fine">The newest 100, across every county. Remove anything that is spam or not a real catch.</p>
+      <div class="scroll"><table><thead><tr><th>Day</th><th>County</th><th>Catch</th><th>Spot</th><th></th></tr></thead><tbody id="catches"></tbody></table></div>
+      <p class="msg" id="m-catches" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+</main>
+<script src="account.js"></script>
+<script>
+(function(){
+  var A=window.MSF_ACCT,$=function(s){return document.querySelector(s);};
+  var DT=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",month:"short",day:"numeric",year:"numeric"});
+  var MD=new Intl.DateTimeFormat("en-US",{timeZone:"UTC",month:"short",day:"numeric"});
+  var CODES=[],USED={},CATCH=[];
+  function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function when(ms){return ms?DT.format(new Date(ms)):"";}
+  function day(k){var a=String(k||"").split("-");return a.length===3?MD.format(new Date(Date.UTC(+a[0],+a[1]-1,+a[2]))):String(k||"");}
+  function say(el,t,kind){var m=$(el);m.textContent=t||"";m.className="msg"+(kind?" "+kind:"");}
+  function copy(t){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);return Promise.reject(new Error("no clipboard"));}
+
+  /* ---------- who is here ---------- */
+  function gate(html){$("#gate").hidden=false;$("#gate").innerHTML=html;$("#adm").hidden=true;}
+  function start(){
+    var u=A.user();
+    if(!u){gate('<p>Sign in with the site owner\'s account to use this page.</p><p><a class="btn" href="account.html?back=admin.html">Sign in</a></p>');return;}
+    gate("<p>Checking "+esc(u.email)+".</p>");
+    A.reload().catch(function(){}).then(load).then(function(){$("#gate").hidden=true;$("#adm").hidden=false;},function(e){
+      var v=A.user();
+      if(e&&e.code==="PERMISSION_DENIED"){
+        gate("<p><b>"+esc(v.email)+"</b> is not the site owner's account"+(v.verified?".":", or its email is not confirmed yet.")+"</p>"
+          +(v.verified?"":'<p>Open the confirmation link Firebase emailed to this address, then reload this page. <button type="button" class="btn ghost" id="b-ver">Send the link again</button></p>')
+          +'<p><a href="account.html?back=admin.html">Sign in with another account</a></p>');
+      }else gate("<p>"+esc(A.message(e))+'</p><p><button type="button" class="btn ghost" onclick="location.reload()">Try again</button></p>');
+    });
+  }
+  document.addEventListener("click",function(e){if(e.target.id==="b-ver"){e.target.disabled=true;A.sendVerify().then(function(){e.target.textContent="Sent";},function(){e.target.disabled=false;});}});
+
+  /* ---------- load everything ---------- */
+  function load(){
+    return Promise.all([
+      A.query(null,{from:[{collectionId:"codes"}],orderBy:[{field:{fieldPath:"made"},direction:"DESCENDING"}],limit:500}),
+      A.query(null,{from:[{collectionId:"redemptions"}],limit:500}),
+      A.query(null,{from:[{collectionId:"catches"}],orderBy:[{field:{fieldPath:"at"},direction:"DESCENDING"}],limit:100})
+    ]).then(function(r){
+      CODES=r[0];USED={};r[1].forEach(function(x){USED[x._id]=x;});CATCH=r[2];
+      drawCodes();drawCatches();
+    });
+  }
+  function status(c){var u=USED[c._id];if(u)return {k:"used",t:"Used by "+(u.email||"an account")+", "+when(u.at)};if(c.sent)return {k:"sent",t:"Sent to "+(c.to||"a buyer")+", "+when(c.sent)};return {k:"",t:"Not sent"};}
+  function drawCodes(){
+    var nu=0,ns=0,nf=0;CODES.forEach(function(c){var s=status(c).k;if(s==="used")nu++;else if(s==="sent")ns++;else nf++;});
+    $("#counts").innerHTML="<span><b>"+nf+"</b> ready to send</span><span><b>"+ns+"</b> sent, not used yet</span><span><b>"+nu+"</b> used</span>";
+    $("#codes").innerHTML=CODES.length?CODES.map(function(c){var s=status(c);
+      return '<tr><td class="code">'+esc(c._id)+"</td><td>"+esc(when(c.made))+(c.note?'<div class="fine">'+esc(c.note)+"</div>":"")+'</td><td class="st '+s.k+'">'+esc(s.t)+'</td><td><button type="button" data-copy="'+esc(c._id)+'">Copy</button>'
+        +(s.k==="used"?'<button type="button" data-revoke="'+esc(c._id)+'">Take back</button>':'<button type="button" data-del="'+esc(c._id)+'">Delete</button>')+"</td></tr>";}).join("")
+      :'<tr><td colspan="4">No codes yet. Make some above.</td></tr>';
+  }
+  function drawCatches(){
+    $("#catches").innerHTML=CATCH.length?CATCH.map(function(c){
+      return "<tr><td>"+esc(day(c.day))+"</td><td>"+esc(c.county)+", "+esc(c.mode)+"</td><td>"+esc(c.n+" "+c.name)+(c.bait?'<div class="fine">on '+esc(c.bait)+"</div>":"")+"</td><td>"+esc(c.where||"hidden")+'</td><td><button type="button" data-rm="'+esc(c._id)+'">Remove</button></td></tr>';}).join("")
+      :'<tr><td colspan="5">No catches posted yet.</td></tr>';
+  }
+
+  /* ---------- make codes ---------- */
+  function make(n,note){
+    var codes=[],w=[];for(var i=0;i<n;i++)codes.push(A.newCode());
+    codes.forEach(function(c){w.push({update:{name:A.path("codes/"+c),fields:A.fields({note:note||"",to:""})},updateTransforms:[{fieldPath:"made",setToServerValue:"REQUEST_TIME"}],currentDocument:{exists:false}});});
+    return A.commit(w).then(function(){return codes;});
+  }
+  $("#f-make").addEventListener("submit",function(e){
+    e.preventDefault();var n=Math.max(1,Math.min(50,Math.round(+$("#n-make").value||1)));
+    say("#m-codes","Making "+n+(n===1?" code.":" codes."));
+    make(n,$("#note-make").value.trim()).then(load).then(function(){say("#m-codes","Made "+n+(n===1?" code.":" codes."),"good");},function(er){say("#m-codes",A.message(er),"bad");});
+  });
+  $("#b-mine").addEventListener("click",function(){
+    var b=$("#b-mine");b.disabled=true;say("#m-codes","Adding a year to your account.");
+    make(1,"for my own account").then(function(c){return A.activate(c[0]);}).then(function(until){b.disabled=false;say("#m-codes","Your account has Pro until "+when(until)+".","good");return load();},
+      function(er){b.disabled=false;say("#m-codes",A.message(er),"bad");});
+  });
+
+  /* ---------- send one to a buyer ---------- */
+  var SEND=null;
+  function mailText(code){
+    return "Thanks for buying a Pro year pass for Florida Angler Guide.\n\nYour Pro code: "+code+"\n\nTo turn Pro on:\n1. Open https://spacecoastbite.com/account.html\n2. Sign in, or make a free account.\n3. Enter the code under Pro and press Turn on Pro.\n\nPro then works on every phone or computer where you sign in, for a year: live radar on the Florida map, the month ahead, what your log says, and your own saved spots.\n\nTight lines,\nFlorida Angler Guide";
+  }
+  function drawSend(){
+    if(!SEND){$("#send-out").innerHTML="";return;}
+    var subj="Your Florida Angler Guide Pro code",body=mailText(SEND.code);
+    $("#send-out").innerHTML='<p>Code for <b>'+esc(SEND.to)+'</b>: <b class="code">'+esc(SEND.code)+'</b></p><pre id="mail-text">'+esc(body)+'</pre><div class="row"><a class="btn" href="mailto:'+encodeURIComponent(SEND.to)+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(body)+'">Open it in my email</a><button class="btn ghost" type="button" id="b-copy-mail">Copy the email</button><button class="btn ghost" type="button" id="b-sent">I sent it</button></div>';
+  }
+  $("#f-send").addEventListener("submit",function(e){
+    e.preventDefault();var to=$("#buyer").value.trim().toLowerCase();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)){say("#m-send","Type the buyer's email.","bad");return;}
+    var free=CODES.filter(function(c){return !status(c).k;}).sort(function(a,b){return (a.made||0)-(b.made||0);})[0];
+    var got=free?Promise.resolve(free._id):make(1,"").then(function(c){return load().then(function(){return c[0];});});
+    say("#m-send","");
+    got.then(function(code){SEND={code:code,to:to};drawSend();},function(er){say("#m-send",A.message(er),"bad");});
+  });
+  $("#send-out").addEventListener("click",function(e){
+    if(!SEND)return;
+    if(e.target.id==="b-copy-mail")copy(mailText(SEND.code)).then(function(){say("#m-send","Copied. Paste it into an email to "+SEND.to+".","good");},function(){say("#m-send","This browser would not copy. Select the text above and copy it.","bad");});
+    if(e.target.id==="b-sent"){
+      e.target.disabled=true;
+      A.commit([{update:{name:A.path("codes/"+SEND.code),fields:A.fields({to:SEND.to})},updateMask:{fieldPaths:["to"]},updateTransforms:[{fieldPath:"sent",setToServerValue:"REQUEST_TIME"}],currentDocument:{exists:true}}])
+        .then(function(){say("#m-send","Marked as sent to "+SEND.to+".","good");SEND=null;drawSend();$("#buyer").value="";return load();},function(er){e.target.disabled=false;say("#m-send",A.message(er),"bad");});
+    }
+  });
+
+  /* ---------- table buttons ---------- */
+  var armed="";
+  $("#codes").addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    var c=b.getAttribute("data-copy");if(c){copy(c).then(function(){say("#m-codes","Copied "+c+".","good");},function(){say("#m-codes","This browser would not copy. Select the code and copy it.","bad");});return;}
+    var d=b.getAttribute("data-del")||b.getAttribute("data-revoke");if(!d)return;
+    if(armed!==d){armed=d;b.textContent="Really?";setTimeout(function(){if(armed===d){armed="";drawCodes();}},5000);return;}
+    armed="";b.disabled=true;
+    var w=[{"delete":A.path("codes/"+d)}];if(b.hasAttribute("data-revoke"))w.push({"delete":A.path("redemptions/"+d)});
+    A.commit(w).then(load).then(function(){say("#m-codes",b.hasAttribute("data-revoke")?"Taken back. That Pro year has ended.":"Deleted.","good");},function(er){say("#m-codes",A.message(er),"bad");drawCodes();});
+  });
+  $("#catches").addEventListener("click",function(e){
+    var b=e.target.closest("[data-rm]");if(!b)return;var id=b.getAttribute("data-rm");
+    if(armed!==id){armed=id;b.textContent="Really remove?";setTimeout(function(){if(armed===id){armed="";drawCatches();}},5000);return;}
+    armed="";b.disabled=true;
+    A.commit([{"delete":A.path("catches/"+id)}]).then(load).then(function(){say("#m-catches","Removed.","good");},function(er){say("#m-catches",A.message(er),"bad");drawCatches();});
+  });
+
+  A.on(function(u){if(!u)start();});
+  start();
+})();
+</script>
+</body>
+</html>
