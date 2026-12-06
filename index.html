@@ -1972,7 +1972,7 @@ function renderKnots(){
 
 
 /* ---------- Pro: a year pass on the person's account (account.js), shared with the Florida map; pro.js holds the price and the payment link. ---------- */
-var PRO=window.MSF_PRO||{price:"",pay:"",on:function(){return false;},until:function(){return 0;},ended:function(){return 0;},lock:function(){},fmt:function(){return "";},unlock:function(){return Promise.reject(new Error("no pro"));}},PRO_ON=false,PINS=[],PINS_KEY="",MONTH_KEY="",MONTH_SEL="";
+var PRO=window.MSF_PRO||{price:"",pay:"",on:function(){return false;},until:function(){return 0;},ended:function(){return 0;},lock:function(){},fmt:function(){return "";},unlock:function(){return Promise.reject(new Error("no pro"));}},PRO_ON=false,PINS=[],PIN_EDIT="",PINS_KEY="",MONTH_KEY="",MONTH_SEL="";
 function sha256hex(t){
   if(!(window.crypto&&window.crypto.subtle&&window.TextEncoder))return Promise.reject(new Error("no crypto"));
   return window.crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2);}).join("");});
@@ -1991,21 +1991,66 @@ function renderProCard(msg){
 }
 function initPro(){
   try{PRO_ON=PRO.on();PINS=JSON.parse(window.localStorage.getItem((CO?"msf-"+CO.id+"-pins":"msf-pins"))||"[]");if(!Array.isArray(PINS))PINS=[];}catch(e){PINS=[];}
+  fixPins();
   if(PRO.price&&$("#pro-price"))$("#pro-price").textContent=PRO.price;
   renderProCard("");
   $("#month-body").addEventListener("click",function(e){var b=e.target.closest("button[data-k]");if(!b)return;MONTH_SEL=b.getAttribute("data-k");MONTH_KEY="";renderMonth();});
   $("#pins-body").addEventListener("submit",function(e){
-    e.preventDefault();var n=$("#pin-name").value.trim(),la=parseFloat($("#pin-lat").value),lo=parseFloat($("#pin-lon").value),msg=$("#pin-msg");
+    e.preventDefault();var n=$("#pin-name").value.trim(),c=readPair($("#pin-lat").value,$("#pin-lon").value),msg=$("#pin-msg");
     if(!n){msg.textContent="Give the spot a name.";return;}
-    if(!(la>=-90&&la<=90&&lo>=-180&&lo<=180)){msg.textContent="Enter the latitude and longitude, or use your location.";return;}
-    PINS.unshift({id:"p"+Date.now().toString(36),name:n.slice(0,60),lat:Math.round(la*1e5)/1e5,lon:Math.round(lo*1e5)/1e5,note:$("#pin-note").value.trim().slice(0,200),mode:MODE,u:Date.now()});
-    if(PINS.length>200)PINS.length=200;savePins();renderPins("Saved. It is on the spot map and in the list above.");render();
+    if(!c){msg.textContent="Enter the latitude and longitude, or use your location.";return;}
+    if(!inFlorida(c.lat,c.lon)){msg.textContent="That point isn't in Florida. Here the latitude is about 27 to 29.5 and the longitude about -80 to -81, with the minus sign.";return;}
+    if(PIN_EDIT&&PINS.some(function(p){return p.id===PIN_EDIT;})){
+      var eid=PIN_EDIT;PIN_EDIT="";
+      PINS=PINS.map(function(p){if(p.id!==eid)return p;var q={};for(var k in p)q[k]=p[k];q.name=n.slice(0,60);q.lat=c.lat;q.lon=c.lon;q.note=$("#pin-note").value.trim().slice(0,200);q.u=Date.now();return q;});
+      savePins();renderPins("Changed"+(c.west?", saved as "+c.lat+", "+c.lon+": a Florida longitude is west, so it takes a minus sign":"")+".");render();return;
+    }
+    PINS.unshift({id:"p"+Date.now().toString(36),name:n.slice(0,60),lat:c.lat,lon:c.lon,note:$("#pin-note").value.trim().slice(0,200),mode:MODE,u:Date.now()});
+    if(PINS.length>200)PINS.length=200;savePins();renderPins("Saved"+(c.west?" as "+c.lat+", "+c.lon+": a Florida longitude is west, so it takes a minus sign":"")+". It is on the spot map and in the list above.");render();
   });
   $("#pins-body").addEventListener("click",function(e){
     var d=e.target.closest("[data-pin-del]");if(d){var id=d.getAttribute("data-pin-del");if(ACCT)ACCT.tomb(CID,id);PINS=PINS.filter(function(p){return p.id!==id;});savePins();renderPins("Removed.");render();return;}
+    var ed=e.target.closest("[data-pin-edit]");
+    if(ed){var ep=PINS.filter(function(p){return p.id===ed.getAttribute("data-pin-edit");})[0];
+      if(ep){PIN_EDIT=ep.id;fillPin(ep);$("#pin-msg").textContent="Changing "+ep.name+". Fix what you need, then Save changes.";var pf=$("#pin-form");if(pf)pf.scrollIntoView({block:"center"});}return;}
+    if(e.target.id==="pin-cancel"){PIN_EDIT="";renderPins("");return;}
     if(e.target.id==="pin-here"){var msg=$("#pin-msg");if(!navigator.geolocation){msg.textContent="This device cannot share its location.";return;}msg.textContent="Finding you...";
       navigator.geolocation.getCurrentPosition(function(p){$("#pin-lat").value=p.coords.latitude.toFixed(5);$("#pin-lon").value=p.coords.longitude.toFixed(5);msg.textContent="Location filled in.";},function(){msg.textContent="Could not get your location. Type the numbers in.";},{enableHighAccuracy:true,timeout:15000});}
   });
+}
+/* A coordinate typed or pasted any common way: 28.11665 or -80.57359, 80.57359 W, 28°06'59.9"N, 28 06.999 N.
+   This site is all Florida, so a longitude typed without its minus sign (78 to 88) is taken as west. */
+function readCoord(s,isLon){
+  s=String(s||"").trim().toUpperCase().replace(/^(-?\d+),(\d+)$/,"$1.$2");
+  if(!s)return NaN;
+  var hemi=(s.match(/[NSEW]/)||[""])[0],minus=/^[-\u2212]/.test(s),neg=minus||hemi==="S"||hemi==="W";
+  var nums=s.replace(/[NSEW]/g," ").match(/\d+(?:\.\d+)?/g);
+  if(!nums||nums.length>3)return NaN;
+  var v=+nums[0]+(nums[1]?+nums[1]/60:0)+(nums[2]?+nums[2]/3600:0);
+  if(!isFinite(v))return NaN;
+  if(isLon&&!hemi&&!minus&&v>=78&&v<=88)neg=true;
+  return neg?-v:v;
+}
+/* the latitude and longitude boxes; both numbers pasted into the first box (as Google Maps copies them) work too */
+function readPair(a,b){
+  a=String(a||"").trim();b=String(b||"").trim();
+  var parts=null;
+  if(/,/.test(a)&&!/^-?\d+,\d+$/.test(a)){var i=a.indexOf(",");parts=[a.slice(0,i),a.slice(i+1)];}
+  else if(/[NS]/i.test(a)&&/[EW]/i.test(a)){var j=a.search(/[NS]/i);parts=[a.slice(0,j+1),a.slice(j+1)];}
+  else if(!b){var w=a.split(/\s+/);if(w.length===2&&/^[-\u2212]?\d+(\.\d+)?$/.test(w[0])&&/^[-\u2212]?\d+(\.\d+)?$/.test(w[1]))parts=w;}
+  if(parts){a=parts[0].trim();b=parts[1].trim();}
+  var la=readCoord(a,false),lo=readCoord(b,true);
+  if(!isFinite(la)||!isFinite(lo))return null;
+  return {lat:Math.round(la*1e5)/1e5,lon:Math.round(lo*1e5)/1e5,west:lo<0&&!/^[-\u2212]/.test(b)&&!/W/i.test(b)};
+}
+function inFlorida(la,lo){return la>=24&&la<=31.5&&lo>=-88&&lo<=-78;}
+/* spots saved before this fix with the longitude's minus sign missing (which put them in India) are put right, and the
+   fix is saved, so it reaches the angler's other devices too */
+function fixPins(){
+  var changed=false;
+  PINS.forEach(function(p){if(p&&+p.lon>=78&&+p.lon<=88&&+p.lat>=24&&+p.lat<=31.5){p.lon=-p.lon;p.u=Date.now();changed=true;}});
+  if(changed)savePins();
+  return changed;
 }
 function savePins(){try{window.localStorage.setItem((CO?"msf-"+CO.id+"-pins":"msf-pins"),JSON.stringify(PINS));}catch(e){}syncSoon();}
 function renderMonth(){
@@ -2049,9 +2094,15 @@ function renderPins(msg){
   if(msg==null&&pk===PINS_KEY)return;PINS_KEY=pk;
   if(!PRO_ON){host.innerHTML=lockMsg("Save your own spots with GPS and notes, kept with your log. They show on the spot map and in the list with the day's conditions.");return;}
   var mine=PINS.filter(function(p){return (p.mode||"surf")===MODE;});
-  host.innerHTML=(mine.length?'<ul class="pins">'+mine.map(function(p){return "<li><div><b>"+esc(p.name)+"</b><span>"+esc(p.lat+", "+p.lon)+(p.note?" · "+esc(p.note):"")+'</span></div><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(p.lat+","+p.lon)+'">Directions &#8599;</a><button type="button" class="del" data-pin-del="'+esc(p.id)+'">Remove</button></div></li>';}).join("")+"</ul>":'<p class="lockmsg">No spots saved in this mode yet.</p>')
-    +'<form class="pinform" id="pin-form"><div class="wide"><label for="pin-name">Name</label><input id="pin-name" type="text" maxlength="60"></div><div><label for="pin-lat">Latitude</label><input id="pin-lat" type="text" inputmode="decimal" placeholder="28.06812"></div><div><label for="pin-lon">Longitude</label><input id="pin-lon" type="text" inputmode="decimal" placeholder="-80.55431"></div><div class="wide"><label for="pin-note">Note</label><input id="pin-note" type="text" maxlength="200" placeholder="what worked, depth, landmarks"></div>'
-    +'<div class="wide pro-row" style="margin-top:0"><button type="button" class="btn ghost" id="pin-here">Use my location</button><button type="submit" class="btn">Save spot</button></div></form><p class="pro-msg" id="pin-msg" role="status">'+esc(msg||"")+'</p><p class="fine">'+(acctOn()?"These spots are kept with your log, in your account, where only you can see them.":"These spots are saved in this browser only. Log in to keep them on every device.")+'</p>';
+  host.innerHTML=(mine.length?'<ul class="pins">'+mine.map(function(p){return "<li><div><b>"+esc(p.name)+"</b><span>"+esc(p.lat+", "+p.lon)+(p.note?" · "+esc(p.note):"")+'</span></div><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(p.lat+","+p.lon)+'">Directions &#8599;</a><button type="button" class="del" data-pin-edit="'+esc(p.id)+'">Edit</button><button type="button" class="del" data-pin-del="'+esc(p.id)+'">Remove</button></div></li>';}).join("")+"</ul>":'<p class="lockmsg">No spots saved in this mode yet.</p>')
+    +'<form class="pinform" id="pin-form"><div class="wide"><label for="pin-name">Name</label><input id="pin-name" type="text" maxlength="60"></div><div><label for="pin-lat">Latitude</label><input id="pin-lat" type="text" inputmode="text" autocomplete="off" placeholder="28.06812, or paste both"></div><div><label for="pin-lon">Longitude</label><input id="pin-lon" type="text" inputmode="text" autocomplete="off" placeholder="-80.55431"></div><div class="wide"><label for="pin-note">Note</label><input id="pin-note" type="text" maxlength="200" placeholder="what worked, depth, landmarks"></div>'
+    +'<div class="wide pro-row" style="margin-top:0"><button type="button" class="btn ghost" id="pin-here">Use my location</button><button type="submit" class="btn" id="pin-save">Save spot</button><button type="button" class="btn ghost" id="pin-cancel" hidden>Cancel the edit</button></div></form><p class="pro-msg" id="pin-msg" role="status">'+esc(msg||"")+'</p><p class="fine">'+(acctOn()?"These spots are kept with your log, in your account, where only you can see them.":"These spots are saved in this browser only. Log in to keep them on every device.")+'</p>';
+  if(PIN_EDIT){var ep=PINS.filter(function(p){return p.id===PIN_EDIT;})[0];if(ep&&(ep.mode||"surf")===MODE)fillPin(ep);else PIN_EDIT="";}
+}
+/* put a saved spot in the form to change it */
+function fillPin(p){
+  $("#pin-name").value=p.name||"";$("#pin-lat").value=p.lat;$("#pin-lon").value=p.lon;$("#pin-note").value=p.note||"";
+  $("#pin-save").textContent="Save changes";$("#pin-cancel").hidden=false;
 }
 function renderProParts(){renderMonth();renderInsights();renderPins();}
 
@@ -2091,7 +2142,7 @@ function reloadLocal(){
   if(!ACCT)return;var d=ACCT.localGet(CID);
   if(LOG_STATE==="ok")setLog(cleanLog({items:d.catches}),"ok");
   if(BAIT_STATE==="ok")setBaits(cleanBaits({items:d.baits}),"ok");
-  PINS=d.pins.filter(function(p){return p&&p.id&&isFinite(p.lat)&&isFinite(p.lon);});PINS_KEY="";renderPins();
+  PINS=d.pins.filter(function(p){return p&&p.id&&isFinite(p.lat)&&isFinite(p.lon);});fixPins();PINS_KEY="";renderPins();
 }
 function initAcct(){
   renderAcct();$("#lg-share").checked=false;
