@@ -994,6 +994,7 @@ button,input,select{font:inherit;color:inherit}
       <p><b>Photos.</b> Logged in, you can add a photo of a catch (it goes with the catch in the local report) or of a spot (it shows on the spot's card). Each one is checked automatically by Claude, an AI made by Anthropic, before anyone sees it; nudity, anything offensive and anything that isn't fishing or the coast is turned down and never kept. The photo is redrawn on your phone first, so the location and camera details stored in the file are gone. If one slips through, tap it and use Report this photo: two reports hide it until it's looked at. Up to 10 photos a day.</p>
       <p><b>Catch report and local reports.</b> These are read from the local fishing reports by hand and written up in short, with a link to each one. Every entry carries its date, and old ones drop off. A place is only as exact as the report makes it. Catches that anglers log on this site while logged in show there too, as a local catch unless the angler shares the spot.</p>
       <p><b>Pro and accounts.</b> Pro is a year pass that lives on your account: one payment or a code, then a year on every device where you log in. A code works only while you are logged in. Logins run on Supabase, which keeps your email and password only to log you in and remember your Pro. You can delete your account from the Pro card. Payments are handled by Stripe; this site never sees your card.</p>
+      <p><b>Terms, refunds and privacy.</b> Pro is one payment of $20 for a year, and you get the full $20 back if you ask within 7 days of buying. The terms, the refund policy and what this site keeps about you are on <a href="terms.html">one page</a>. Questions: <a href="mailto:floridaanglerguide@gmail.com">floridaanglerguide@gmail.com</a>.</p>
       <p><b>Visit counts.</b> The site counts how many times it is opened, and in which mode, with GoatCounter. It uses no cookies and does not record who you are.</p>
       <p><b>Your log.</b> Without an account, your catches are saved in this browser only, and clearing this site's data erases them. Logged in, your catches, baits and saved spots are also kept in your account, where only you can read them, so they show on every device where you log in. Catches you log while logged in go into the county's catch report with the fish, the count, the bait and the day. Nothing on them says who you are, notes and times are never shared, and the spot shows only when you tick Show the spot.</p>
       <p><b>Not official.</b> This is a hobby site, not a forecast service, and it is not connected to NOAA, the National Weather Service or the FWC. Forecasts miss. Check the beach flags and the sky yourself, and read the current rules at MyFWC.com before you keep a fish.</p>
@@ -1041,6 +1042,8 @@ button,input,select{font:inherit;color:inherit}
 .pro-list{margin:8px 0 12px 18px;font-size:13.5px;list-style:disc}
 .pro-list li{margin:3px 0}
 .pro-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+#pro-buy{margin-bottom:14px}
+#pro-buy a.btn{text-decoration:none}
 .pro-row input{flex:1 1 180px;min-width:0;padding:9px 10px;border:1px solid var(--rule);border-radius:3px;background:var(--surface);color:var(--ink);font:inherit;text-transform:uppercase}
 .pro-msg{font-size:13px;margin-top:8px;min-height:1.2em}
 .acct-form{display:grid;gap:8px;margin-top:10px;max-width:520px}
@@ -2018,15 +2021,22 @@ function sha256hex(t){
   return window.crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2);}).join("");});
 }
 function lockMsg(what){return '<p class="lockmsg">'+esc(what)+' <a href="#reports" data-go="reports:pro-card">Unlock Pro</a></p>';}
+/* the Pro card's buy part: the button for whoever is logged in (pro.js builds it), or what to do first */
+function proBuyHtml(){
+  var A=PRO.account||null,b=PRO.buyHtml?PRO.buyHtml(A&&A.user?A.user():null):"";
+  return b||'<p class="lockmsg"><b>Pro opens soon.</b> If you have an unlock code, use it on your account below.</p>';
+}
+/* after a login, a code or a payment: redraw what depends on Pro when it has changed */
+function proSync(m){var on=PRO.on();if(on!==PRO_ON){PRO_ON=on;MONTH_KEY="";PINS_KEY="";renderProCard(m||"");renderProParts();layoutView();}}
 function renderProCard(msg){
   /* Pro lives on the account (account.js): the card shows the features, the payment link and the account box.
      Nothing is unlocked or locked per device, and a code needs a login. */
   var A=PRO.account||null,h="";
   h=(PRO_ON?"":'<ul class="pro-list"><li><b>Live radar.</b> The last hour of Weather Service radar, looping over the Florida county map, so you can see where storms are and which way they are heading.</li><li><b>The month ahead.</b> The best days and times for the next 30 days, in every mode.</li><li><b>What your log says.</b> Your best bait, spot, moon and tide for each fish.</li><li><b>Your own spots.</b> Save private spots with GPS and notes, kept with your log.</li></ul>'
-      +(PRO.pay?'<div class="pro-row"><a class="btn" href="'+esc(PRO.pay)+'">Get a Pro year pass, '+esc(PRO.price)+' &#8599;</a></div><p class="fine">One payment through Stripe, not a subscription. You get an unlock code as soon as you pay. Use it on your account.</p>':'<p class="lockmsg"><b>Pro opens soon.</b> If you have an unlock code, use it on your account below.</p>'))
+      +'<div id="pro-buy">'+proBuyHtml()+'</div>')
     +'<div id="acct-box"></div>';
   $("#pro-body").innerHTML=h;
-  if(A)A.box($("#acct-box"),function(m){var on=PRO.on();if(on!==PRO_ON){PRO_ON=on;MONTH_KEY="";PINS_KEY="";renderProCard(m||"");renderProParts();layoutView();}},"",msg);
+  if(A)A.box($("#acct-box"),proSync,"",msg);
   else $("#acct-box").innerHTML='<p class="lockmsg">Logins are not available right now.</p>';
 }
 function initPro(){
@@ -2034,6 +2044,9 @@ function initPro(){
   fixPins();
   if(PRO.price&&$("#pro-price"))$("#pro-price").textContent=PRO.price;
   renderProCard("");
+  /* logging in or out: the Buy button follows the account. Back from Stripe: account.js says when the year is on. */
+  if(PRO.account&&PRO.account.on)PRO.account.on(function(){var b=$("#pro-buy");if(b)b.innerHTML=proBuyHtml();});
+  window.addEventListener("msf-pro",function(){proSync("");});
   $("#month-body").addEventListener("click",function(e){var b=e.target.closest("button[data-k]");if(!b)return;MONTH_SEL=b.getAttribute("data-k");MONTH_KEY="";renderMonth();});
   $("#pins-body").addEventListener("submit",function(e){
     e.preventDefault();var n=$("#pin-name").value.trim(),c=readPair($("#pin-lat").value,$("#pin-lon").value),msg=$("#pin-msg");

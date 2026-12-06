@@ -2,7 +2,8 @@
    angler's log kept with the account, and photos (see the end of this file).
    Logins run on Supabase (supabase.com). The browser keeps the login session and its copy of the log; the email,
    password, Pro end date and the account's copy of the log live in Supabase. Codes are checked on Supabase's side (redeem_code), so each
-   friend code can open one account only. Loaded after pro.js by index.html and florida.html. */
+   friend code can open one account only. A Pro year bought through Stripe reaches the account through the Supabase Edge Function
+   stripe-webhook; the end of this file greets buyers coming back. Loaded after pro.js by index.html and florida.html. */
 (function(){
   "use strict";
   var A=window.MSF_ACCT={
@@ -428,4 +429,38 @@
     var o0=lsGet(K_OWNER);if(!o0)lsSet(K_OWNER,A.user().id);
     setTimeout(function(){A.flush();},1500);
   }
+
+  /* ---- back from Stripe: the payment link sends buyers to florida.html?paid=1. The year reaches the account through the
+     Supabase Edge Function stripe-webhook, usually within seconds: say so until it shows, then say when Pro is on. ---- */
+  (function(){
+    if(!A.ready||!/[?&]paid=1(?:&|$)/.test(location.search))return;
+    try{var q=location.search.replace(/([?&])paid=1(&|$)/,function(x,a,b){return b?a:"";});if(q==="?")q="";history.replaceState(null,"",location.pathname+q+location.hash);}catch(e){}
+    var before=A.proUntil(),t0=Date.now(),tries=0,bar=null;
+    function show(h,end){
+      if(!document.body){document.addEventListener("DOMContentLoaded",function(){show(h,end);});return;}
+      if(!bar){
+        bar=document.createElement("div");bar.id="paid-note";bar.setAttribute("role","status");
+        bar.style.cssText="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:1002;width:max-content;max-width:min(560px,92vw);display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:6px;background:var(--ink,#0D2B3E);color:var(--bg,#FFFFFF);font-size:14px;line-height:1.4;box-shadow:0 6px 24px rgba(0,0,0,.28)";
+        document.body.appendChild(bar);
+      }
+      bar.innerHTML='<p style="margin:0">'+h+"</p>"+(end?'<button type="button" aria-label="Close" style="flex:none;background:none;border:0;color:inherit;font:inherit;font-size:20px;line-height:1;cursor:pointer;padding:0 2px">&times;</button>':"");
+      var x=bar.querySelector("button");if(x)x.addEventListener("click",function(){if(bar){bar.parentNode.removeChild(bar);bar=null;}});
+    }
+    function mail(){return P&&P.contact?'<a style="color:inherit" href="mailto:'+esc(P.contact)+'">'+esc(P.contact)+"</a>":'the address on the <a style="color:inherit" href="terms.html#contact">terms page</a>';}
+    function tick(){
+      if(!A.user()){show("<b>Payment received.</b> Log in with the account you bought Pro for, and Pro will be there.",true);return;}
+      A.refresh().then(function(){
+        var pu=A.proUntil();
+        if(pu>Math.max(before,t0)+DAY){
+          show("<b>Pro is on</b> until "+esc(P?P.fmt(pu):new Date(pu).toDateString())+", on every device where you log in. Thanks for buying!",true);
+          try{window.dispatchEvent(new Event("msf-pro"));}catch(e){}
+          return;
+        }
+        if(++tries>=30){show("<b>Your payment went through</b>, but Pro hasn't reached your account yet. Reload this page in a few minutes. If it isn't on 15 minutes after you paid, email "+mail()+" with the email on your Stripe receipt.",true);return;}
+        setTimeout(tick,3000);
+      });
+    }
+    show("<b>Payment received.</b> Turning on Pro for your account&hellip;",false);
+    setTimeout(tick,1200);
+  })();
 })();

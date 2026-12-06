@@ -63,6 +63,7 @@ select{width:100%;padding:9px 10px;font:inherit;color:var(--ink);background:var(
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .rkey{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink2);margin:8px 0 0}
 .rkey span{display:inline-block;height:8px;flex:1;max-width:200px;border-radius:2px;background:linear-gradient(90deg,#04e9e7,#019ff4,#02fd02,#01c501,#fdf802,#fd9500,#fd0000,#bc0000,#f800fd)}
+.foot{display:flex;flex-wrap:wrap;gap:6px 20px;margin:20px 2px 6px;font-size:13px;color:var(--ink2)}
 </style>
 </head>
 <body>
@@ -92,6 +93,7 @@ select{width:100%;padding:9px 10px;font:inherit;color:var(--ink);background:var(
       <p class="fine">Counties are being added region by region, each with its own spots, tides, fish, bait and rigs, checked the way Brevard's were. A county with no fishing spot worth noting will show grey with hash marks.</p>
     </section>
   </div>
+  <footer class="foot"><a href="terms.html">Terms, refunds and privacy</a><a href="mailto:floridaanglerguide@gmail.com">Questions: floridaanglerguide@gmail.com</a></footer>
 </main>
 <script src="florida.js"></script>
 <script src="pro.js"></script>
@@ -172,10 +174,9 @@ select{width:100%;padding:9px 10px;font:inherit;color:var(--ink);background:var(
     function mark(){if(proOn()){btn.removeAttribute("aria-expanded");btn.setAttribute("aria-pressed",String(on));}else{btn.removeAttribute("aria-pressed");btn.setAttribute("aria-expanded",String(!lock.hidden));}}
     function buyHtml(){
       if(!PRO)return '<p class="lockmsg">Pro is not available right now.</p>';
-      var ended=PRO.ended();
-      return (ended?'<p class="lockmsg"><b>Your account\'s Pro year ended on '+esc(PRO.fmt(ended))+'.</b> A new year pass comes with a new code.</p>':"")
-        +(PRO.pay?'<div class="pro-row"><a class="btn" href="'+esc(PRO.pay)+'">Get a Pro year pass, '+esc(PRO.price)+' &#8599;</a></div><p class="fine">One payment through Stripe, not a subscription. Pro also adds the month ahead, your log\'s patterns and your own spots on the county pages.</p>'
-          :'<p class="lockmsg"><b>Pro opens soon.</b> Sign-ups are not open yet. If you have an unlock code, enter it here.</p>');
+      var ended=PRO.ended(),A0=PRO.account,b=PRO.buyHtml?PRO.buyHtml(A0&&A0.user?A0.user():null,"Pro also adds the month ahead, your log's patterns and your own spots on the county pages."):"";
+      return (ended?'<p class="lockmsg"><b>Your account\'s Pro year ended on '+esc(PRO.fmt(ended))+'.</b> A new year pass adds another year from the day you pay.</p>':"")
+        +(b||'<p class="lockmsg"><b>Pro opens soon.</b> Sign-ups are not open yet. If you have an unlock code, enter it here.</p>');
     }
     btn.addEventListener("click",function(){
       if(proOn()){lock.hidden=true;set(!on);mark();return;}
@@ -192,6 +193,9 @@ select{width:100%;padding:9px 10px;font:inherit;color:var(--ink);background:var(
       /* the radar button, when Pro is off: open the box with the radar note and the account, or close it */
       btn.addEventListener("click",function(e){if(proOn())return;e.stopImmediatePropagation();if(lock.hidden||document.getElementById("radar-why").hidden)openBox(true);else lock.hidden=true;mark();},true);
       abtn.addEventListener("click",function(){if(!lock.hidden&&document.getElementById("radar-why").hidden){lock.hidden=true;mark();return;}openBox(false);mark();});
+      /* logging in or out: the Buy button follows the account. Back from Stripe: account.js says when the year is on. */
+      if(A.on)A.on(function(){label();if(!lock.hidden&&!proOn())buy.innerHTML=buyHtml();mark();});
+      window.addEventListener("msf-pro",function(){label();if(proOn())buy.innerHTML="";mark();});
       label();
       if(A.recovery)openBox(false);
       if(A.user())A.refresh().then(function(){label();if(proOn()&&localStorage.getItem("msf-radar")==="1")set(true);mark();});
