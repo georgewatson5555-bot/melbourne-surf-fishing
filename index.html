@@ -2535,7 +2535,8 @@ function shutRanges(t){
 function keepText(sp,k){
   var a=ymd(k),v=a[1]*100+a[2];
   /* the county's own rule for this fish (its FWC region), when its pack gives one */
-  if(sp.keepOwn&&sp.id!=="redsnapper"&&sp.id!=="gag"){
+  /* the built-in red snapper and gag texts are Atlantic rules; a Gulf county (keepAll) uses its own for every fish */
+  if(sp.keepOwn&&((CO&&CO.keepAll)||(sp.id!=="redsnapper"&&sp.id!=="gag"))){
     if(/^\s*(release|catch and release)/i.test(sp.keep))return {open:false,t:sp.keep};
     var shut=shutRanges(sp.keep).some(function(r){return r[0]<=r[1]?v>=r[0]&&v<=r[1]:v>=r[0]||v<=r[1];});
     return {open:!shut,t:sp.keep};
