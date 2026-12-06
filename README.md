@@ -21,10 +21,6 @@ It is a hobby site. It is not an official forecast and is not connected to NOAA,
 | `tides.js` | Every high and low tide for Canova Beach (NOAA station 8721804) through 2031-12-31. Rebuild it before then. |
 | `live.js` | Builds the live conditions in the visitor's browser. See below. |
 | `curated.json` | Hand-written summaries of local fishing reports, plus the catch report. `updatedAt` is when the reports were last read. |
-| `account.js` | Accounts: sign-in, copying the log to the account, the local report and Pro codes. See Accounts below. |
-| `pro.js` | Pro's price and payment link. |
-| `account.html` | Sign in, make an account, turn on Pro, and see or take back catches in the local report. |
-| `admin.html` | The owner's page for Pro codes and the local reports. Not linked from the site. |
 | `manifest.webmanifest` and the `.png` and `.svg` icons | Let a phone add the site to its home screen, and give browser tabs and shared links a picture. |
 
 ## Where the numbers come from
@@ -40,7 +36,7 @@ The buoy off Cape Canaveral is not used, because its data cannot be read from a 
 
 ## Catch logs
 
-A visitor's catches and baits are saved in their own browser (`localStorage` keys `msf-catches` and `msf-baits`, with the county's name in the key for counties other than Brevard). Without an account nothing is sent to any server, and the Catches tab has a tool that turns a log into a code, so it can be backed up or moved to another device. With an account the log is also kept in the account; see Accounts below.
+A visitor's catches and baits are saved in their own browser (`localStorage` keys `msf-catches` and `msf-baits`). Nothing is sent to any server. The Catches tab has a tool that turns a log into a code, so it can be backed up or moved to another device.
 
 ## Updating the reports
 
@@ -74,14 +70,11 @@ Every live county has four modes: Surf, Inshore, Offshore and Fresh. Species, ri
 
 The site opens on `florida.html`: `index.html` sends any visit with no `?county=` in the address to the map (add `?stay=1` to stop that when testing). Brevard is `./?county=brevard`. The map has a Live radar button, part of Pro, that loops the last hour of the Weather Service's national radar mosaic (a WMS picture from opengeo.ncep.noaa.gov) over the counties. The map is a plain longitude and latitude grid (`x = 77.859674·lon + 6827.231885`, `y = 2732.611302 − 88.017231·lat`), which is why the picture lines up.
 
-## Accounts
+## Pro and accounts
 
-Anglers can make a free account on `account.html`. Sign-in is Firebase Authentication (email and password) and their things are kept in Cloud Firestore, both in the Firebase project `space-coast-bite` on the free plan. `account.js` talks to both over plain HTTPS, with no Firebase SDK, and is shared by every page. Who can read or change what is set by the database's security rules, published in the Firebase console under Firestore Database, Rules; they are not kept in this public folder because they name the owner's email.
+Pro is a year pass that lives on a person's account: one payment or a code, then 365 days on every device where they log in. It covers the live radar on the map, the month ahead, log insights and saved spots. Nothing is unlocked or locked per device, and a code can only be used while logged in: someone who enters a code while logged out is asked to create an account or log in first, and the code is used as soon as they are in.
 
-- **The log follows the angler.** The log, baits and saved spots stay in the browser as before, and when signed in they are also copied to `users/{uid}/logs/{county}`, which only that account can read. Each change carries a time, and deletions are remembered, so two phones end up the same. Signing out takes the log off that device; it stays in the account.
-- **The local report.** A catch logged while signed in goes into the county's catch report (`catches/{id}`): county, kind of fishing, fish, how many, bait and day. It carries no name, email or account. The spot is added only when the angler ticks Show the spot for that catch, and the box starts unticked every time. Notes and times are never shared. Which report catches are whose is kept in `users/{uid}/own/{id}`, so only the angler can change or remove theirs. Without a spot, the report shows the catch as "a local catch".
-- **Admin.** `admin.html` is the owner's page (not linked from the site): make one-use Pro codes, send the next code to a buyer, see which codes are sent and used, take one back for a refund, and remove spam from the local reports. The rules only let the owner's email, once confirmed, see codes.
-
-## Pro
-
-Pro is a year pass: $20, paid once. The buyer gets a one-use code by email (sent from `admin.html`), enters it while signed in, and Pro is on for 365 days on every phone or computer where they sign in. Each code used on an account adds a year. It covers the live radar on the map, the month ahead, log insights and saved spots. `pro.js` holds the price and the Stripe payment link (`pay`, empty until there is one; the Get Pro buttons appear when it is set).
+- `pro.js` holds the price and the Stripe payment link (`pay`, empty until there is one; the "Get Pro" buttons appear when it is set). It clears the old per-device keys (`msf-pro`, `msf-pro-until`).
+- `account.js` runs the logins (email and password) on Supabase, project `spacecoastbite` (`https://qseitwxgquhtkpmordzo.supabase.co`), with its publishable key, which is meant to be in web pages. It keeps the login session in `msf-acct` and the account's last known Pro end in `msf-acct-pro`. The account box (log in, create account, forgot password, a code, log out, delete my account) is drawn by `MSF_ACCT.box` in the Pro card and in the map's Pro box.
+- On Supabase: `profiles` (one per account, `pro_until`, readable only by its owner), `codes` (SHA-256 fingerprints of `scb1:` plus each code, with `days`, `max_uses` and `uses`; not readable through the API), `redemptions`, and the functions `redeem_code(p_code)` and `delete_my_account()`. Friend codes have `max_uses` 1, so each works for one account. To add or switch off a code, change the `codes` table in Supabase's table editor.
+- Email confirmation is off, so a new account works at once. Password resets send an email from Supabase and land on `florida.html`, which asks for the new password.

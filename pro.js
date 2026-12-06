@@ -1,23 +1,21 @@
-/* Pro: a year pass that belongs to the angler's account, so it works on every phone and computer they sign in on.
-   Each code is used once, on one account, and adds a year. The codes and the account live in account.js; this file holds the price and the payment link.
-   Set pay to the Stripe payment link once it exists, and the Get Pro buttons appear. */
+/* Pro settings, shared by index.html (the county pages) and florida.html (the map).
+   Pro is a year pass that lives on a person's account (see account.js): one payment or a code, then 365 days
+   on every device where they log in. A code can only be used while logged in. Nothing is unlocked or locked
+   per device any more, and the pages hold no codes or code fingerprints: the codes are checked by Supabase. */
 (function(){
-  var A=window.MSF_ACCT||null,FMT=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",month:"short",day:"numeric",year:"numeric"});
-  var P=window.MSF_PRO={price:"$20 for a year",days:365,pay:"",
-    until:function(){return A?A.proUntil():0;},
-    on:function(){return P.until()>Date.now();},
-    ended:function(){var u=P.until();return u&&u<=Date.now()?u:0;},
-    user:function(){return A?A.user():null;},
-    fmt:function(ms){return FMT.format(new Date(ms));},
-    refresh:function(){return A?A.loadPro():Promise.resolve(0);},
-    activate:function(code){return A?A.activate(code):Promise.reject(new Error("no accounts"));},
-    listen:function(cb){if(A)A.on(cb);},
-    /* words for a failed activation */
-    why:function(e){
-      var c=e&&e.code;
-      if(c==="ALREADY_YOURS")return "That code is already on your account.";
-      if(c==="BAD_CODE")return "That code did not work. Check it for typing mistakes. Each code works once.";
-      if(c==="SIGNED_OUT")return "Sign in first, then enter the code.";
-      return A?A.message(e):"That did not go through. Try again.";
-    }};
+  var P=window.MSF_PRO={
+    price:"$20 for a year",
+    days:365,
+    /* The Stripe payment link for the year pass. Empty until George makes one; then the "Get Pro" buttons appear. */
+    pay:""
+  };
+  var FMT=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",month:"short",day:"numeric",year:"numeric"});
+  P.fmt=function(ms){return FMT.format(new Date(ms));};
+  /* account.js replaces these with the account's Pro; without it, Pro is off */
+  P.until=function(){return 0;};
+  P.on=function(){return P.until()>Date.now();};
+  P.ended=function(){return 0;};
+  P.unlock=function(){return Promise.reject(new Error("Log in first, then enter the code."));};
+  /* passes that were opened on a device before accounts (2026-12-05 to 12-06) are cleared */
+  try{window.localStorage.removeItem("msf-pro");window.localStorage.removeItem("msf-pro-until");}catch(e){}
 })();
