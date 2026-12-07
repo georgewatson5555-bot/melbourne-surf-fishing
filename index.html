@@ -321,7 +321,8 @@ button,input,select{font:inherit;color:inherit}
 .map .good{fill:var(--good)}.map .fair{fill:var(--fair)}.map .slow{fill:var(--slow)}.map .poor{fill:var(--poor)}
 .map .ring{stroke:var(--surface);stroke-width:2}
 .spot{scroll-margin-top:8px}
-.spot header{display:flex;align-items:flex-start;gap:10px;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid var(--rule)}
+.spot header{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid var(--rule)}
+.spot header>div{flex:1 1 140px}
 .spot .n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--on-status)}
 .spot .n.good{background:var(--good)}.spot .n.fair{background:var(--fair)}.spot .n.slow{background:var(--slow)}.spot .n.poor{background:var(--poor)}
 .spot .n.pin,.mapord .n.pin{background:var(--accent);color:#fff}
@@ -1733,7 +1734,7 @@ function planOffshore(k,now){
   CACHE.set(ck,plan);return plan;
 }
 
-function fishLc(n){return String(n).toLowerCase().replace(/\bspanish\b/g,"Spanish");}
+function fishLc(n){return String(n).toLowerCase().replace(/\b(spanish|suwannee|choctaw|mayan)\b/g,function(w){return w.charAt(0).toUpperCase()+w.slice(1);});}
 function midOf(plan){var w=plan.best.windows[0],s=plan.sun;return w?Math.round((w.a+w.b)/2/(10*MIN))*10*MIN:s.rise+HOUR;}
 function commonFactors(plan,out){
   var inSeason=plan.species.filter(function(x){return x.p>=.45;}).slice(0,3).map(function(x){return fishLc(x.sp.name);});

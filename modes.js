@@ -1,5 +1,5 @@
 /* Inshore, offshore and freshwater content for Brevard Surf Fishing. The page reads window.MSF_MODES; surf mode keeps its own data in index.html.
-   Rules were checked against FWC and NOAA Fisheries on 2026-12-05. Update them, and the "checked" dates in index.html, when they change. */
+   Rules were checked against FWC and NOAA Fisheries on 2026-12-05; the regional fish (opt: true) on 2026-12-06. Update them, and the "checked" dates in index.html, when they change. */
 window.MSF_MODES = {
   inshore: {
     title: "Brevard Inshore Fishing",
@@ -10,12 +10,12 @@ window.MSF_MODES = {
     spotWord: "Spot details",
     /* typical lagoon water temperature by month, F */
     climo: [63, 64, 69, 75, 80, 84, 86, 86, 84, 79, 71, 66],
-    base: { redfish: 1, trout: .9, snook: .8, blackdrum: .8, sheepshead: .7, flounder: .6, mangrove: .6, tarpon: .5, jack: .7, pompano: .5 },
+    base: { redfish: 1, trout: .9, snook: .8, blackdrum: .8, sheepshead: .7, flounder: .6, mangrove: .6, tarpon: .5, jack: .7, pompano: .5, bonefish: .7, permit: .6 },
     bottom: {
-      inlet: { label: "inlet water on every tide", aff: { snook: 1, redfish: .9, sheepshead: 1, blackdrum: .9, flounder: 1, mangrove: .9, tarpon: .8, jack: 1, pompano: 1, trout: .5 } },
-      bridge: { label: "bridge pilings and causeway shoreline", aff: { snook: 1, sheepshead: 1, blackdrum: 1, redfish: .8, trout: .7, mangrove: .9, jack: .8, flounder: .6, tarpon: .6, pompano: .6 } },
-      flats: { label: "grass flats and shorelines", aff: { redfish: 1, trout: 1, blackdrum: .8, snook: .7, jack: .7, flounder: .5, sheepshead: .4, mangrove: .4, tarpon: .4, pompano: .3 } },
-      island: { label: "spoil islands and channel drop-offs", aff: { trout: 1, redfish: .9, snook: .8, flounder: .8, jack: .8, mangrove: .7, blackdrum: .6, sheepshead: .5, tarpon: .5, pompano: .4 } }
+      inlet: { label: "inlet water on every tide", aff: { snook: 1, redfish: .9, sheepshead: 1, blackdrum: .9, flounder: 1, mangrove: .9, tarpon: .8, jack: 1, pompano: 1, trout: .5, bonefish: .3, permit: .7 } },
+      bridge: { label: "bridge pilings and causeway shoreline", aff: { snook: 1, sheepshead: 1, blackdrum: 1, redfish: .8, trout: .7, mangrove: .9, jack: .8, flounder: .6, tarpon: .6, pompano: .6, bonefish: .2, permit: .6 } },
+      flats: { label: "grass flats and shorelines", aff: { redfish: 1, trout: 1, blackdrum: .8, snook: .7, jack: .7, flounder: .5, sheepshead: .4, mangrove: .4, tarpon: .4, pompano: .3, bonefish: 1, permit: .9 } },
+      island: { label: "spoil islands and channel drop-offs", aff: { trout: 1, redfish: .9, snook: .8, flounder: .8, jack: .8, mangrove: .7, blackdrum: .6, sheepshead: .5, tarpon: .5, pompano: .4, bonefish: .5, permit: .6 } }
     },
     spots: [
       { n: 1, id: "mosquito", name: "Mosquito Lagoon", short: "Mosquito Lagoon", town: "Canaveral National Seashore", bottom: "flats", tide: "none", exposed: true, how: "boat or kayak",
@@ -99,7 +99,14 @@ window.MSF_MODES = {
         cast: "Wherever bait is busting: the inlet, the causeways and the open lagoon.", keep: "No size or bag limit." },
       { id: "pompano", name: "Pompano", role: "bottom", months: [.9, .9, .9, .8, .5, .2, .1, .1, .2, .5, .8, 1], temp: [60, 65, 76, 82], dirty: .5, rough: 1, flat: 1, rig: "jighead",
         bait: "A small pompano jig bounced on the bottom, tipped with shrimp or a strip of Fishbites.", baitShort: "a pompano jig",
-        cast: "The inlet and the west Wabasso bridge on a moving tide, especially after cold fronts.", keep: "11 in. to the fork, 6 a day." }
+        cast: "The inlet and the west Wabasso bridge on a moving tide, especially after cold fronts.", keep: "11 in. to the fork, 6 a day." },
+      { id: "bonefish", name: "Bonefish", opt: true, role: "bottom", months: [.6, .6, .8, 1, 1, .9, .8, .8, .9, 1, .9, .7], temp: [68, 72, 86, 90], dirty: .3, rough: .6, flat: 1, rig: "jighead",
+        bait: "A live shrimp on a light jighead or a small skimmer jig, cast well ahead of a tailing or mudding fish.", baitShort: "a live shrimp",
+        cast: "Shallow flats on the rising tide, ocean side and bay side. Look for tails and muds, and wade or pole quietly. Cold fronts push them off the flats.", keep: "Catch and release only." },
+      { id: "permit", name: "Permit", opt: true, role: "bottom", months: [.5, .6, .9, 1, 1, .9, .8, .7, .7, .6, .5, .5], temp: [68, 72, 88, 92], dirty: .4, rough: .8, flat: 1, rig: "fishfinder",
+        bait: "A live crab on a 1/0 to 3/0 hook, or a crab fly or a small bucktail jig.", baitShort: "a live crab",
+        cast: "Flat edges, channels and wrecks. They follow rays and tail on the flats in clear water, and gather on wrecks to spawn in spring.",
+        keep: "11 to 22 in. to the fork, 2 a day, and one of them may be longer. South of Cape Florida and Cape Sable (the Special Permit Zone): 22 in. at least, 1 a day and 2 a boat, no harvest Apr 1 to Jul 31." }
     ]
   },
 
@@ -110,11 +117,11 @@ window.MSF_MODES = {
     mapTitle: "How far out",
     mapSub: "distance from the inlet, not to scale",
     spotWord: "Spot details",
-    base: { king: 1, mackerel: .8, cobia: .5, tripletail: .5, mahi: .7, sailfish: .6, wahoo: .5, blackfin: .6, redsnapper: .8, trigger: .7, gag: .6, amberjack: .6 },
+    base: { king: 1, mackerel: .8, cobia: .5, tripletail: .5, mahi: .7, sailfish: .6, wahoo: .5, blackfin: .6, redsnapper: .8, trigger: .7, gag: .6, amberjack: .6, yellowtail: .9, mutton: .8, redgrouper: .8 },
     bottom: {
-      near: { label: "nearshore, 20 to 60 ft", aff: { king: 1, mackerel: 1, cobia: 1, tripletail: 1, mahi: .2, sailfish: .5, wahoo: .1, blackfin: .2, redsnapper: .2, trigger: .2, gag: .2, amberjack: .3 } },
-      reef: { label: "reefs and ledges, 60 to 130 ft", aff: { king: .9, mackerel: .3, cobia: .7, tripletail: .2, mahi: .4, sailfish: .6, wahoo: .4, blackfin: .5, redsnapper: 1, trigger: 1, gag: 1, amberjack: 1 } },
-      stream: { label: "the Gulf Stream edge", aff: { king: .5, mackerel: 0, cobia: .2, tripletail: .3, mahi: 1, sailfish: 1, wahoo: 1, blackfin: 1, redsnapper: .2, trigger: .2, gag: .3, amberjack: .5 } }
+      near: { label: "nearshore, 20 to 60 ft", aff: { king: 1, mackerel: 1, cobia: 1, tripletail: 1, mahi: .2, sailfish: .5, wahoo: .1, blackfin: .2, redsnapper: .2, trigger: .2, gag: .2, amberjack: .3, yellowtail: .4, mutton: .6, redgrouper: .4 } },
+      reef: { label: "reefs and ledges, 60 to 130 ft", aff: { king: .9, mackerel: .3, cobia: .7, tripletail: .2, mahi: .4, sailfish: .6, wahoo: .4, blackfin: .5, redsnapper: 1, trigger: 1, gag: 1, amberjack: 1, yellowtail: 1, mutton: 1, redgrouper: 1 } },
+      stream: { label: "the Gulf Stream edge", aff: { king: .5, mackerel: 0, cobia: .2, tripletail: .3, mahi: 1, sailfish: 1, wahoo: 1, blackfin: 1, redsnapper: .2, trigger: .2, gag: .3, amberjack: .5, yellowtail: .3, mutton: .3, redgrouper: .3 } }
     },
     spots: [
       { n: 1, id: "canav-near", name: "Port Canaveral nearshore", short: "Canaveral nearshore", town: "Out of Port Canaveral", bottom: "near", inlet: "canaveral", miles: "1 to 10 miles", depth: "20 to 60 ft", nm: 5,
@@ -184,7 +191,16 @@ window.MSF_MODES = {
         cast: "Ledges and rock in 80 ft and deeper.", keep: "24 in. total length, 1 a day, and 2 gag or black grouper a boat." },
       { id: "amberjack", name: "Greater amberjack", role: "pred", months: [.8, .8, .8, .7, .7, .7, .7, .7, .8, .8, .8, .8], temp: [62, 66, 84, 88], dirty: .9, rough: 1, flat: 1, rig: "vjig",
         bait: "Vertical jigs, or a big live bait dropped to the wreck.", baitShort: "a vertical jig",
-        cast: "Wrecks and high-relief reefs in 80 ft and deeper.", keep: "28 in. to the fork, 1 a day. Closed in April." }
+        cast: "Wrecks and high-relief reefs in 80 ft and deeper.", keep: "28 in. to the fork, 1 a day. Closed in April." },
+      { id: "yellowtail", name: "Yellowtail snapper", opt: true, role: "bottom", months: [.8, .8, .8, .9, 1, 1, 1, 1, .9, .9, .8, .8], temp: [68, 72, 86, 90], dirty: .5, rough: .8, flat: 1, rig: "snapper",
+        bait: "Chum hard, then drift a small piece of ballyhoo, squid or a silverside back in the slick on light line and a small hook.", baitShort: "a bait drifted in chum",
+        cast: "Reef edges in 40 to 120 ft. Anchor up-current, chum, and let the fish rise into the slick.", keep: "12 in. total length, 10 a day within the 10-snapper limit." },
+      { id: "mutton", name: "Mutton snapper", opt: true, role: "bottom", months: [.7, .7, .8, .9, 1, 1, .9, .8, .8, .8, .7, .7], temp: [66, 70, 86, 90], dirty: .6, rough: .9, flat: 1, rig: "snapper",
+        bait: "A whole or half ballyhoo, a live pilchard or a big chunk of cut bait on the bottom, on a long fluorocarbon leader.", baitShort: "a ballyhoo or live pilchard",
+        cast: "Reefs, wrecks and sand patches beside structure, and the deep channels and flat edges. They gather to spawn in late spring.", keep: "18 in. total length, 5 a day within the 10-snapper limit." },
+      { id: "redgrouper", name: "Red grouper", opt: true, role: "bottom", months: [.8, .7, .7, .8, .8, .8, .8, .8, .9, .9, .9, .8], temp: [58, 62, 82, 86], dirty: .9, rough: 1, flat: 1, rig: "snapper",
+        bait: "Cut bait, squid or a live pinfish on heavy tackle; pull the fish away from the bottom fast.", baitShort: "cut bait or a live pinfish",
+        cast: "Hard bottom, ledges and potholes in 60 to 150 ft off the Gulf coast.", keep: "20 in. total length, 2 a day within the 4-grouper limit. State waters are open all year; past 20 fathoms, federal waters shut Feb 1 to Mar 31." }
     ]
   },
 
@@ -198,12 +214,12 @@ window.MSF_MODES = {
     spotWord: "Spot details",
     /* typical lake water temperature by month, F */
     climo: [62, 64, 69, 75, 80, 84, 86, 86, 84, 78, 70, 64],
-    base: { bass: 1, crappie: .9, bluegill: .8, redear: .7, catfish: .7, sunshine: .5, shad: .5, peacock: .9, mayan: .7 },
+    base: { bass: 1, crappie: .9, bluegill: .8, redear: .7, catfish: .7, sunshine: .5, shad: .5, peacock: .9, mayan: .7, suwannee: .6, shoal: .6, spotted: .7, redbreast: .8 },
     bottom: {
-      lake: { label: "open lake with grass and pads", aff: { bass: 1, crappie: 1, bluegill: .9, redear: .9, catfish: .7, sunshine: .4, shad: .1, peacock: .6, mayan: .6 } },
-      river: { label: "river channel, bends and creek mouths", aff: { bass: .9, crappie: .7, bluegill: .8, redear: .6, catfish: 1, sunshine: 1, shad: 1, peacock: .5, mayan: .6 } },
-      marsh: { label: "flooded marsh and reservoir", aff: { bass: 1, crappie: .8, bluegill: .9, redear: .8, catfish: .6, sunshine: .2, shad: 0, peacock: .3, mayan: .7 } },
-      canal: { label: "canal, pond or spillway", aff: { bass: .9, crappie: .4, bluegill: .8, redear: .6, catfish: .9, sunshine: .3, shad: 0, peacock: 1, mayan: 1 } }
+      lake: { label: "open lake with grass and pads", aff: { bass: 1, crappie: 1, bluegill: .9, redear: .9, catfish: .7, sunshine: .4, shad: .1, peacock: .6, mayan: .6, suwannee: .2, shoal: .1, spotted: .3, redbreast: .5 } },
+      river: { label: "river channel, bends and creek mouths", aff: { bass: .9, crappie: .7, bluegill: .8, redear: .6, catfish: 1, sunshine: 1, shad: 1, peacock: .5, mayan: .6, suwannee: 1, shoal: 1, spotted: 1, redbreast: 1 } },
+      marsh: { label: "flooded marsh and reservoir", aff: { bass: 1, crappie: .8, bluegill: .9, redear: .8, catfish: .6, sunshine: .2, shad: 0, peacock: .3, mayan: .7, suwannee: .1, shoal: 0, spotted: .2, redbreast: .3 } },
+      canal: { label: "canal, pond or spillway", aff: { bass: .9, crappie: .4, bluegill: .8, redear: .6, catfish: .9, sunshine: .3, shad: 0, peacock: 1, mayan: 1, suwannee: .3, shoal: .2, spotted: .4, redbreast: .5 } }
     },
     spots: [
       { n: 1, id: "fw-shad", name: "St. Johns River, State Road 46 to State Road 50", short: "Upper St. Johns", town: "West of Mims and Titusville", bottom: "river", tide: "none", exposed: true, how: "boat, kayak or wading the sandbars",
@@ -264,7 +280,19 @@ window.MSF_MODES = {
         cast: "River bends, bridge pilings and creek mouths with current. Watch for birds over bait in the cool months.", keep: "20 a day together, and only 6 may be 24 in. or longer." },
       { id: "shad", name: "American shad", role: "pred", months: [1, 1, .7, .2, 0, 0, 0, 0, 0, 0, .2, .7], temp: [50, 55, 70, 75], dirty: .5, rough: 1, flat: 1, rig: "smalljig",
         bait: "A shad dart, a tiny spoon or a small bright fly on light line. They do not take bait.", baitShort: "a shad dart or tiny spoon",
-        cast: "The outside bends and deeper runs of the upper St. Johns, December into March.", keep: "10 a day, by hook and line only." }
+        cast: "The outside bends and deeper runs of the upper St. Johns, December into March.", keep: "10 a day, by hook and line only." },
+      { id: "suwannee", name: "Suwannee bass", opt: true, role: "pred", months: [.7, .8, .9, 1, .9, .8, .7, .7, .8, .9, .9, .8], temp: [55, 62, 84, 90], dirty: .6, rough: 1, flat: 1, rig: "smalljig",
+        bait: "A small crawfish-colored jig, a plastic crawfish or a small crankbait; they feed mostly on crayfish.", baitShort: "a small crawfish jig",
+        cast: "Rocky shoals, limestone ledges and spring runs in moving water.", keep: "Part of the black bass limit: 5 a day together, only one 16 in. or longer." },
+      { id: "shoal", name: "Shoal bass", opt: true, role: "pred", months: [.6, .7, .9, 1, 1, .9, .8, .8, .8, .8, .7, .6], temp: [55, 62, 84, 90], dirty: .5, rough: 1, flat: 1, rig: "smalljig",
+        bait: "A small crankbait, an inline spinner or a plastic crawfish on light tackle.", baitShort: "a small crankbait or spinner",
+        cast: "Fast water over rock shoals, and the slack water just below the ledges.", keep: "Release: every shoal bass caught on the Chipola River and its tributaries goes back." },
+      { id: "spotted", name: "Spotted or Choctaw bass", opt: true, role: "pred", months: [.7, .8, .9, 1, .9, .8, .7, .7, .8, .9, .9, .8], temp: [52, 60, 84, 90], dirty: .7, rough: 1, flat: 1, rig: "smalljig",
+        bait: "A small jig, a spinnerbait or a plastic crawfish. They hold in the current more than largemouth do.", baitShort: "a small jig or spinner",
+        cast: "Current breaks, log jams, sandbar drop-offs and creek mouths in the Panhandle rivers.", keep: "Part of the black bass limit: 5 a day together, only one 16 in. or longer." },
+      { id: "redbreast", name: "Redbreast sunfish", opt: true, role: "bottom", months: [.4, .5, .7, .9, 1, 1, 1, .9, .8, .7, .5, .4], temp: [58, 66, 86, 92], dirty: .7, rough: 1, flat: 1, rig: "bobber",
+        bait: "Crickets or worms, or a small beetle-spin or popping bug.", baitShort: "crickets or a beetle-spin",
+        cast: "Shady banks, logs and eddies along the river. They hold in the current more than bluegill do.", keep: "50 bream a day, all kinds together." }
     ]
   },
   rigs: {
