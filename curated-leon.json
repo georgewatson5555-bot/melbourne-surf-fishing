@@ -1,0 +1,11 @@
+{
+ "v": 1,
+ "updatedAt": "2026-12-06T23:00:00Z",
+ "about": "Hand-written summaries of local fishing reports for Leon County. updatedAt is when the reports were last read.",
+ "reports": [],
+ "catches": {
+  "v": 1,
+  "updatedAt": "2026-12-06T23:00:00Z",
+  "items": []
+ }
+}
