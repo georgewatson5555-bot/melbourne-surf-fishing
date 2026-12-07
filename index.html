@@ -1925,7 +1925,7 @@ function rmMake(host){
   var m=L.map(box,{zoomControl:true,scrollWheelZoom:false,dragging:!RM_TOUCH,touchZoom:!RM_TOUCH,zoomSnap:.5,attributionControl:true});
   m.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
   var osm=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
-  var sat=L.tileLayer("https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryTopo/MapServer/tile/{z}/{y}/{x}",{maxNativeZoom:16,maxZoom:19,attribution:'Imagery: <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS The National Map</a>'});
+  var sat=L.tileLayer("https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}",{maxNativeZoom:16,maxZoom:19,attribution:'Imagery: <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS The National Map</a>'});
   var want="map";try{if(localStorage.getItem("msf-maplayer")==="sat")want="sat";}catch(e){}
   (want==="sat"?sat:osm).addTo(m);
   RM.layers={map:osm,sat:sat};RM.map=m;RM.group=L.layerGroup().addTo(m);RM.key="";
