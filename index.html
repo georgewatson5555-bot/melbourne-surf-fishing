@@ -365,6 +365,34 @@ button,input,select{font:inherit;color:inherit}
 .spot dd.fac [data-f="n"]::before{content:"\2715";content:"\2715"/""}
 .spot dd.fac [data-f="u"]::before{content:"?";content:"?"/""}
 .spot dd.fac .fnote{display:block;margin-top:4px;font-size:12.5px;color:var(--ink2)}
+
+/* the real spot map (Leaflet) */
+#s-map .lmap{height:380px;border-radius:10px;overflow:hidden;background:var(--water);position:relative;z-index:0;font:inherit}
+.lay #s-map .lmap{height:calc(100vh - 170px);min-height:380px;max-height:640px}
+.lay #s-map .lmap-extra{display:none}
+#s-map .lmap.locked{touch-action:pan-x pan-y!important}
+#s-map .lwait{display:grid;place-items:center;color:var(--ink2);font-size:13px}
+#s-map .lpin{background:none;border:0}
+#s-map .lpin span{position:relative;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:12px;font-weight:700;line-height:1;color:var(--on-status);box-shadow:0 0 0 2px #fff,0 1px 5px rgba(0,0,0,.45);cursor:pointer}
+#s-map .lpin span.good{background:var(--good)}#s-map .lpin span.fair{background:var(--fair)}#s-map .lpin span.slow{background:var(--slow)}#s-map .lpin span.poor{background:var(--poor)}
+#s-map .lpin span.pin{background:var(--accent);color:#fff}
+#s-map .lmap.mid .lpin span{width:20px;height:20px;margin:3px;font-size:10.5px}
+#s-map .lmap.mid .lpin i{right:-4px;top:-4px;width:7px;height:7px}
+#s-map .lpin i{position:absolute;right:-5px;top:-5px;width:9px;height:9px;background:var(--accent);transform:rotate(45deg);box-shadow:0 0 0 2px #fff}
+#s-map .leaflet-tooltip.lbl{background:rgba(255,255,255,.94);color:#0D2B3E;border:0;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.3);font-size:11.5px;font-weight:600;line-height:1.2;padding:2px 6px}
+#s-map .leaflet-tooltip.lbl:before{display:none}
+#s-map .lmap.far .leaflet-tooltip.lbl{display:none}
+#s-map .leaflet-popup-content{margin:10px 12px;font-size:13px;line-height:1.4;color:#0D2B3E}
+#s-map .leaflet-popup-content a{font-weight:600}
+#s-map .lmbar{position:absolute;z-index:500;top:8px;right:8px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:calc(100% - 64px);pointer-events:none}
+#s-map .lmbar button{pointer-events:auto;font:inherit;font-size:12px;font-weight:600;border:1px solid rgba(0,0,0,.25);background:#fff;color:#0D2B3E;border-radius:6px;padding:5px 8px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+#s-map .lmbar button[aria-pressed="true"]{background:#0D2B3E;color:#fff}
+#s-map .lmbar button:focus-visible,#s-map .lmback:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#s-map .lmback{display:block;margin:0 0 8px auto;font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:5px 10px;cursor:pointer}
+#s-map .lmap-extra:empty{display:none}
+#s-map .lmap-extra .mapord{margin-top:12px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #s-map .leaflet-tile-pane{filter:brightness(.82) saturate(.9)}}
+:root[data-theme="dark"] #s-map .leaflet-tile-pane{filter:brightness(.82) saturate(.9)}
 </style>
 <section class="view" id="v-spots" aria-label="Spots">
   <section class="card map" data-slot="map">
@@ -990,6 +1018,7 @@ button,input,select{font:inherit;color:inherit}
 <p data-mode-only="surf"><b>Rating.</b> Every 10 minutes of fishable light gets points for tide stage, light, wind, surf, water temperature, clarity, pressure trend, what local reports say and your own catch log. The best two hours set the day's rating, and each beach is scored for its own bottom. Treat it as a guide built from local advice. Some days the fish ignore it.</p>
       <p id="about-tides"><b>Tides.</b> Checked against NOAA's own tables on four weeks between 2026 and 2031. Every high and low landed within 3 minutes and under an inch. The table in this app ends on Dec 31, 2031.</p>
       <p id="about-live"><b>Live conditions.</b> Each time you open this site it asks the National Weather Service for the Melbourne Beach hourly forecast, the surf zone forecast, the marine forecast and any active warnings, and asks NOAA's Port Canaveral gauge for the wind and pressure right now. It asks again every half hour while the site is open. The time of the last check is at the top of every screen.</p>
+      <p><b>Maps.</b> The spot maps show <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> streets (&copy; OpenStreetMap contributors) and satellite pictures from the USGS National Map, drawn with Leaflet. The pins sit where each spot is; a spot that covers a stretch of water, like a marsh or a run of spoil islands, gets one pin near its usual access.</p>
       <p><b>Facilities.</b> The restrooms, showers and water fountains on the spot cards come from the park owners' own pages (counties, cities, Florida State Parks, the National Park Service and FWC), Florida State Parks' map data, FWC's boat ramp list and <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (&copy; OpenStreetMap contributors), and, where those say nothing, from tourism listings. They were checked on Dec 6, 2026. "Not confirmed" means those pages don't say either way. Restrooms can close at night or for repairs.</p>
       <p><b>Your own spots.</b> With Pro, a spot you save shows in the spot list with the day's tide, wind, waves, rip currents, water temperature and rain, and as a pin on the spot map. Anything the site can't know about it, like the bottom or parking, says N/A unless your note says it. Its rating is borrowed from the nearest spot on the page. The regular spots are placed using map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
       <p><b>Photos.</b> Logged in, you can add a photo of a catch (it goes with the catch in the local report) or of a spot (it shows on the spot's card). Each one is checked automatically by Claude, an AI made by Anthropic, before anyone sees it; nudity, anything offensive and anything that isn't fishing or the coast is turned down and never kept. The photo is redrawn on your phone first, so the location and camera details stored in the file are gone. If one slips through, tap it and use Report this photo: two reports hide it until it's looked at. Up to 10 photos a day.</p>
@@ -1858,9 +1887,105 @@ function drawMapFresh(host,plan){
 }
 /* squeeze any map label that would run off the edge of a narrow map */
 function fitMapText(host){try{var svg=host&&host.querySelector("svg");if(!svg)return;var W=svg.viewBox.baseVal.width;[].forEach.call(svg.querySelectorAll("text"),function(t){if(t.hasAttribute("textLength"))return;var b=t.getBBox();if(!b.width)return;var over=b.x<2?2-b.x:b.x+b.width>W-2?b.x+b.width-(W-2):0;if(over>0&&b.width-over>20){t.setAttribute("textLength",(b.width-over).toFixed(1));t.setAttribute("lengthAdjust","spacingAndGlyphs");}});}catch(e){}}
+/* ---------- the spot map on a real map: Leaflet (lib/), OpenStreetMap streets, USGS satellite pictures. Pins sit at each spot's
+   coordinates (spots-ll.js), numbered and colored by today's rating. Offshore keeps its lane drawing. The drawn map stays one
+   tap away ("Diagram"), and comes back by itself when the map library can't load or most spots have no coordinates. ---------- */
+var RM={map:null,layers:null,group:null,key:"",loading:false,failed:false,q:[],bounds:[],needFit:false,last:null,args:null,view:"real"};
+try{if(localStorage.getItem("msf-mapview")==="diagram")RM.view="diagram";}catch(e){}
+var RM_TOUCH=("ontouchstart" in window)||(navigator.maxTouchPoints>0);
+function rmLoad(cb,fail){if(window.L)return cb();if(RM.failed){if(fail)fail();return;}RM.q.push([cb,fail]);if(RM.loading)return;RM.loading=true;
+  var fin=false,done=function(ok){if(fin)return;fin=true;RM.loading=false;if(!ok)RM.failed=true;var q=RM.q;RM.q=[];q.forEach(function(f){var g=ok?f[0]:f[1];if(g)try{g();}catch(e){}});};
+  var c=document.createElement("link");c.rel="stylesheet";c.href="lib/leaflet.css";document.head.appendChild(c);
+  var s=document.createElement("script");s.src="lib/leaflet.js";s.async=true;
+  s.onload=function(){done(!!window.L);};s.onerror=function(){done(false);};document.head.appendChild(s);
+  setTimeout(function(){if(!window.L)done(false);},12000);}
+function rmPts(plan){var out=[];plan.spots.forEach(function(o,i){var ll=llOf(o.spot.id);if(ll&&isFinite(ll[0])&&isFinite(ll[1]))out.push({o:o,i:i,ll:[+ll[0],+ll[1]]});});return out;}
+function rmUsable(plan){if(MODE==="offshore")return false;var n=plan.spots.length;return n>0&&rmPts(plan).length>=Math.ceil(n*.6);}
+function rmChrome(on){var k=document.querySelector('#v-spots p.key');if(k)k.hidden=!!on;
+  $("#s-map-sub").textContent=on?(RM_TOUCH?"tap a pin for the spot":"click a pin for the spot"):modeInfo(MODE).mapSub;}
+function rmKill(){if(RM.map){try{RM.map.remove();}catch(e){}RM.map=null;}RM.key="";}
+function rmFit(){var m=RM.map,b=RM.bounds;if(!m||!b.length)return;if(!m.getContainer().offsetWidth){RM.needFit=true;return;}RM.needFit=false;
+  var w=m.getContainer().offsetWidth;
+  if(b.length===1)m.setView(b[0],13);else m.fitBounds(b,{paddingTopLeft:[28,RM_TOUCH?84:52],paddingBottomRight:[Math.round(Math.min(120,w*.3)),44],maxZoom:14});}
+function rmBar(){var m=RM.map;if(!m)return;[].forEach.call(m.getContainer().querySelectorAll(".lmbar button[data-l]"),function(b){var l=b.getAttribute("data-l");if(l==="map"||l==="sat")b.setAttribute("aria-pressed",m.hasLayer(RM.layers[l])?"true":"false");});}
+/* hide a name tag that would sit on a pin or on a better spot's tag */
+function rmDeclutter(){var m=RM.map;if(!m)return;var box=m.getContainer();if(!box.offsetWidth||box.classList.contains("far"))return;
+  var cr=box.getBoundingClientRect(),taken=[],R=function(e,k){var q=e.getBoundingClientRect();return {l:q.left+k,t:q.top+k,r:q.right-k,b:q.bottom-k};};
+  [].forEach.call(box.querySelectorAll(".lpin"),function(e){taken.push(R(e,3));});
+  [].forEach.call(box.querySelectorAll(".lmbar button"),function(b){if(b.offsetWidth)taken.push(R(b,0));});
+  var rk=function(t){var e=t.querySelector("[data-r]");return e?+e.getAttribute("data-r"):999;};
+  [].slice.call(box.querySelectorAll(".leaflet-tooltip.lbl")).sort(function(a,b){return rk(a)-rk(b);}).forEach(function(t){
+    t.style.visibility="";var o=R(t,0);if(o.r<cr.left||o.l>cr.right||o.b<cr.top||o.t>cr.bottom)return;
+    if(taken.some(function(x){return o.l<x.r&&o.r>x.l&&o.t<x.b&&o.b>x.t;}))t.style.visibility="hidden";else taken.push(o);});}
+var RMD=0;function rmDeclutterSoon(){clearTimeout(RMD);RMD=setTimeout(function(){try{rmDeclutter();}catch(e){}},150);}
+function rmMake(host){
+  rmKill();
+  host.innerHTML='<div class="lmap" role="region" aria-label="Map of the spots"></div><div class="lmap-extra"></div>';
+  var box=host.querySelector(".lmap");
+  var m=L.map(box,{zoomControl:true,scrollWheelZoom:false,dragging:!RM_TOUCH,touchZoom:!RM_TOUCH,zoomSnap:.5,attributionControl:true});
+  m.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+  var osm=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
+  var sat=L.tileLayer("https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryTopo/MapServer/tile/{z}/{y}/{x}",{maxNativeZoom:16,maxZoom:19,attribution:'Imagery: <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS The National Map</a>'});
+  var want="map";try{if(localStorage.getItem("msf-maplayer")==="sat")want="sat";}catch(e){}
+  (want==="sat"?sat:osm).addTo(m);
+  RM.layers={map:osm,sat:sat};RM.map=m;RM.group=L.layerGroup().addTo(m);RM.key="";
+  var bar=document.createElement("div");bar.className="lmbar";
+  bar.innerHTML='<button type="button" data-l="map">Map</button><button type="button" data-l="sat">Satellite</button><button type="button" data-l="fit">All spots</button>'
+    +(RM_TOUCH?'<button type="button" data-l="move" aria-pressed="false">Move map</button>':"")
+    +'<button type="button" data-mapview="diagram">Diagram</button>';
+  box.appendChild(bar);L.DomEvent.disableClickPropagation(bar);L.DomEvent.disableScrollPropagation(bar);
+  if(RM_TOUCH)box.classList.add("locked");
+  bar.addEventListener("click",function(e){var b=e.target.closest("button[data-l]");if(!b)return;var l=b.getAttribute("data-l");
+    if(l==="map"||l==="sat"){var on=RM.layers[l],off=RM.layers[l==="map"?"sat":"map"];if(!m.hasLayer(on)){m.removeLayer(off);on.addTo(m);}try{localStorage.setItem("msf-maplayer",l);}catch(_){}rmBar();}
+    else if(l==="fit")rmFit();
+    else if(l==="move"){var lock=box.classList.toggle("locked");if(lock){m.dragging.disable();m.touchZoom.disable();}else{m.dragging.enable();m.touchZoom.enable();}b.textContent=lock?"Move map":"Done";b.setAttribute("aria-pressed",lock?"false":"true");}});
+  m.on("zoomend moveend resize",function(){var z=m.getZoom();box.classList.toggle("far",z<7);box.classList.toggle("mid",z<11);rmDeclutterSoon();});
+  rmBar();
+}
+function drawRealMap(host,plan,extra){
+  var box=host.querySelector(".lmap");
+  if(!RM.map||!box||RM.map.getContainer()!==box)rmMake(host);
+  var ex=host.querySelector(".lmap-extra");if(ex)ex.innerHTML=extra||"";
+  var m=RM.map,key=CID+"|"+MODE,bounds=[];RM.group.clearLayers();
+  var db=m.getContainer().querySelector('.lmbar [data-mapview]');if(db)db.hidden=MODE==="fresh";
+  rmPts(plan).forEach(function(p){var o=p.o,sp=o.spot,w=o.windows[0],sc=o.score;
+    var mk=L.marker(p.ll,{icon:L.divIcon({className:"lpin",html:'<span class="'+tone(sc)+'">'+sp.n+(p.i===0?'<i aria-hidden="true"></i>':"")+"</span>",iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-12]}),title:sp.name+", "+label(sc),alt:sp.name,riseOnHover:true,zIndexOffset:p.i===0?1000:0});
+    mk.bindTooltip('<span data-r="'+p.i+'">'+esc(sp.short)+"</span>",{permanent:true,direction:"right",offset:[7,0],className:"lbl"});
+    mk.bindPopup("<b>"+esc(sp.n+". "+sp.name)+"</b><br>"+esc(label(sc)+(p.i===0?", best pick":"")+(w&&!plan.past?", "+fmtRange(w.a,w.b):""))+'<br><a href="#spot-'+sp.id+'" data-spot="'+sp.id+'">See the spot</a>');
+    mk.addTo(RM.group);bounds.push(p.ll);});
+  myPins().forEach(function(pn,j){var ll=[+pn.lat,+pn.lon];
+    var mk=L.marker(ll,{icon:L.divIcon({className:"lpin",html:'<span class="pin">&#9733;</span>',iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-12]}),title:pn.name,alt:pn.name});
+    mk.bindTooltip('<span data-r="'+(500+j)+'">'+esc(pn.name)+"</span>",{permanent:true,direction:"right",offset:[7,0],className:"lbl"});
+    mk.bindPopup("<b>"+esc(pn.name)+'</b><br>Your spot<br><a href="#spot-pin-'+esc(pn.id)+'" data-spot="pin-'+esc(pn.id)+'">See the spot</a>');
+    mk.addTo(RM.group);bounds.push(ll);});
+  RM.bounds=bounds;
+  if(RM.key!==key){RM.key=key;rmFit();}
+  m.getContainer().classList.toggle("far",m.getZoom()<7);m.getContainer().classList.toggle("mid",m.getZoom()<11);
+  setTimeout(function(){try{m.invalidateSize();if(RM.needFit)rmFit();rmDeclutterSoon();}catch(e){}},60);
+  rmChrome(true);
+}
+function spotMap(host,plan,fallback,extra){
+  RM.args=[host,plan,fallback,extra];
+  var ok=rmUsable(plan);
+  if(ok&&RM.view==="real"&&!RM.failed){
+    RM.last=plan;
+    if(window.L){drawRealMap(host,plan,extra);return;}
+    rmKill();host.innerHTML='<div class="lmap lwait"><span>Loading the map&hellip;</span></div>'+(extra?'<div class="lmap-extra">'+extra+"</div>":"");rmChrome(true);
+    rmLoad(function(){if(RM.last===plan&&host.isConnected&&RM.view==="real")drawRealMap(host,plan,extra);},
+      function(){if(RM.last===plan&&host.isConnected){fallback();rmChrome(false);fitMapText(host);}});
+    return;}
+  rmKill();fallback();rmChrome(false);
+  if(ok&&!RM.failed&&RM.view==="diagram")host.insertAdjacentHTML("afterbegin",'<button type="button" class="lmback" data-mapview="real">Show the real map</button>');
+}
+function rmSetView(v){RM.view=v;try{localStorage.setItem("msf-mapview",v);}catch(e){}if(RM.args){spotMap.apply(null,RM.args);fitMapText(RM.args[0]);}}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-mapview]");if(!b)return;e.preventDefault();rmSetView(b.getAttribute("data-mapview"));});
+function freshList(plan){return '<ol class="mapord" aria-label="Waters in order of today\'s rating">'+pinList(plan)+plan.spots.map(function(o){var w=o.windows[0];return '<li><a href="#spot-'+o.spot.id+'" data-spot="'+o.spot.id+'"><span class="n '+tone(o.score)+'">'+o.spot.n+"</span><b>"+esc(o.spot.short)+"</b><span>"+esc(label(o.score)+(w&&!plan.past?", "+fmtRange(w.a,w.b):""))+"</span></a></li>";}).join("")+"</ol>";}
 function renderSpotsMode(plan){
-  if(MODE==="offshore")drawMapOff($("#s-map"),plan);else if(MODE==="fresh")drawMapFresh($("#s-map"),plan);else drawMapIn($("#s-map"),plan);
-  fitMapText($("#s-map"));
+  var hm=$("#s-map");
+  if(MODE==="offshore"){rmKill();drawMapOff(hm,plan);rmChrome(false);}
+  else if(MODE==="fresh")spotMap(hm,plan,function(){drawMapFresh(hm,plan);},freshList(plan));
+  else spotMap(hm,plan,function(){drawMapIn(hm,plan);},"");
+  fitMapText(hm);
   $("#s-list").innerHTML=pinCards(plan)+plan.spots.map(function(o,i){
     var sp=o.spot,w=o.windows[0],ca=caughtAt(sp),aff=(BOTTOM[sp.bottom]||{aff:{}}).aff;
     var fish=plan.species.filter(function(x){return x.p>=.3;}).map(function(x){return {x:x,v:x.p*(aff[x.sp.id]||.5)};}).filter(function(q){return q.v>=.2;}).sort(function(a,b){return b.v-a.v;}).slice(0,4).map(function(q){return fishLc(q.x.sp.name);});
@@ -2868,7 +2993,7 @@ function pinList(plan){
 }
 function renderSpots(plan){
   if(MODE!=="surf"){renderSpotsMode(plan);return;}
-  drawMap($("#s-map"),plan);fitMapText($("#s-map"));
+  spotMap($("#s-map"),plan,function(){drawMap($("#s-map"),plan);},"");fitMapText($("#s-map"));
   $("#s-list").innerHTML=pinCards(plan)+plan.spots.map(function(o,i){
     var sp=o.spot,w=o.windows[0],ca=caughtAt(sp),fish=plan.species.filter(function(x){return x.p>=.3;}).map(function(x){return {x:x,v:x.p*(BOTTOM[sp.bottom].aff[x.sp.id]||.5)};}).sort(function(a,b){return b.v-a.v;}).slice(0,4).map(function(q){return q.x.sp.name.toLowerCase();});
     return '<article class="card spot" id="spot-'+sp.id+'"><header><span class="n '+tone(o.score)+'">'+sp.n+"</span><div><h3>"+esc(sp.name)+'</h3><p class="meta">'+esc(sp.town+", "+BOTTOM[sp.bottom].label)+'</p></div><p class="rate">'+pips(o.score,plan.conf==="tide")+"<br>"+label(o.score)+(i===0?", best pick":"")+"</p></header>"
@@ -3313,6 +3438,7 @@ function route(){
   var v=(location.hash||"").replace("#","");if(VIEWS.indexOf(v)<0||(v==="tides"&&NOTIDE))v="today";
   var changed=v!==state.view;state.view=v;
   VIEWS.forEach(function(n){$("#v-"+n).classList.toggle("on",n===v);});
+  if(v==="spots"&&RM.map)setTimeout(function(){try{RM.map.invalidateSize();if(RM.needFit)rmFit();rmDeclutterSoon();}catch(e){}},40);
   document.querySelectorAll(".tabs a").forEach(function(a){if(a.getAttribute("data-view")===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
   if(changed){window.scrollTo(0,0);if(WIDE&&WIDE.matches)render();}
 }

@@ -14,21 +14,28 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap">
 <style>
-:root{color-scheme:light;--bg:#EEF3F5;--surface:#FFFFFF;--water:#D5EAF4;--ink:#0D2B3E;--ink2:#48616F;--rule:#C5D3DA;--accent:#B4166E;--good:#177A55;--soon:#1668A8;--plan:#DCE5EA;--none:#B9C4CA}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#08161F;--surface:#10232F;--water:#123345;--ink:#E7EFF3;--ink2:#9FB5C0;--rule:#27414F;--accent:#EE5FA3;--good:#4CC48C;--soon:#4FA3DD;--plan:#1B3240;--none:#3A4D58}}
+:root{color-scheme:light;--bg:#EEF3F5;--surface:#FFFFFF;--water:#D5EAF4;--ink:#0D2B3E;--ink2:#48616F;--rule:#C5D3DA;--accent:#B4166E;--good:#177A55;--soon:#1668A8;--plan:#DCE5EA;--none:#B9C4CA;--nb:#E3DED0}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#08161F;--surface:#10232F;--water:#123345;--ink:#E7EFF3;--ink2:#9FB5C0;--rule:#27414F;--accent:#EE5FA3;--good:#4CC48C;--soon:#4FA3DD;--plan:#1B3240;--none:#3A4D58;--nb:#1C2A31}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 "Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:1100px;margin:0 auto;padding:16px}
+main{max-width:1340px;margin:0 auto;padding:16px}
 h1{font:800 30px/1.05 "Big Shoulders Display","HelveticaNeue-CondensedBold",Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;margin:0}
 .sub{font-size:13px;color:var(--ink2);margin:4px 0 14px}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wrap{display:grid;gap:14px}
-@media (min-width:860px){.wrap{grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);align-items:start}}
+/* the map keeps the state at about the size it had before the frame grew: two columns only when there is room */
+@media (min-width:860px){.wrap{grid-template-columns:minmax(0,880px);justify-content:center}}
+@media (min-width:1180px){.wrap{grid-template-columns:minmax(0,880px) minmax(280px,1fr);align-items:start}}
 .card{background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:14px}
 .card h2{font:800 19px/1.1 "Big Shoulders Display","HelveticaNeue-CondensedBold",Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin:0 0 8px}
 svg{display:block;width:100%;height:auto;background:var(--water);border-radius:3px}
 .co{stroke:var(--surface);stroke-width:.7;cursor:pointer;outline:none}
+.nb{fill:var(--nb);stroke:var(--nb);stroke-width:1.6;stroke-linejoin:round;pointer-events:none}
+.nbl{font:600 10.5px/1 "Public Sans",system-ui,sans-serif;letter-spacing:.12em;fill:var(--ink2);opacity:.85;pointer-events:none}
+.mapbox{overflow-x:auto;overflow-y:hidden;border-radius:3px;background:var(--water);overscroll-behavior-x:contain}
+.maphint{display:none;margin:6px 0 0}
+@media (max-width:859px){.mapbox svg{width:var(--mw,100%);max-width:none}.maphint{display:block}}
 .co.live{fill:var(--good)}.co.soon{fill:var(--soon)}.co.plan{fill:var(--plan)}.co.none{fill:url(#hatch)}
 .co:hover,.co:focus-visible,.co.sel{stroke:var(--accent);stroke-width:2}
 .key{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--ink2)}
@@ -79,9 +86,12 @@ select{width:100%;padding:9px 10px;font:inherit;color:var(--ink);background:var(
         <p class="pro-msg" id="pro-msg" role="status"></p>
         <div id="acct-box"></div>
       </div>
+      <div class="mapbox" id="mapbox">
       <svg id="map" role="group" aria-label="Florida counties. Each county is a button.">
         <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--none)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--ink2)" stroke-width="1.6"/></pattern></defs>
       </svg>
+      </div>
+      <p class="fine maphint">Swipe the map sideways to see further west and east.</p>
       <ul class="key" id="key"></ul>
       <div id="radar-note" hidden><p class="rkey">Light rain <span></span> Severe</p><p class="fine">National Weather Service radar, the last hour or so on a loop, so you can see which way storms are moving. It reloads every few minutes. <a href="https://radar.weather.gov/">Open the full radar &#8599;</a></p></div>
     </section>
@@ -110,7 +120,14 @@ select{width:100%;padding:9px 10px;font:inherit;color:var(--ink);background:var(
   var TEXT={live:["Live","Surf, inshore, offshore and freshwater fishing are ready: spots, tides, bait and rigs."],part:["Live","Surf, inshore and offshore fishing are ready. Freshwater is still to come."],inland:["Live","Freshwater fishing is ready: lakes, rivers, bait and rigs. This county has no coast, so there are no beaches or tides."],soon:["Next up","This county is in the next round being added."],plan:["Planned","Not added yet. Counties are added region by region."],none:["Nothing worth noting","No fishing spot worth noting was found in this county."]};
   var FL=window.MSF_FL,svg=document.getElementById("map"),pick=document.getElementById("pick"),info=document.getElementById("info"),NS="http://www.w3.org/2000/svg",by={};
   function st(id){return LIVE[id]?"live":SOON.indexOf(id)>=0?"soon":NONE.indexOf(id)>=0?"none":"plan";}
-  svg.setAttribute("viewBox","0 0 "+FL.w+" "+FL.h);
+  /* the frame is wider than the state (FL.vb), so the radar reaches further out; the neighbouring land is drawn first */
+  var VB=FL.vb||[0,0,FL.w,FL.h];
+  svg.setAttribute("viewBox",VB.join(" "));svg.style.setProperty("--mw",(VB[2]/FL.w*100).toFixed(2)+"%");
+  (FL.land||[]).forEach(function(l){var p=document.createElementNS(NS,"path");p.setAttribute("d",l.d);p.setAttribute("class","nb");p.setAttribute("aria-hidden","true");svg.appendChild(p);});
+  (FL.lbl||[]).forEach(function(l){var t=document.createElementNS(NS,"text");t.setAttribute("x",l.p[0]);t.setAttribute("y",l.p[1]);t.setAttribute("class","nbl");t.setAttribute("text-anchor","middle");t.setAttribute("aria-hidden","true");t.textContent=l.t;svg.appendChild(t);});
+  /* on a phone the state keeps its size and the map scrolls sideways: start with the state in view */
+  function centre(){var b=document.getElementById("mapbox");if(!b||b.scrollWidth<=b.clientWidth+1)return;var w=svg.getBoundingClientRect().width;b.scrollLeft=Math.max(0,(0-VB[0])*w/VB[2]);}
+  requestAnimationFrame(centre);window.addEventListener("orientationchange",function(){setTimeout(centre,300);});
   FL.counties.forEach(function(c){
     var p=document.createElementNS(NS,"path"),s=st(c.id);
     p.setAttribute("d",c.d);p.setAttribute("class","co "+s);p.setAttribute("tabindex","0");p.setAttribute("role","button");
@@ -138,11 +155,12 @@ select{width:100%;padding:9px 10px;font:inherit;color:var(--ink);background:var(
   /* Live radar: the Weather Service's national radar mosaic, drawn over the map. The map is a plain longitude and latitude grid, so the picture lines up. */
   (function(){
     var X0=6827.231885,KX=77.859674,Y0=2732.611302,KY=88.017231;
-    var bbox=[(0-X0)/KX,(Y0-FL.h)/KY,(FL.w-X0)/KX,Y0/KY].map(function(v){return v.toFixed(4);}).join(",");
-    var WMS="https://opengeo.ncep.noaa.gov/geoserver/conus/conus_bref_qcd/ows",URL0=WMS+"?service=WMS&version=1.1.1&request=GetMap&layers=conus_bref_qcd&styles=&srs=EPSG:4326&bbox="+bbox+"&width="+FL.w*2+"&height="+FL.h*2+"&format=image/png&transparent=true";
+    var bbox=[(VB[0]-X0)/KX,(Y0-VB[1]-VB[3])/KY,(VB[0]+VB[2]-X0)/KX,(Y0-VB[1])/KY].map(function(v){return v.toFixed(4);}).join(",");
+    var RS=Math.min(2,2048/Math.max(VB[2],VB[3]));
+    var WMS="https://opengeo.ncep.noaa.gov/geoserver/conus/conus_bref_qcd/ows",URL0=WMS+"?service=WMS&version=1.1.1&request=GetMap&layers=conus_bref_qcd&styles=&srs=EPSG:4326&bbox="+bbox+"&width="+Math.round(VB[2]*RS)+"&height="+Math.round(VB[3]*RS)+"&format=image/png&transparent=true";
     var btn=document.getElementById("radar-btn"),when=document.getElementById("radar-when"),note=document.getElementById("radar-note"),img=null,frames=[],i=0,timer=null,reload=null,on=false;
     var TF=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit"});
-    function ensure(){if(img)return;img=document.createElementNS(NS,"image");img.setAttribute("id","radar-img");img.setAttribute("x","0");img.setAttribute("y","0");img.setAttribute("width",FL.w);img.setAttribute("height",FL.h);img.setAttribute("preserveAspectRatio","none");svg.appendChild(img);}
+    function ensure(){if(img)return;img=document.createElementNS(NS,"image");img.setAttribute("id","radar-img");img.setAttribute("x",VB[0]);img.setAttribute("y",VB[1]);img.setAttribute("width",VB[2]);img.setAttribute("height",VB[3]);img.setAttribute("preserveAspectRatio","none");svg.appendChild(img);}
     function showFrame(){if(!on||!frames.length)return;var f=frames[i%frames.length];img.setAttribute("href",f.url);img.setAttributeNS("http://www.w3.org/1999/xlink","xlink:href",f.url);when.textContent="Radar at "+TF.format(f.t)+(frames.length>1?" ("+(i%frames.length+1)+" of "+frames.length+")":"");var last=i%frames.length===frames.length-1;i++;timer=setTimeout(showFrame,last?1800:550);}
     function pre(list){return Promise.all(list.map(function(f){return new Promise(function(res){var im=new Image();im.onload=function(){res(f);};im.onerror=function(){res(null);};im.src=f.url;});})).then(function(a){return a.filter(Boolean);});}
     function load(){
