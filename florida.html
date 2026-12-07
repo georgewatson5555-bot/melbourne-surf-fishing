@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Florida Angler Guide: fishing by county</title>
-<meta name="description" content="Pick a Florida county to see its fishing spots, tides, bait and rigs. More than 60 counties are live, and more are being added region by region. Pro adds live weather radar to the map.">
+<meta name="description" content="Pick a Florida county to see its fishing spots, tides, bait and rigs. All 67 counties are live. Pro adds live weather radar to the map.">
 <meta name="theme-color" content="#0D2B3E">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -90,7 +90,7 @@ select{width:100%;padding:9px 10px;font:inherit;color:var(--ink);background:var(
       <label for="pick">Choose a county</label>
       <select id="pick"></select>
       <div id="info" aria-live="polite"></div>
-      <p class="fine">Counties are being added region by region, each with its own spots, tides, fish, bait and rigs, checked the way Brevard's were. A county with no fishing spot worth noting will show grey with hash marks.</p>
+      <p class="fine">Every county has its own pages: spots, fish, bait and rigs, with tides on the coast, all checked the way Brevard's were.</p>
     </section>
   </div>
   <footer class="foot"><a href="terms.html">Terms, refunds and privacy</a><a href="mailto:floridaanglerguide@gmail.com">Questions: floridaanglerguide@gmail.com</a></footer>
@@ -123,7 +123,7 @@ select{width:100%;padding:9px 10px;font:inherit;color:var(--ink);background:var(
   });
   /* draw live and next-up counties last so their outlines sit on top */
   ["plan","none","soon","live"].forEach(function(s){FL.counties.forEach(function(c){if(by[c.id].s===s)svg.appendChild(by[c.id].p);});});
-  var used={};FL.counties.forEach(function(c){used[by[c.id].s]=1;});used.none=1;
+  var used={};FL.counties.forEach(function(c){used[by[c.id].s]=1;});
   document.getElementById("key").innerHTML=["live","soon","plan","none"].filter(function(s){return used[s];}).map(function(s){
     var bg=s==="live"?"var(--good)":s==="soon"?"var(--soon)":s==="plan"?"var(--plan)":"repeating-linear-gradient(45deg,var(--none) 0 3px,var(--ink2) 3px 4.5px)";
     return '<li><i style="background:'+bg+'"></i>'+TEXT[s][0]+"</li>";}).join("");
