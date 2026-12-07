@@ -4,7 +4,7 @@
     days:365,
     /* The Stripe payment link for the year pass. Empty until there is one; then the "Get Pro" buttons appear for anyone logged in.
        Stripe sends the payment to the Supabase Edge Function stripe-webhook, which adds the year to the account that paid. */
-    pay:"",
+    pay:"https://buy.stripe.com/4gM3cxgLte6abbW02h1ZS00",
     /* where buyers write for help and refunds (terms.html has it too) */
     contact:"floridaanglerguide@gmail.com",
     terms:"terms.html"
