@@ -198,12 +198,12 @@ window.MSF_MODES = {
     spotWord: "Spot details",
     /* typical lake water temperature by month, F */
     climo: [62, 64, 69, 75, 80, 84, 86, 86, 84, 78, 70, 64],
-    base: { bass: 1, crappie: .9, bluegill: .8, redear: .7, catfish: .7, sunshine: .5, shad: .5 },
+    base: { bass: 1, crappie: .9, bluegill: .8, redear: .7, catfish: .7, sunshine: .5, shad: .5, peacock: .9, mayan: .7 },
     bottom: {
-      lake: { label: "open lake with grass and pads", aff: { bass: 1, crappie: 1, bluegill: .9, redear: .9, catfish: .7, sunshine: .4, shad: .1 } },
-      river: { label: "river channel, bends and creek mouths", aff: { bass: .9, crappie: .7, bluegill: .8, redear: .6, catfish: 1, sunshine: 1, shad: 1 } },
-      marsh: { label: "flooded marsh and reservoir", aff: { bass: 1, crappie: .8, bluegill: .9, redear: .8, catfish: .6, sunshine: .2, shad: 0 } },
-      canal: { label: "canal, pond or spillway", aff: { bass: .9, crappie: .4, bluegill: .8, redear: .6, catfish: .9, sunshine: .3, shad: 0 } }
+      lake: { label: "open lake with grass and pads", aff: { bass: 1, crappie: 1, bluegill: .9, redear: .9, catfish: .7, sunshine: .4, shad: .1, peacock: .6, mayan: .6 } },
+      river: { label: "river channel, bends and creek mouths", aff: { bass: .9, crappie: .7, bluegill: .8, redear: .6, catfish: 1, sunshine: 1, shad: 1, peacock: .5, mayan: .6 } },
+      marsh: { label: "flooded marsh and reservoir", aff: { bass: 1, crappie: .8, bluegill: .9, redear: .8, catfish: .6, sunshine: .2, shad: 0, peacock: .3, mayan: .7 } },
+      canal: { label: "canal, pond or spillway", aff: { bass: .9, crappie: .4, bluegill: .8, redear: .6, catfish: .9, sunshine: .3, shad: 0, peacock: 1, mayan: 1 } }
     },
     spots: [
       { n: 1, id: "fw-shad", name: "St. Johns River, State Road 46 to State Road 50", short: "Upper St. Johns", town: "West of Mims and Titusville", bottom: "river", tide: "none", exposed: true, how: "boat, kayak or wading the sandbars",
@@ -238,6 +238,12 @@ window.MSF_MODES = {
         url: "https://myfwc.com/fishing/freshwater/regulations/special/", urlText: "Special rules", q: "Stick Marsh boat ramp, Fellsmere, FL" }
     ],
     species: [
+      { id: "peacock", name: "Butterfly peacock bass", opt: true, role: "pred", months: [.5, .5, .7, .9, 1, 1, 1, 1, 1, .9, .7, .5], temp: [65, 75, 88, 95], dirty: .5, rough: 1, flat: 1, rig: "bobber",
+        bait: "A live shiner under a float, or a topwater plug, a small jig or a crankbait on light spinning tackle.", baitShort: "a live shiner or a topwater plug",
+        cast: "Clear canals and lakes: the edges, bridges, culverts, docks and rock walls. A cold snap slows them down, and a hard freeze can kill them.", keep: "2 a day, and only one may be 17 in. or longer." },
+      { id: "mayan", name: "Mayan cichlid", opt: true, role: "bottom", months: [.6, .6, .8, 1, 1, 1, .9, .9, .9, .8, .7, .6], temp: [62, 72, 90, 95], dirty: .8, rough: 1, flat: 1, rig: "bobber",
+        bait: "Live worms, grass shrimp or crickets, or a small jig on light tackle.", baitShort: "worms or crickets",
+        cast: "Canal banks, rocks and shoreline cover. They nest from April, most of all in May and June.", keep: "No bag or size limit." },
       { id: "bass", name: "Largemouth bass", role: "pred", months: [.9, 1, 1, .9, .8, .6, .5, .5, .6, .8, .9, .9], temp: [50, 60, 82, 90], dirty: .8, rough: 1, flat: 1, rig: "texas",
         bait: "A Texas-rigged plastic worm, a weedless frog over pads, a lipless crankbait, or a live wild shiner under a float.", baitShort: "a plastic worm or a live shiner",
         cast: "Grass lines, pads, reeds, docks and canal mouths. Big females move shallow to spawn from winter into spring.", keep: "5 a day, and only one may be 16 in. or longer. Release only at the Stick Marsh, Headwaters and Kenansville lakes." },
